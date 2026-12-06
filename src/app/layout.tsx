@@ -5,8 +5,8 @@ import {
   Barlow_Condensed,
   Roboto_Serif,
 } from "next/font/google";
+import { SkipLink } from "@/components/ui/skip-link";
 import "./globals.css";
-import "./design-system.css";
 
 const abrilFatface = Abril_Fatface({
   subsets: ["latin"],
@@ -43,6 +43,7 @@ export default function RootLayout({
       className={`${abrilFatface.variable} ${barlowCondensed.variable} ${robotoSerif.variable} h-full antialiased`}
     >
       <body className="flex min-h-full flex-col bg-bg text-text-primary">
+        <SkipLink />
         {children}
         <footer aria-label="Privacy information">
           <Link className="privacy-utility-link" href="/privacy">

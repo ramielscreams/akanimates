@@ -115,6 +115,7 @@ export function WorkBrowser() {
 
   return (
     <main
+      id="main-content"
       className={`section-work section-${mode === "stills" ? "photography" : "cgi"}`}
       data-mode-changing={isModeChanging ? "true" : "false"}
       data-work-browse={hasEnteredBrowse ? "true" : "false"}
