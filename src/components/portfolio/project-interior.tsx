@@ -34,7 +34,11 @@ export function ProjectInterior({ project }: { project: WorkProject }) {
   const returnHref = `/work?mode=${project.discipline}&project=${project.slug}`;
 
   return (
+<<<<<<< HEAD
     <main id="main" tabIndex={-1} className={`section-${stills ? "photography" : "cgi"} project-interior min-h-dvh bg-bg text-text-primary`} data-discipline={project.discipline}>
+=======
+    <main id="main-content" className={`section-${stills ? "photography" : "cgi"} project-interior min-h-dvh bg-bg text-text-primary`} data-discipline={project.discipline}>
+>>>>>>> origin/claude/ak-animates-hig-remediation-2026-12-05
       <InteriorMenu />
       <ProjectLocalNav
         discipline={project.discipline}
