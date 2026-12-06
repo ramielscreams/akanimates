@@ -120,10 +120,9 @@ export function ContactLayer() {
 
       {isOpen ? (
         <div className="contact-layer" role="presentation">
-          <button
-            type="button"
+          <div
             className="contact-layer__scrim"
-            aria-label="Close contact panel"
+            aria-hidden="true"
             onClick={close}
           />
           <section
