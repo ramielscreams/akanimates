@@ -3,7 +3,11 @@ import { InteriorMenu } from "@/components/navigation/interior-menu";
 
 export default function Home() {
   return (
+<<<<<<< HEAD
     <main id="main" tabIndex={-1} className="home-entry min-h-dvh bg-bg text-text-primary">
+=======
+    <main id="main-content" className="home-entry min-h-dvh bg-bg text-text-primary">
+>>>>>>> origin/claude/ak-animates-hig-remediation-2026-12-05
       <InteriorMenu />
       <div className="home-entry__background" aria-hidden="true" />
       <div className="home-entry__content site-safe-x">

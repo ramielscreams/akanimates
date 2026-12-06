@@ -40,7 +40,11 @@ const privacySections = [
 
 export default function PrivacyPage() {
   return (
+<<<<<<< HEAD
     <main id="main" tabIndex={-1} className="privacy-page min-h-dvh bg-bg text-text-primary">
+=======
+    <main id="main-content" className="privacy-page min-h-dvh bg-bg text-text-primary">
+>>>>>>> origin/claude/ak-animates-hig-remediation-2026-12-05
       <InteriorMenu />
       <section className="privacy-page__inner site-safe-x">
         <div className="privacy-page__header">
