@@ -114,7 +114,12 @@ export function WorkBrowser() {
   }, [mode, queryProject]);
 
   return (
+<<<<<<< HEAD
     <main id="main" tabIndex={-1}
+=======
+    <main
+      id="main-content"
+>>>>>>> origin/claude/ak-animates-hig-remediation-2026-12-05
       className={`section-work section-${mode === "stills" ? "photography" : "cgi"}`}
       data-mode-changing={isModeChanging ? "true" : "false"}
       data-work-browse={hasEnteredBrowse ? "true" : "false"}
