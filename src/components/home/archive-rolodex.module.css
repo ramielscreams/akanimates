@@ -199,7 +199,7 @@
 
 .entries {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
   gap: var(--s-5) var(--s-4);
   margin-top: var(--s-6);
   animation: enter var(--d-base) var(--ease-out);
@@ -214,7 +214,7 @@
 
 .entry {
   display: grid;
-  grid-template-columns: 5.5rem minmax(0, 1fr);
+  grid-template-columns: clamp(3.75rem, 14vw, 5.5rem) minmax(0, 1fr);
   align-items: center;
   gap: var(--s-4);
   padding: var(--s-2);

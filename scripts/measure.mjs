@@ -49,6 +49,7 @@ const shots = [
   ["album", "/stills/f40-2026", 0],
   ["visualization", "/visualization", 0],
   ["about", "/about", 0],
+  ["privacy", "/privacy", 0],
   ["404", "/missing", 0],
 ];
 for (const [w, h, label] of [[375, 812, "mobile"], [1440, 900, "desktop"], [2560, 1440, "ultrawide"]]) {
@@ -56,7 +57,6 @@ for (const [w, h, label] of [[375, 812, "mobile"], [1440, 900, "desktop"], [2560
   for (const [name, route, anchor] of shots) {
     await page.goto(base + route, { waitUntil: "networkidle" });
     if (anchor) await page.evaluate((a) => document.querySelector(a)?.scrollIntoView(), anchor);
-    if (anchor === "#archive") await page.evaluate(() => window.scrollBy(0, innerHeight * 0.7));
     await page.waitForTimeout(1200);
     await page.screenshot({ path: `docs/screenshots/${label}-${name}.jpg`, type: "jpeg", quality: 70 });
   }
