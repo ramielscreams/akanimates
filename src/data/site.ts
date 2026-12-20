@@ -2,11 +2,12 @@ import { contactLinks } from "@/data/contact";
 
 export const SITE_URL = "https://akanimates.com";
 
-export const navigation = [
-  { href: "/#stills", label: "Stills", match: "/stills" },
-  { href: "/visualization", label: "Visualization", match: "/visualization" },
-  { href: "/about", label: "About", match: "/about" },
-] as const;
+/** Primary navigation. `section` marks child routes that belong to an item (albums belong to the archive). */
+export const navigation: ReadonlyArray<{ href: string; label: string; section?: string }> = [
+  { href: "/", label: "Archive", section: "/stills/" },
+  { href: "/visualization", label: "Visualization" },
+  { href: "/about", label: "About" },
+];
 
 export const siteJsonLd = {
   "@context": "https://schema.org",

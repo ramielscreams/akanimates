@@ -25,7 +25,9 @@ export function SiteHeader() {
                 <Link
                   href={item.href}
                   className={styles.link}
-                  aria-current={pathname.startsWith(item.match) ? "page" : undefined}
+                  aria-current={
+                    pathname === item.href ? "page" : item.section && pathname.startsWith(item.section) ? "true" : undefined
+                  }
                 >
                   {item.label}
                 </Link>

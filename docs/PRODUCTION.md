@@ -9,9 +9,17 @@ Two directives were delivered on this branch:
 
 1. **Rebuild** (`8a6d9a8`…`c9b7ced`): seven experiences on one token-based design system, legacy redirects,
    cross-browser test suite, media-integrity tooling, Next.js 16.5.3 security upgrade.
-2. **Remediation** (`37cfe88`…HEAD): the four review defects fixed with regression tests; the scroll Rolodex replaced
+2. **Remediation** (`37cfe88`…`ba673f9`): the four review defects fixed with regression tests; the scroll Rolodex replaced
    by the approved **hierarchical archive** (year drum → that year's events and albums); repository-wide Codex audit
    with confirmed findings fixed; security/cache headers, error boundary, documentation consolidated.
+3. **Archive-first homepage** (HEAD): `/` *is* the archive. The landing hero is removed; the year drum is the first
+   thing under the header (year tabs in the first viewport on every tested device), followed by the curated stills.
+   Primary navigation is **ARCHIVE · VISUALIZATION · ABOUT** (uppercase label type, a soft-purple rule marks the
+   current item; ARCHIVE is `aria-current="page"` on `/` and `"true"` on album pages). `/archive`, `/archive/<year>`
+   and `/archive/<year>/<event>` redirect to `/`, keeping the year.
+
+Information architecture: `/` archive + curated stills · `/stills/[album]` · `/visualization` · `/about` · `/privacy` ·
+custom 404, loading and error states.
 
 ## 2. The four identified defects
 
@@ -74,7 +82,8 @@ vertical scrolling is never captured, and tests prove it. Final independent Code
   `src/components/stills/album-gallery.tsx`, `src/app/privacy/page.tsx`, `src/app/not-found.module.css`,
   `next.config.ts`, `package.json` (scripts, engines), `scripts/{verify-media,measure}.mjs`, `tests/site.spec.ts`,
   `README.md`, `CLAUDE.md`, this file, `docs/lab-metrics.json`, `docs/screenshots/*`.
-- **Removed:** `src/components/home/rolodex.{tsx,module.css}` (superseded); `public/{file,globe,next,vercel,window}.svg`
+- **Removed:** `src/components/home/rolodex.{tsx,module.css}` (superseded); `src/components/home/hero.{tsx,module.css}`
+  (landing hero; the archive is now the home page — its photo remains the Open Graph image); `public/{file,globe,next,vercel,window}.svg`
   (create-next-app boilerplate, unreferenced, not portfolio media; recoverable from `42d2cf9`); empty `.codex/`.
 - **Dependencies:** none added, updated or removed in the remediation (runtime: `next` 16.5.3, `react`/`react-dom`
   19.2.4; 9 dev dependencies).
@@ -100,7 +109,7 @@ archive/error/url-state modules.
 | `npm run lint` (src, tests, scripts) | pass |
 | `npm run build` | pass — all routes static/SSG |
 | `npm run test:unit` | 3/3 pass |
-| `npx playwright test` — desktop Chromium, Firefox, WebKit; Pixel 7, iPhone 14 emulation | **186 passed, 29 skipped** (touch-only or keyboard/hover-only cases), 0 failed |
+| `npx playwright test` — desktop Chromium, Firefox, WebKit; Pixel 7, iPhone 14 emulation | **211 passed, 29 skipped** (touch-only or keyboard/hover-only cases), 0 failed |
 | axe-core WCAG 2.0/2.1/2.2 A+AA on `/`, `/visualization`, `/about`, `/privacy`, an album | 0 violations, all 5 projects |
 | Horizontal overflow, live resize 320–2560 px | none |
 | Security headers, 206 byte ranges, media cache header | tested |
@@ -112,12 +121,16 @@ Lab metrics (`docs/lab-metrics.json`; local `next start`, Chromium; mobile = Pix
 
 | Route | Mobile LCP | Desktop LCP | CLS | Transfer (mobile) |
 |---|---|---|---|---|
-| `/` | 1.03 s (was 1.29) | 0.20 s | 0 | 760 KB (was 362; archive covers/thumbs below the fold) |
-| `/visualization` | 1.52 s | 0.19 s | 0 | 342 KB |
-| `/stills/clk-gtr` | 1.89 s | 0.14 s | 0 | 588 KB |
-| `/about` | 0.91 s | 0.10 s | 0 | 277 KB |
+| `/` | 1.13 s (rebuild: 1.29) | 0.24 s | 0 | 885 KB (rebuild: 362; archive covers, thumbs and stills now all near the top) |
+| `/visualization` | 1.28 s | 0.18 s | 0 | 342 KB |
+| `/stills/clk-gtr` | 1.88 s | 0.14 s | 0 | 588 KB |
+| `/about` | 0.93 s | 0.12 s | 0 | 277 KB |
 
-Screenshots: `docs/screenshots/` (375, 1440, 2560 px; home, archive, stills, album, visualization, about, privacy, 404),
+With the hero gone, the LCP element on `/` is the active year's cover (shown dimmed behind the numeral). It is
+served at quality 50 (`images.qualities: [50, 75]`), 21 KB instead of 44 KB, which brought mobile LCP from 2.13 s
+back to ~1.1 s. Originals are untouched; only the optimiser's derived copy changes.
+
+Screenshots: `docs/screenshots/` (375, 1440, 2560 px; home/archive, stills, album, visualization, about, privacy, 404),
 reviewed visually. Lighthouse and INP were not measured (no Lighthouse tooling installed; none added).
 
 ## 8. Known limitations

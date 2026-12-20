@@ -91,10 +91,11 @@ export function ArchiveRolodex({ years }: { years: ArchiveYear[] }) {
     <section id="archive" className={styles.section} aria-labelledby="archive-title">
       <div className="wrap">
         <header className={styles.header}>
-          <h2 id="archive-title" className="label">
-            <span className="dot-signal" aria-hidden="true" /> Chronological archive
-          </h2>
+          <h1 id="archive-title" className={`label ${styles.title}`}>
+            <span className="dot-signal" aria-hidden="true" /> Archive
+          </h1>
           <p className="label">
+            <span className={styles.wide}>Chronological · </span>
             {years.at(-1)?.year}–{years[0]?.year}
           </p>
         </header>
@@ -161,14 +162,16 @@ export function ArchiveRolodex({ years }: { years: ArchiveYear[] }) {
                   alt=""
                   fill
                   draggable={false}
+                  preload={i === 0}
+                  quality={50}
                   sizes="(min-width: 900px) 45vw, 80vw"
                   className={styles.cover}
                   style={{ objectPosition: y.cover.position }}
                 />
               ) : null}
               <span className={styles.panelTop}>
-                <span className="label">Archive</span>
-                <span className="label">
+                <span className={`label ${styles.panelEvents}`}>{y.entries.map((e) => e.title).join(" · ")}</span>
+                <span className={`label ${styles.counter}`}>
                   {String(i + 1).padStart(2, "0")} / {String(years.length).padStart(2, "0")}
                 </span>
               </span>
@@ -206,7 +209,7 @@ export function ArchiveRolodex({ years }: { years: ArchiveYear[] }) {
               ) : (
                 <div className={styles.entry}>
                   <span className={`${styles.thumb} ${styles.thumbEvent}`} aria-hidden="true">
-                    <span className="display">{entry.title}</span>
+                    <span className="display">’{current.year.slice(-2)}</span>
                   </span>
                   <span className={styles.entryText}>
                     <span className={styles.entryTitle}>{entry.title}</span>

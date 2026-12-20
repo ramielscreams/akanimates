@@ -63,6 +63,8 @@ test.describe("legacy redirects", () => {
     ["/work", /\/$/],
     ["/work?mode=cgi&project=turbo", /\/visualization\?.*project=turbo/],
     ["/work/stills/2025/ultrace", /\/\?year=2025#archive$/],
+    ["/archive?year=2025", /\/\?year=2025$/],
+    ["/archive/2024/goodwood", /\/\?year=2024$/],
     ["/photography/clk-gtr", /\/stills\/clk-gtr$/],
     ["/photography/goodwood-2024", /\/\?year=2024#archive$/],
     ["/cgi", /\/visualization$/],
@@ -85,10 +87,40 @@ test.describe("home", () => {
   test("navigation reaches every section", async ({ page }) => {
     await page.goto("/");
     const nav = page.getByRole("navigation", { name: "Primary" });
-    await expect(nav.getByRole("link")).toHaveText(["Stills", "Visualization", "About"]);
+    await expect(nav.getByRole("link")).toHaveText(["Archive", "Visualization", "About"]);
+    await expect(nav.getByRole("link", { name: "Archive" })).toHaveAttribute("href", "/");
+    await expect(nav.getByRole("link", { name: "Visualization" })).toHaveAttribute("href", "/visualization");
+    await expect(nav.getByRole("link", { name: "About" })).toHaveAttribute("href", "/about");
     await nav.getByRole("link", { name: "About" }).click();
     await expect(page).toHaveURL(/\/about$/);
     await expect(page.getByRole("link", { name: /info@akanimates\.com/ })).toHaveAttribute("href", "mailto:info@akanimates.com");
+  });
+
+  test("navigation marks the current section", async ({ page }) => {
+    const cases = [
+      ["/", "Archive", "page"],
+      ["/stills/clk-gtr", "Archive", "true"],
+      ["/visualization", "Visualization", "page"],
+      ["/about", "About", "page"],
+    ] as const;
+
+    for (const [path, active, current] of cases) {
+      await page.goto(path);
+      const nav = page.getByRole("navigation", { name: "Primary" });
+      await expect(nav.getByRole("link", { name: active })).toHaveAttribute("aria-current", current);
+      for (const name of ["Archive", "Visualization", "About"] as const) {
+        if (name !== active) await expect(nav.getByRole("link", { name })).not.toHaveAttribute("aria-current");
+      }
+    }
+  });
+
+  test("home starts with the archive section", async ({ page }) => {
+    await page.goto("/");
+    const main = page.locator("main#main");
+    await expect(main.locator(":scope > section").first()).toHaveAttribute("id", "archive");
+    await expect(page.locator("#archive").getByRole("heading", { name: "Archive", level: 1 })).toHaveCount(1);
+    await expect(main.getByRole("heading", { level: 1 })).toHaveCount(1);
+    await expect(page.getByText("Scroll to the archive", { exact: true })).toHaveCount(0);
   });
 
   test("selection links all six curated albums", async ({ page }) => {

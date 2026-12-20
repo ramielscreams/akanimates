@@ -1,19 +1,19 @@
 {
-  "measuredAt": "2026-12-20T10:02:21.766Z",
+  "measuredAt": "2026-12-20T10:45:01.300Z",
   "base": "http://127.0.0.1:3100",
   "results": [
     {
       "route": "/",
       "profile": "mobile",
-      "lcpMs": 1032,
+      "lcpMs": 1128,
       "cls": 0,
-      "transferKB": 760,
-      "jsKB": 162
+      "transferKB": 885,
+      "jsKB": 166
     },
     {
       "route": "/visualization",
       "profile": "mobile",
-      "lcpMs": 1524,
+      "lcpMs": 1276,
       "cls": 0,
       "transferKB": 342,
       "jsKB": 162
@@ -21,7 +21,7 @@
     {
       "route": "/stills/clk-gtr",
       "profile": "mobile",
-      "lcpMs": 1888,
+      "lcpMs": 1880,
       "cls": 0,
       "transferKB": 588,
       "jsKB": 166
@@ -29,7 +29,7 @@
     {
       "route": "/about",
       "profile": "mobile",
-      "lcpMs": 908,
+      "lcpMs": 932,
       "cls": 0,
       "transferKB": 277,
       "jsKB": 162
@@ -37,15 +37,15 @@
     {
       "route": "/",
       "profile": "desktop",
-      "lcpMs": 196,
+      "lcpMs": 244,
       "cls": 0,
-      "transferKB": 673,
-      "jsKB": 162
+      "transferKB": 600,
+      "jsKB": 166
     },
     {
       "route": "/visualization",
       "profile": "desktop",
-      "lcpMs": 192,
+      "lcpMs": 176,
       "cls": 0,
       "transferKB": 342,
       "jsKB": 162
@@ -61,7 +61,7 @@
     {
       "route": "/about",
       "profile": "desktop",
-      "lcpMs": 96,
+      "lcpMs": 124,
       "cls": 0,
       "transferKB": 277,
       "jsKB": 162

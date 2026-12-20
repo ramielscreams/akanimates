@@ -13,7 +13,8 @@ This Next version may differ from training data: check `node_modules/next/dist/d
 - Content: `src/data/stills.ts` (albums, home selection, event archive), `src/data/visualization.ts` (CGI projects,
   preview start, measured letterbox), `src/data/contact.ts`, `src/data/site.ts` (nav, JSON-LD).
 - Design tokens: `src/app/globals.css` only. Components use CSS Modules that read tokens; no one-off colours.
-- Routes: `/`, `/stills/[album]`, `/visualization` (`?project=` opens the player), `/about`, `/privacy`, 404.
+- Routes: `/` is the archive (nav "Archive"; `?year=`), `/stills/[album]`, `/visualization` (`?project=` opens the player),
+  `/about`, `/privacy`, 404. Do not add a separate archive route or a landing screen before the archive.
   Legacy URLs are permanent redirects in `next.config.ts` — keep redirect sources from matching `/public` asset paths.
 
 ## Conventions

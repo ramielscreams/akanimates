@@ -17,6 +17,11 @@ async function expectYear(page: Page, year: (typeof archiveYears)[number]) {
 }
 
 test.describe("chronological archive", () => {
+  test("year tabs are visible in the first viewport", async ({ page }) => {
+    await page.goto("/");
+    await expect(tabs(page).first()).toBeInViewport();
+  });
+
   test("years run newest first and each shows only its own collections", async ({ page }) => {
     await page.goto("/");
     await expect(tabs(page)).toHaveText(archiveYears.map((y) => y.year));

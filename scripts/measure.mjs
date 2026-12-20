@@ -43,8 +43,7 @@ console.table(results);
 // Screenshots for visual review.
 mkdirSync("docs/screenshots", { recursive: true });
 const shots = [
-  ["home-hero", "/", 0],
-  ["home-archive", "/", "#archive"],
+  ["home-archive", "/", 0],
   ["home-stills", "/", "#stills"],
   ["album", "/stills/f40-2026", 0],
   ["visualization", "/visualization", 0],

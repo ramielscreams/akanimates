@@ -1,5 +1,6 @@
+/* First thing on the home page: clear the fixed header, then straight into the archive. */
 .section {
-  padding-block: var(--s-section) var(--s-7);
+  padding-block: calc(var(--header-h) + env(safe-area-inset-top) + var(--s-6)) var(--s-7);
   background: radial-gradient(70% 55% at 50% 45%, rgb(36 5 63 / 0.5), transparent 70%), var(--c-base);
   scroll-margin-top: var(--header-h);
 }
@@ -11,7 +12,13 @@
   gap: var(--s-4);
 }
 
-.header h2 {
+@media (max-width: 419px) {
+  .wide {
+    display: none;
+  }
+}
+
+.title {
   display: inline-flex;
   align-items: center;
   gap: var(--s-2);
@@ -119,6 +126,7 @@
   min-height: 9rem;
   display: grid;
   grid-template-rows: auto 1fr auto;
+  grid-template-columns: minmax(0, 1fr); /* long collection lists truncate instead of widening the row */
   padding: clamp(var(--s-3), 2.5vw, var(--s-6));
   overflow: hidden;
   border: 1px solid var(--c-structure);
@@ -172,6 +180,20 @@
 .panelTop {
   display: flex;
   justify-content: space-between;
+  gap: var(--s-4);
+}
+
+.counter {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.panelEvents {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--c-text-2);
 }
 
 .numeral {
@@ -249,10 +271,9 @@ a.entry:hover {
   background:
     radial-gradient(120% 90% at 85% 0%, rgb(72 32 106 / 0.5), transparent 60%),
     var(--c-surface);
-  font-size: 0.8rem;
+  font-size: clamp(1.25rem, 5vw, 1.75rem);
   text-align: center;
   color: var(--c-text-2);
-  overflow-wrap: anywhere;
 }
 
 .entryText {

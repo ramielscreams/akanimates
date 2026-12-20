@@ -10,7 +10,7 @@ are only `next`, `react` and `react-dom`. No backend, database, cookies or analy
 
 | Route | What it is |
 |---|---|
-| `/` | Hero, the chronological archive (year drum → that year's events and albums), curated stills selection |
+| `/` | **The archive** (nav: ARCHIVE): year drum → that year's events and albums, then the curated stills selection. No landing screen. `/archive` URLs redirect here, keeping `?year=` |
 | `/stills/[album]` | One album with a keyboard/swipe lightbox |
 | `/visualization` | CGI films: hover/tap previews, `?project=<slug>` opens the player (shareable) |
 | `/about` | Biography and contact |
@@ -22,7 +22,7 @@ so links are shareable and Back/Forward stay consistent.
 
 ```
 src/app/          routes, layout, globals.css (design tokens), sitemap, robots, icon
-src/components/   site header/footer, icons; home/ (hero, archive-rolodex, stills-selection); stills/; visualization/
+src/components/   site header/footer, icons; home/ (archive-rolodex, stills-selection); stills/; visualization/
 src/data/         all portfolio content: stills.ts (albums, selection, archive), visualization.ts, contact.ts, site.ts
 src/lib/          url-state.ts (URL + reduced-motion stores)
 public/           original media — protected, see CLAUDE.md
