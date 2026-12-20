@@ -1,0 +1,29 @@
+# AKANIMATES — project instructions
+
+Portfolio for AK (automotive/motorsport photography, CGI). Next.js 16 App Router, React 19, TypeScript, CSS Modules.
+This Next version may differ from training data: check `node_modules/next/dist/docs/` before using an API.
+
+## Non-negotiable
+- **Media originals are protected.** Never delete, rename, move, re-encode or overwrite anything in `public/photos` or
+  `public/work`. Derived files go elsewhere. Run `node scripts/verify-media.mjs` before every release (must report 0 problems).
+- Never invent clients, awards, events, albums, locations or credentials. Archive events and bio facts come from AK.
+- Never push to `master` directly or force-push; work on a branch and open a PR.
+
+## Where things live
+- Content: `src/data/stills.ts` (albums, home selection, event archive), `src/data/visualization.ts` (CGI projects,
+  preview start, measured letterbox), `src/data/contact.ts`, `src/data/site.ts` (nav, JSON-LD).
+- Design tokens: `src/app/globals.css` only. Components use CSS Modules that read tokens; no one-off colours.
+- Routes: `/`, `/stills/[album]`, `/visualization` (`?project=` opens the player), `/about`, `/privacy`, 404.
+  Legacy URLs are permanent redirects in `next.config.ts` — keep redirect sources from matching `/public` asset paths.
+
+## Conventions
+- CGI masters are horizontal footage stored rotated in 720x1280 frames: display by rotating -90deg inside a
+  `container-type: size` box (see `video-player.module.css`). Never re-encode to "fix" orientation.
+- Rolodex state is derived from native scroll; do not add wheel/touch capture.
+- Interactive targets ≥ 44px (`--hit`), visible focus (`--focus-ring`), respect `prefers-reduced-motion` via tokens.
+
+## Checks
+`npx tsc --noEmit` · `npm run lint` · `npm run build` · `npx playwright test` (stop anything on port 3100 first) ·
+`node scripts/verify-media.mjs` · `node scripts/measure.mjs` (needs `npm start -- -p 3100`).
+
+Status, decisions and open items: `docs/PRODUCTION.md`.

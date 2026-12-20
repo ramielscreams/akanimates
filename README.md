@@ -1,66 +1,50 @@
-# akanimates
+# AKANIMATES
 
-Personal portfolio and digital archive for ak.
-
-A custom-built website bringing together my work across automotive photography and 3D CGI.
-
-## About
-
-This repository contains the source code for my personal portfolio website.
-
-The site serves as a central hub for selected work, projects, collaborations, and information about my practice.
-
-## Work
-
-The portfolio covers:
-
-* Automotive photography
-* 3D CGI and animation
-* Personal projects
-* Commercial and collaborative work
+Portfolio of AK — automotive and motorsport photography, CGI and animation. Production domain: akanimates.com.
 
 ## Stack
 
-* Next.js
-* React
-* TypeScript
-* CSS
-* Vercel
+Next.js 16.5 (App Router, static generation) · React 19 + React Compiler · TypeScript · CSS Modules on one token
+file · Playwright + axe-core for tests. Runtime dependencies are only `next`, `react` and `react-dom`.
 
-## Development
-
-Clone the repository and install dependencies:
+## Develop
 
 ```bash
-npm install
+npm ci
+npm run dev            # http://localhost:3000
 ```
 
-Start the local development server:
+## Verify before merging
 
 ```bash
-npm run dev
+npx tsc --noEmit
+npm run lint
+npx playwright test               # builds and serves on :3100; desktop Chromium/Firefox/WebKit + Pixel 7/iPhone 14
+node scripts/verify-media.mjs     # originals must match scripts/media-inventory.json byte-for-byte
 ```
 
-Open `http://localhost:3000` in your browser.
+Optional lab metrics and review screenshots: `npm run build && npm start -- -p 3100`, then `node scripts/measure.mjs`
+(writes `docs/lab-metrics.json` and `docs/screenshots/`).
 
-## Status
+## Structure
 
-Currently in active development.
+```
+src/app/            routes: page (home), stills/[album], visualization, about, privacy, not-found, loading, sitemap, robots
+src/components/     site header/footer, icon; home/ (hero, rolodex, stills-selection); stills/; visualization/
+src/data/           all portfolio content and metadata
+public/             original media (protected — see CLAUDE.md)
+scripts/            media inventory + verification, lab measurement
+tests/              Playwright regression suite
+docs/               production report, metrics, screenshots
+```
 
-The site structure, interface, motion system, and project archive are being developed and refined.
+## Editing content
 
-## Repository
+- Add an album: put files in a new `public/work/stills/<slug>/` folder, then add an entry to `albums` in
+  `src/data/stills.ts` and re-run `node scripts/verify-media.mjs` (it lists new files as UNLISTED until their path, bytes and sha256 are added to
+  `scripts/media-inventory.json` once approved).
+- Add an archive event: append to `archive` in `src/data/stills.ts`; set `album` once its photographs exist.
+- Add a CGI project: add the MP4 and poster under `public/work/cgi/`, then a `project(...)` line in
+  `src/data/visualization.ts` (preview start in seconds, letterbox fraction per side).
 
-This repository contains the website source, components, assets, and supporting files for the portfolio.
-
-© ak
-
-## Portfolio architecture
-
-Home leads to About and Work. `/work` defaults to Stills; `/work?mode=stills` and `/work?mode=cgi` are shareable mode URLs. The existing switch updates browser history without a document reload.
-
-`src/data/work-projects.ts` consolidates the preserved photography and CGI records. Its filtered project arrays drive the shared ProjectRolodex, route generation, project numbering, and same-discipline next-project loops. Existing `/photography/[slug]` and `/cgi/[slug]` URLs remain canonical because their slugs overlap between disciplines.
-
-Former discipline index URLs redirect into Work. Former Design routes redirect to `/work`; their project content is preserved in `src/data/archive/design-projects.ts` for later reassignment and is not imported by the published portfolio. Existing media placeholders remain replaceable through the project hero and media fields.
-
-Run `npm run lint`, `npx tsc --noEmit`, and `npm run build` for static checks. Run `npm run test:e2e -- --project=chromium` for the full browser suite, or select `--project=firefox` for the supported cross-browser checks.
+Deployment and rollback: see `docs/PRODUCTION.md`.
