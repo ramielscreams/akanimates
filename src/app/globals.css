@@ -105,11 +105,6 @@
 
 html {
   background: var(--bg);
-<<<<<<< HEAD
-  scrollbar-color: rgb(255 255 255 / 0.25) transparent;
-  scrollbar-width: thin;
-=======
->>>>>>> origin/claude/ak-animates-hig-remediation-2026-12-05
   overflow-x: hidden;
   scrollbar-width: thin;
   scrollbar-color: rgb(var(--border-rgb) / 0.6) transparent;
@@ -120,65 +115,10 @@ body {
   color: var(--text-primary);
   font-family: var(--font-interface), Arial, Helvetica, sans-serif;
   overflow-x: hidden;
-<<<<<<< HEAD
-}
-
-.skip-link {
-  position: fixed;
-  top: max(0.75rem, env(safe-area-inset-top));
-  left: max(0.75rem, env(safe-area-inset-left));
-  z-index: 1000;
-  min-height: 44px;
-  padding: 0.75rem 1rem;
-  border-radius: 999px;
-  background: var(--primary-label, #f5f5f7);
-  color: #050307;
-  font-weight: 600;
-  transform: translateY(calc(-100% - 2rem));
 }
 
 main[tabindex="-1"]:focus {
   outline: none;
-}
-
-.skip-link:focus-visible {
-  transform: none;
-  outline: 2px solid var(--focus-ring, #e6e6ed);
-  outline-offset: 2px;
-=======
-  scrollbar-width: thin;
-  scrollbar-color: rgb(var(--border-rgb) / 0.6) transparent;
-}
-
-::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
-}
-
-::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-::-webkit-scrollbar-thumb {
-  background: rgb(var(--border-rgb) / 0.6);
-  border-radius: 4px;
-  border: 2px solid transparent;
-  background-clip: padding-box;
-}
-
-::-webkit-scrollbar-thumb:hover {
-  background: rgb(var(--border-rgb) / 0.85);
-}
-
-::-webkit-scrollbar-corner {
-  background: transparent;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  ::-webkit-scrollbar-thumb {
-    transition: none !important;
-  }
->>>>>>> origin/claude/ak-animates-hig-remediation-2026-12-05
 }
 
 ::selection {

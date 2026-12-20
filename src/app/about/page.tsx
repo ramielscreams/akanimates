@@ -17,11 +17,7 @@ export default function AboutPage() {
 
 
   return (
-<<<<<<< HEAD
     <main id="main" tabIndex={-1} className="section-about min-h-dvh bg-bg text-text-primary">
-=======
-    <main id="main-content" className="section-about min-h-dvh bg-bg text-text-primary">
->>>>>>> origin/claude/ak-animates-hig-remediation-2026-12-05
       <InteriorMenu />
 
       <section className="about-frame about-hero">
