@@ -40,8 +40,12 @@ const subscribeUrl = (onChange: () => void) => {
     window.removeEventListener(URL_EVENT, onChange);
   };
 };
+// Entries this page pushes for the player carry a marker, so Close knows whether Back stays on the site
+// (also after Forward re-opens a player entry); deep-linked entries have no marker.
+const PLAYER_STATE = { akPlayer: true };
 const setUrl = (url: string, mode: "push" | "replace") => {
-  window.history[mode === "push" ? "pushState" : "replaceState"](null, "", url);
+  const state = mode === "push" ? PLAYER_STATE : window.history.state;
+  window.history[mode === "push" ? "pushState" : "replaceState"](state, "", url);
   window.dispatchEvent(new Event(URL_EVENT));
 };
 
@@ -55,7 +59,6 @@ const subscribeMotion = (onChange: () => void) => {
 export function VisualizationBrowser() {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const triggerRef = useRef<HTMLElement | null>(null);
-  const pushedRef = useRef(false);
   const intentRef = useRef<number>(0);
   const pointerTypeRef = useRef("mouse");
   const [preview, setPreview] = useState<string | null>(null);
@@ -74,14 +77,11 @@ export function VisualizationBrowser() {
     if (trigger) triggerRef.current = trigger;
     setPreview(null);
     // Opening from the grid adds a history entry (Back closes); switching inside the player replaces it.
-    const replacing = Boolean(active);
-    if (!replacing) pushedRef.current = true;
-    setUrl(`/visualization?project=${project.slug}`, replacing ? "replace" : "push");
+    setUrl(`/visualization?project=${project.slug}`, active ? "replace" : "push");
   };
 
   const close = () => {
-    if (pushedRef.current) {
-      pushedRef.current = false;
+    if (window.history.state?.akPlayer) {
       window.history.back();
     } else {
       setUrl("/visualization", "replace"); // arrived by deep link: never leave the site

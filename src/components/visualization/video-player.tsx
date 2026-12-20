@@ -7,6 +7,8 @@ import styles from "./video-player.module.css";
 
 const HIDE_CONTROLS_MS = 2500;
 
+type WebkitVideo = HTMLVideoElement & { webkitEnterFullscreen?: () => void };
+
 const clock = (s: number) => {
   if (!Number.isFinite(s) || s < 0) return "0:00";
   return `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
@@ -63,8 +65,13 @@ export function VideoPlayer({ project }: { project: MotionProject }) {
   };
   const toggleFullscreen = () => {
     if (document.fullscreenElement) void document.exitFullscreen();
-    else void stageRef.current?.requestFullscreen().catch(() => undefined);
+    else if (document.fullscreenEnabled) void stageRef.current?.requestFullscreen().catch(() => undefined);
+    // iPhone has no element fullscreen: use the native player (shows the master as encoded).
+    else (videoRef.current as WebkitVideo | null)?.webkitEnterFullscreen?.();
   };
+
+  // Client-only: the player mounts after hydration, inside the opened theater.
+  const canFullscreen = document.fullscreenEnabled || "webkitEnterFullscreen" in HTMLVideoElement.prototype;
 
   // Shortcuts work anywhere while the player is mounted (it only exists inside the open theater).
   useEffect(() => {
@@ -80,7 +87,7 @@ export function VideoPlayer({ project }: { project: MotionProject }) {
         e.preventDefault();
         seek((videoRef.current?.currentTime ?? 0) + (k === "arrowright" ? 5 : -5));
       } else if (k === "m") toggleMute();
-      else if (k === "f" && document.fullscreenEnabled) toggleFullscreen();
+      else if (k === "f" && canFullscreen) toggleFullscreen();
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
@@ -89,8 +96,6 @@ export function VideoPlayer({ project }: { project: MotionProject }) {
   const progress = duration ? (time / duration) * 100 : 0;
   const loaded = duration ? (buffered / duration) * 100 : 0;
   const controlsHidden = playing && idle;
-  // Client-only: the player mounts after hydration, inside the opened theater.
-  const canFullscreen = document.fullscreenEnabled;
 
   return (
     <div

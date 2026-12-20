@@ -200,4 +200,19 @@ test.describe("visualization", () => {
     await page.getByRole("button", { name: "Close player" }).click();
     await expect(page).toHaveURL(/\/visualization$/);
   });
+
+  test("Forward re-opens the player and Close returns through history", async ({ page }, info) => {
+    test.skip(isMobile(info.project.name), "covered by desktop history");
+    await page.goto("/visualization");
+    await page.getByRole("button", { name: "Play Turbo" }).click();
+    await expect(page).toHaveURL(/project=turbo/);
+    await page.getByRole("button", { name: "Close player" }).click();
+    await expect(page).toHaveURL(/\/visualization$/);
+    await page.goForward();
+    await expect(page.getByRole("dialog")).toBeVisible();
+    await page.getByRole("button", { name: "Close player" }).click();
+    await expect(page.getByRole("dialog")).toBeHidden();
+    await expect(page).toHaveURL(/\/visualization$/);
+    expect(await page.evaluate(() => history.state?.akPlayer)).toBeFalsy();
+  });
 });

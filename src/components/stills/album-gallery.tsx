@@ -81,7 +81,7 @@ export function AlbumGallery({ album }: { album: Album }) {
       >
         <div
           className={styles.stage}
-          onPointerDown={(e) => (swipeRef.current = e.clientX)}
+          onPointerDown={(e) => (swipeRef.current = e.pointerType === "mouse" ? null : e.clientX)}
           onPointerUp={onPointerUp}
           onPointerCancel={() => (swipeRef.current = null)}
         >
