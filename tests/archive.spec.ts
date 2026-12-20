@@ -18,12 +18,12 @@ async function expectYear(page: Page, year: (typeof archiveYears)[number]) {
 
 test.describe("chronological archive", () => {
   test("year tabs are visible in the first viewport", async ({ page }) => {
-    await page.goto("/");
+    await page.goto("/archive");
     await expect(tabs(page).first()).toBeInViewport();
   });
 
   test("years run newest first and each shows only its own collections", async ({ page }) => {
-    await page.goto("/");
+    await page.goto("/archive");
     await expect(tabs(page)).toHaveText(archiveYears.map((y) => y.year));
     await expectYear(page, newest);
     for (const year of archiveYears) {
@@ -34,7 +34,7 @@ test.describe("chronological archive", () => {
   });
 
   test("album entries link to their album; the drum exposes nothing to assistive tech", async ({ page }) => {
-    await page.goto(`/?year=${newest.year}`);
+    await page.goto(`/archive?year=${newest.year}`);
     const withAlbum = newest.entries.filter((e) => e.album);
     const links = archive(page).getByRole("tabpanel").getByRole("link");
     await expect(links).toHaveCount(withAlbum.length);
@@ -46,17 +46,17 @@ test.describe("chronological archive", () => {
   });
 
   test("a shared ?year= link opens that year and survives reload", async ({ page }) => {
-    await page.goto(`/?year=${oldest.year}#archive`);
+    await page.goto(`/archive?year=${oldest.year}#archive`);
     await expectYear(page, oldest);
     await page.reload();
     await expectYear(page, oldest);
-    await page.goto("/?year=1999");
+    await page.goto("/archive?year=1999");
     await expectYear(page, newest);
   });
 
   test("keyboard: arrows, Home and End move selection and focus", async ({ page }, info) => {
     test.skip(isMobile(info.project.name), "hardware keyboard");
-    await page.goto("/");
+    await page.goto("/archive");
     await selected(page).focus();
     await page.keyboard.press("ArrowRight");
     await expectYear(page, archiveYears[1]);
@@ -71,7 +71,7 @@ test.describe("chronological archive", () => {
   });
 
   test("previous/next controls clamp and survive rapid input", async ({ page }) => {
-    await page.goto("/");
+    await page.goto("/archive");
     const older = archive(page).getByRole("button", { name: "Older year" });
     const newer = archive(page).getByRole("button", { name: "Newer year" });
     await expect(newer).toBeDisabled();
@@ -83,7 +83,7 @@ test.describe("chronological archive", () => {
   });
 
   test("horizontal swipe turns the drum; vertical scrolling is never captured", async ({ page }, info) => {
-    await page.goto("/");
+    await page.goto("/archive");
     const stage = archive(page).locator("[data-active]").locator("..");
     await stage.scrollIntoViewIfNeeded();
     const box = (await stage.boundingBox())!;
@@ -114,7 +114,7 @@ test.describe("chronological archive", () => {
 
   test("reduced motion: no rotation, selection still works", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
-    await page.goto("/");
+    await page.goto("/archive");
     const stage = archive(page).locator("[data-reduced]");
     await expect(stage).toHaveCount(1);
     await expect(stage.locator("[data-active]")).toHaveCSS("transform", "none");
@@ -123,7 +123,7 @@ test.describe("chronological archive", () => {
   });
 
   test("every year tab is a full-size touch target", async ({ page }) => {
-    await page.goto("/");
+    await page.goto("/archive");
     for (const tab of await tabs(page).all()) {
       const box = (await tab.boundingBox())!;
       expect(box.width).toBeGreaterThanOrEqual(44);

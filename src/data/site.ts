@@ -2,9 +2,13 @@ import { contactLinks } from "@/data/contact";
 
 export const SITE_URL = "https://akanimates.com";
 
-/** Primary navigation. `section` marks child routes that belong to an item (albums belong to the archive). */
+/**
+ * Primary navigation: five independent sections. Home is the logo link; Stills (curated portfolio) and Archive
+ * (chronological record) are separate destinations. `section` marks child routes that belong to an item.
+ */
 export const navigation: ReadonlyArray<{ href: string; label: string; section?: string }> = [
-  { href: "/", label: "Archive", section: "/stills/" },
+  { href: "/stills", label: "Stills", section: "/stills/" },
+  { href: "/archive", label: "Archive" },
   { href: "/visualization", label: "Visualization" },
   { href: "/about", label: "About" },
 ];

@@ -17,7 +17,10 @@ export default function NotFound() {
             </Link>
           </li>
           <li>
-            <Link href="/#stills">Stills</Link>
+            <Link href="/stills">Stills</Link>
+          </li>
+          <li>
+            <Link href="/archive">Archive</Link>
           </li>
           <li>
             <Link href="/visualization">Visualization</Link>

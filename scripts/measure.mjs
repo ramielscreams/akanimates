@@ -5,7 +5,7 @@ import { chromium, devices } from "@playwright/test";
 import { mkdirSync, writeFileSync } from "node:fs";
 
 const base = process.argv[2] ?? "http://127.0.0.1:3100";
-const routes = ["/", "/visualization", "/stills/clk-gtr", "/about"];
+const routes = ["/", "/stills", "/archive", "/visualization", "/stills/clk-gtr", "/about"];
 const browser = await chromium.launch();
 
 async function measure(route, profile) {
@@ -43,8 +43,9 @@ console.table(results);
 // Screenshots for visual review.
 mkdirSync("docs/screenshots", { recursive: true });
 const shots = [
-  ["home-archive", "/", 0],
-  ["home-stills", "/", "#stills"],
+  ["home", "/", 0],
+  ["stills", "/stills", 0],
+  ["archive", "/archive", 0],
   ["album", "/stills/f40-2026", 0],
   ["visualization", "/visualization", 0],
   ["about", "/about", 0],

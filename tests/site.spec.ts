@@ -1,6 +1,6 @@
 import { expect, type Page, test } from "@playwright/test";
 import { readFileSync } from "node:fs";
-import { albums, selection } from "../src/data/stills";
+import { albums } from "../src/data/stills";
 import { motionProjects } from "../src/data/visualization";
 
 const axeSource = readFileSync(require.resolve("axe-core/axe.min.js"), "utf8");
@@ -24,7 +24,7 @@ async function noHorizontalOverflow(page: Page) {
 }
 
 test.describe("pages", () => {
-  for (const path of ["/", "/visualization", "/about", "/privacy", `/stills/${albums[0].slug}`]) {
+  for (const path of ["/", "/stills", "/archive", "/visualization", "/about", "/privacy", `/stills/${albums[0].slug}`]) {
     test(`${path} renders, has one h1, no axe violations, no overflow`, async ({ page }) => {
       const errors: string[] = [];
       page.on("pageerror", (e) => errors.push(e.message));
@@ -60,13 +60,13 @@ test.describe("pages", () => {
 
 test.describe("legacy redirects", () => {
   const cases: Array<[string, RegExp]> = [
-    ["/work", /\/$/],
+    ["/work", /\/stills$/],
     ["/work?mode=cgi&project=turbo", /\/visualization\?.*project=turbo/],
-    ["/work/stills/2025/ultrace", /\/\?year=2025#archive$/],
-    ["/archive?year=2025", /\/\?year=2025$/],
-    ["/archive/2024/goodwood", /\/\?year=2024$/],
+    ["/work/stills/2025/ultrace", /\/archive\?year=2025$/],
+    ["/photography", /\/stills$/],
+    ["/photography/goodwood-2024", /\/archive\?year=2024$/],
+    ["/?year=2025", /\/archive\?year=2025$/],
     ["/photography/clk-gtr", /\/stills\/clk-gtr$/],
-    ["/photography/goodwood-2024", /\/\?year=2024#archive$/],
     ["/cgi", /\/visualization$/],
     ["/contact", /\/about#contact$/],
   ];
@@ -83,14 +83,23 @@ test.describe("legacy redirects", () => {
   });
 });
 
+/** The Primary nav; on narrow screens its links sit behind the "Menu" button, so open it first. */
+async function primaryNav(page: Page) {
+  const menu = page.getByRole("button", { name: "Menu" });
+  if (await menu.isVisible()) await menu.click();
+  return page.getByRole("navigation", { name: "Primary" });
+}
+
 test.describe("home", () => {
   test("navigation reaches every section", async ({ page }) => {
     await page.goto("/");
-    const nav = page.getByRole("navigation", { name: "Primary" });
-    await expect(nav.getByRole("link")).toHaveText(["Archive", "Visualization", "About"]);
-    await expect(nav.getByRole("link", { name: "Archive" })).toHaveAttribute("href", "/");
+    const nav = await primaryNav(page);
+    await expect(nav.getByRole("link")).toHaveText(["Stills", "Archive", "Visualization", "About"]);
+    await expect(nav.getByRole("link", { name: "Stills" })).toHaveAttribute("href", "/stills");
+    await expect(nav.getByRole("link", { name: "Archive" })).toHaveAttribute("href", "/archive");
     await expect(nav.getByRole("link", { name: "Visualization" })).toHaveAttribute("href", "/visualization");
     await expect(nav.getByRole("link", { name: "About" })).toHaveAttribute("href", "/about");
+    await expect(page.getByRole("link", { name: "AKANIMATES home" })).toHaveAttribute("href", "/");
     await nav.getByRole("link", { name: "About" }).click();
     await expect(page).toHaveURL(/\/about$/);
     await expect(page.getByRole("link", { name: /info@akanimates\.com/ })).toHaveAttribute("href", "mailto:info@akanimates.com");
@@ -98,36 +107,69 @@ test.describe("home", () => {
 
   test("navigation marks the current section", async ({ page }) => {
     const cases = [
-      ["/", "Archive", "page"],
-      ["/stills/clk-gtr", "Archive", "true"],
+      ["/", null, null],
+      ["/stills", "Stills", "page"],
+      ["/stills/clk-gtr", "Stills", "true"],
+      ["/archive", "Archive", "page"],
       ["/visualization", "Visualization", "page"],
       ["/about", "About", "page"],
     ] as const;
 
     for (const [path, active, current] of cases) {
       await page.goto(path);
-      const nav = page.getByRole("navigation", { name: "Primary" });
-      await expect(nav.getByRole("link", { name: active })).toHaveAttribute("aria-current", current);
-      for (const name of ["Archive", "Visualization", "About"] as const) {
-        if (name !== active) await expect(nav.getByRole("link", { name })).not.toHaveAttribute("aria-current");
+      const nav = await primaryNav(page);
+      for (const name of ["Stills", "Archive", "Visualization", "About"] as const) {
+        const link = nav.getByRole("link", { name });
+        if (name === active) await expect(link).toHaveAttribute("aria-current", current!);
+        else await expect(link).not.toHaveAttribute("aria-current");
       }
     }
   });
 
-  test("home starts with the archive section", async ({ page }) => {
+  test("home shows destinations and only the privacy footer link", async ({ page }) => {
     await page.goto("/");
-    const main = page.locator("main#main");
-    await expect(main.locator(":scope > section").first()).toHaveAttribute("id", "archive");
-    await expect(page.locator("#archive").getByRole("heading", { name: "Archive", level: 1 })).toHaveCount(1);
-    await expect(main.getByRole("heading", { level: 1 })).toHaveCount(1);
-    await expect(page.getByText("Scroll to the archive", { exact: true })).toHaveCount(0);
+    const nav = page.getByRole("navigation", { name: "Destinations" });
+    await expect(nav.getByRole("link")).toHaveText(["01 / Stills", "02 / Archive", "03 / Visualization", "04 / About"]);
+    await expect(nav.getByRole("link").nth(0)).toHaveAttribute("href", "/stills");
+    await expect(nav.getByRole("link").nth(1)).toHaveAttribute("href", "/archive");
+    await expect(nav.getByRole("link").nth(2)).toHaveAttribute("href", "/visualization");
+    await expect(nav.getByRole("link").nth(3)).toHaveAttribute("href", "/about");
+    await expect(page.locator("#archive")).toHaveCount(0);
+    await expect(page.locator("#stills")).toHaveCount(0);
+    await expect(page.locator("footer").getByRole("link")).toHaveText(["Privacy"]);
   });
 
-  test("selection links all six curated albums", async ({ page }) => {
-    await page.goto("/#stills");
-    const links = page.locator("#stills a");
-    await expect(links).toHaveCount(selection.length);
-    for (const [i, album] of selection.entries()) await expect(links.nth(i)).toHaveAttribute("href", `/stills/${album.slug}`);
+  test("stills exposes the six curated albums", async ({ page }) => {
+    await page.goto("/stills");
+    const links = page.getByRole("link", { name: /Open .* curated Stills collection/ });
+    const expected = [
+      ["F40", "/stills/f40-2026"],
+      ["SF90XX", "/stills/sf90xx"],
+      ["CLK GTR", "/stills/clk-gtr"],
+      ["993", "/stills/993"],
+      ["F40", "/stills/f40-2025"],
+      ["Tailshots", "/stills/tailshots"],
+    ];
+    await expect(page.getByRole("heading", { name: "Stills / Selection", level: 1 })).toHaveCount(1);
+    await expect(page.getByRole("group", { name: "Curated Stills photographs" })).toHaveCount(1);
+    await expect(links).toHaveCount(expected.length);
+    for (const [i, [title, href]] of expected.entries()) {
+      await expect(links.nth(i)).toHaveAccessibleName(`Open ${title} curated Stills collection`);
+      await expect(links.nth(i)).toHaveAttribute("href", href);
+    }
+    await expect(page.getByRole("link", { name: "Explore archive" })).toHaveAttribute("href", "/archive");
+  });
+
+  test("destinations preserve back and forward navigation", async ({ page }) => {
+    await page.goto("/");
+    await page.getByRole("navigation", { name: "Destinations" }).getByRole("link", { name: /Stills/ }).click();
+    await expect(page).toHaveURL(/\/stills$/);
+    await page.getByRole("link", { name: "Explore archive" }).click();
+    await expect(page).toHaveURL(/\/archive$/);
+    await page.goBack();
+    await expect(page).toHaveURL(/\/stills$/);
+    await page.goForward();
+    await expect(page).toHaveURL(/\/archive$/);
   });
 
   test("layout survives live resizing", async ({ page }, info) => {

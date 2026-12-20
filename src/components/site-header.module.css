@@ -39,7 +39,74 @@
 .nav {
   display: flex;
   gap: clamp(0rem, 1vw, var(--s-2));
-  margin-right: calc(var(--s-3) * -1);
+  margin: 0 calc(var(--s-3) * -1) 0 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  overflow: visible;
+}
+
+/* Wide screens: the popover list is simply the inline nav. */
+@media (min-width: 640px) {
+  .nav[popover] {
+    position: static;
+    display: flex;
+    inset: auto;
+    width: auto;
+    height: auto;
+  }
+
+  .menuButton {
+    display: none;
+  }
+}
+
+.menuButton {
+  min-height: var(--hit);
+  padding-inline: var(--s-4);
+  border: 1px solid var(--c-structure);
+  border-radius: var(--r-2);
+  background: rgb(11 7 16 / 0.72);
+  font: 600 var(--t-label) / 1 var(--f-ui);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--c-text);
+  transition: background-color var(--d-fast) var(--ease);
+}
+
+.menuButton:hover {
+  background: var(--c-interface);
+}
+
+/* Narrow screens: the original Menu panel, anchored under the button at the top right. */
+@media (max-width: 639px) {
+  .nav:not(:popover-open) {
+    display: none;
+  }
+
+  .nav:popover-open {
+    position: fixed;
+    inset: calc(var(--header-h) + env(safe-area-inset-top)) max(var(--gutter), env(safe-area-inset-right)) auto auto;
+    display: grid;
+    gap: 0;
+    min-width: 12rem;
+    margin: 0;
+    padding: var(--s-2);
+    border: 1px solid var(--c-structure);
+    border-radius: var(--r-2);
+    background: rgb(11 7 16 / 0.96);
+    box-shadow: var(--shadow-panel);
+  }
+
+  .nav:popover-open .link {
+    padding-inline: var(--s-3);
+  }
+
+  .nav:popover-open .link::after {
+    inset-inline: var(--s-3) auto;
+    width: 1.25rem;
+  }
 }
 
 .link {
@@ -75,6 +142,31 @@
 
 .link[aria-current]::after {
   transform: scaleX(1);
+}
+
+/* Home: the restored landing page has no bar; the AK mark is shown at its original landing size. */
+.header[data-home] {
+  background: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  border-bottom-color: transparent;
+}
+
+.header[data-home] .bar {
+  height: auto;
+  min-height: var(--header-h);
+  padding-top: clamp(0.4rem, 2vh, 1.4rem);
+  padding-inline: var(--gutter-landing);
+  max-width: none;
+}
+
+.header[data-home] .brand img {
+  width: calc(max(clamp(2.5rem, 3.6vw, 4rem), 2.75rem) * 2 - 0.84rem);
+  height: auto;
+}
+
+.header[data-home] .wordmark {
+  display: none;
 }
 
 @media (max-width: 559px) {

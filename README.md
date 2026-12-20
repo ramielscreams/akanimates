@@ -10,19 +10,24 @@ are only `next`, `react` and `react-dom`. No backend, database, cookies or analy
 
 | Route | What it is |
 |---|---|
-| `/` | **The archive** (nav: ARCHIVE): year drum → that year's events and albums, then the curated stills selection. No landing screen. `/archive` URLs redirect here, keeping `?year=` |
+| `/` | **Home** — the original landing page (F40/LaFerrari photograph, numbered destinations), restored from commit `8a6d9a8` |
+| `/stills` | **Stills** — the curated "Stills / Selection" grid of six albums (Signal Red), linking to each album |
 | `/stills/[album]` | One album with a keyboard/swipe lightbox |
+| `/archive` | **Archive** — the hierarchical Rolodex: year drum → that year's events and albums (`?year=` is shareable) |
 | `/visualization` | CGI films: hover/tap previews, `?project=<slug>` opens the player (shareable) |
 | `/about` | Biography and contact |
 | `/privacy` | Privacy notice |
 | 404, loading, error | Branded `not-found.tsx`, `loading.tsx`, `error.tsx` |
+
+Home, Stills and Archive are **separate destinations** by design: Stills is the curated portfolio, Archive the
+chronological record. They share data (`src/data/stills.ts`) but never an interface — keep them apart.
 
 Client state lives in the URL (`?year=` for the archive, `?project=` for the player) through `src/lib/url-state.ts`,
 so links are shareable and Back/Forward stay consistent.
 
 ```
 src/app/          routes, layout, globals.css (design tokens), sitemap, robots, icon
-src/components/   site header/footer, icons; home/ (archive-rolodex, stills-selection); stills/; visualization/
+src/components/   site header/footer, icons; home/ (landing); stills/ (selection grid, album gallery); archive/; visualization/
 src/data/         all portfolio content: stills.ts (albums, selection, archive), visualization.ts, contact.ts, site.ts
 src/lib/          url-state.ts (URL + reduced-motion stores)
 public/           original media — protected, see CLAUDE.md
@@ -48,7 +53,7 @@ Everything visible is data in `src/data/`; components never hard-code years, eve
 - **Album:** put the photographs in a new `public/work/stills/<slug>/` folder, add an entry to `albums` in
   `src/data/stills.ts` (give it a `year` to file it under that year in the archive), then add the new files' path,
   bytes and sha256 to `scripts/media-inventory.json` once approved — `verify:media` lists them as UNLISTED until then.
-- **Curated selection:** the `selection` slugs in `src/data/stills.ts`, in display order.
+- **Stills selection (`/stills`):** the `selection` slugs in `src/data/stills.ts`, in display order (3 per row on desktop).
 - **Archive event:** append `{ year, event }` to `archive` in `src/data/stills.ts`; add `album: "<slug>"` once its
   photographs are published, and the event links to the album.
 - **A new year (e.g. 2027):** just add its events and/or dated albums. `archiveYears` derives the year list (newest
@@ -85,7 +90,7 @@ Nothing deploys automatically from this repository. Recommended: Vercel, framewo
 `npm ci && npm run build && npm start` behind an HTTPS reverse proxy that passes `Range` requests through and keeps
 `.next/cache` between deploys (image optimisation cache). Security and cache headers come from `next.config.ts`.
 
-After each deploy, check `/`, `/?year=2024`, `/visualization?project=turbo`, `/stills/clk-gtr`, `/work?mode=cgi`
+After each deploy, check `/`, `/stills`, `/archive?year=2024`, `/visualization?project=turbo`, `/stills/clk-gtr`, `/work?mode=cgi`
 (redirects), `/does-not-exist` (404), `/sitemap.xml` and `/robots.txt`.
 
 ## Rollback

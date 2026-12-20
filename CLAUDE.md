@@ -10,12 +10,18 @@ This Next version may differ from training data: check `node_modules/next/dist/d
 - Never push to `master` directly or force-push; work on a branch and open a PR.
 
 ## Where things live
-- Content: `src/data/stills.ts` (albums, home selection, event archive), `src/data/visualization.ts` (CGI projects,
+- Content: `src/data/stills.ts` (albums, Stills selection, event archive), `src/data/visualization.ts` (CGI projects,
   preview start, measured letterbox), `src/data/contact.ts`, `src/data/site.ts` (nav, JSON-LD).
 - Design tokens: `src/app/globals.css` only. Components use CSS Modules that read tokens; no one-off colours.
-- Routes: `/` is the archive (nav "Archive"; `?year=`), `/stills/[album]`, `/visualization` (`?project=` opens the player),
-  `/about`, `/privacy`, 404. Do not add a separate archive route or a landing screen before the archive.
-  Legacy URLs are permanent redirects in `next.config.ts` — keep redirect sources from matching `/public` asset paths.
+- **Five independent sections — never merge them** (AK's decision, 2026-12-20):
+  `/` Home = the restored original landing page (`components/home/landing`) · `/stills` = curated Stills / Selection
+  grid (`components/stills/stills-selection`, Signal Red) + `/stills/[album]` · `/archive` = hierarchical year Rolodex
+  (`components/archive`, `?year=`) · `/visualization` (`?project=` opens the player) · `/about`. Plus `/privacy`, 404.
+  Do not put the Rolodex or the Stills grid on `/`, and do not redesign Home or Stills: they were recovered from
+  commit `8a6d9a8` (see `docs/PRODUCTION.md` §1) and should change only when AK asks.
+- Primary nav (`src/data/site.ts`): logo = Home, then Stills · Archive · Visualization · About; below 640px the links sit
+  behind the original "Menu" button (native popover). Never turn the global nav into a Rolodex.
+- Legacy URLs are permanent redirects in `next.config.ts` — keep redirect sources from matching `/public` asset paths.
 
 ## Conventions
 - CGI masters are horizontal footage stored rotated in 720x1280 frames: display by rotating -90deg inside a

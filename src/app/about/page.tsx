@@ -78,7 +78,10 @@ export default function AboutPage() {
             <dd>
               <ul>
                 <li>
-                  <Link href="/#stills" className={styles.inline}>Stills</Link>
+                  <Link href="/stills" className={styles.inline}>Stills</Link>
+                </li>
+                <li>
+                  <Link href="/archive" className={styles.inline}>Archive</Link>
                 </li>
                 <li>
                   <Link href="/visualization" className={styles.inline}>Visualization</Link>

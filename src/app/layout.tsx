@@ -5,7 +5,7 @@ import { SiteFooter } from "@/components/site-footer";
 import { SITE_URL, siteJsonLd } from "@/data/site";
 import "./globals.css";
 
-const display = Barlow_Condensed({ subsets: ["latin"], weight: "900", variable: "--font-display", display: "swap" });
+const display = Barlow_Condensed({ subsets: ["latin"], weight: ["500", "900"], variable: "--font-display", display: "swap" });
 const prose = Roboto_Serif({ subsets: ["latin"], variable: "--font-prose", display: "swap" });
 
 export const metadata: Metadata = {

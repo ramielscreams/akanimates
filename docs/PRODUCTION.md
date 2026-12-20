@@ -12,14 +12,29 @@ Two directives were delivered on this branch:
 2. **Remediation** (`37cfe88`…`ba673f9`): the four review defects fixed with regression tests; the scroll Rolodex replaced
    by the approved **hierarchical archive** (year drum → that year's events and albums); repository-wide Codex audit
    with confirmed findings fixed; security/cache headers, error boundary, documentation consolidated.
-3. **Archive-first homepage** (HEAD): `/` *is* the archive. The landing hero is removed; the year drum is the first
-   thing under the header (year tabs in the first viewport on every tested device), followed by the curated stills.
-   Primary navigation is **ARCHIVE · VISUALIZATION · ABOUT** (uppercase label type, a soft-purple rule marks the
-   current item; ARCHIVE is `aria-current="page"` on `/` and `"true"` on album pages). `/archive`, `/archive/<year>`
-   and `/archive/<year>/<event>` redirect to `/`, keeping the year.
+3. **Archive-first homepage** (`eb43224`) — *reversed by AK's corrective directive*; see 4.
+4. **Five independent sections** (HEAD). The rebuild (`a748a1f`) and step 3 had merged the landing page, Stills and
+   the Archive into `/`. That is undone without rolling anything back:
+   - **`/` Home** — the original landing page recovered from `8a6d9a8` (last buildable original `master`): the
+     F40/LaFerrari photograph at its original crop (58% 68%) under the same two gradients, the large AK mark, the
+     numbered Barlow Condensed destinations with hairline rules, the Roboto Serif caption and the fixed bottom-left
+     Privacy link. Values were read from the *running* original build (computed styles and winning CSS rules at
+     1440, 768 and 375 px), not re-imagined. Deliberate differences: the destinations list STILLS · ARCHIVE ·
+     VISUALIZATION · ABOUT (the original "WORK" hub no longer exists), so the original 11.2vw type is capped by height
+     to fit four lines; the photo is served through `next/image` (AVIF) instead of a raw CSS background.
+   - **`/stills` Stills** — the original "Stills / Selection" grid recovered from `stills-curated-opening`: Signal Red
+     label and glow, 3:2 tiles in 1 / 2 / 3 columns (<640 / 640–1199 / ≥1200 px), corner arrow, hover caption and
+     shade, "Explore archive" cue (now a link to `/archive`). Thumbnails, crops and order are AK's last curated six
+     (`c4dd521`); an older 9-tile version (`57c72cc`) pointed only at empty event placeholders, so it was not used.
+     Album pages stay at `/stills/[album]` (old `/photography/<album>` links redirect there).
+   - **`/archive` Archive** — the hierarchical Rolodex, unchanged, on its own route (`components/archive`).
+   - **Navigation** — logo = Home; STILLS · ARCHIVE · VISUALIZATION · ABOUT top right; below 640 px the original
+     "Menu" button returns (native popover). Old URLs: `/work` → `/stills`, `/photography` → `/stills`,
+     `/work/stills/<year>/…` and `/photography/<event>-<year>` → `/archive?year=<year>`, `/?year=` → `/archive?year=`.
+   - Historical-vs-restored comparison: `docs/screenshots/restoration-desktop.jpg`, `restoration-mobile.jpg`.
 
-Information architecture: `/` archive + curated stills · `/stills/[album]` · `/visualization` · `/about` · `/privacy` ·
-custom 404, loading and error states.
+Information architecture: `/` Home · `/stills` (+ `/stills/[album]`) · `/archive` · `/visualization` · `/about` ·
+`/privacy` · custom 404, loading and error states.
 
 ## 2. The four identified defects
 
@@ -83,7 +98,7 @@ vertical scrolling is never captured, and tests prove it. Final independent Code
   `next.config.ts`, `package.json` (scripts, engines), `scripts/{verify-media,measure}.mjs`, `tests/site.spec.ts`,
   `README.md`, `CLAUDE.md`, this file, `docs/lab-metrics.json`, `docs/screenshots/*`.
 - **Removed:** `src/components/home/rolodex.{tsx,module.css}` (superseded); `src/components/home/hero.{tsx,module.css}`
-  (landing hero; the archive is now the home page — its photo remains the Open Graph image); `public/{file,globe,next,vercel,window}.svg`
+  and the rebuild's `home/stills-selection` (replaced by the restored landing page and Stills grid); `public/{file,globe,next,vercel,window}.svg`
   (create-next-app boilerplate, unreferenced, not portfolio media; recoverable from `42d2cf9`); empty `.codex/`.
 - **Dependencies:** none added, updated or removed in the remediation (runtime: `next` 16.5.3, `react`/`react-dom`
   19.2.4; 9 dev dependencies).
@@ -109,7 +124,7 @@ archive/error/url-state modules.
 | `npm run lint` (src, tests, scripts) | pass |
 | `npm run build` | pass — all routes static/SSG |
 | `npm run test:unit` | 3/3 pass |
-| `npx playwright test` — desktop Chromium, Firefox, WebKit; Pixel 7, iPhone 14 emulation | **211 passed, 29 skipped** (touch-only or keyboard/hover-only cases), 0 failed |
+| `npx playwright test` — desktop Chromium, Firefox, WebKit; Pixel 7, iPhone 14 emulation | **226 passed, 29 skipped** (touch-only or keyboard/hover-only cases), 0 failed |
 | axe-core WCAG 2.0/2.1/2.2 A+AA on `/`, `/visualization`, `/about`, `/privacy`, an album | 0 violations, all 5 projects |
 | Horizontal overflow, live resize 320–2560 px | none |
 | Security headers, 206 byte ranges, media cache header | tested |
@@ -121,16 +136,19 @@ Lab metrics (`docs/lab-metrics.json`; local `next start`, Chromium; mobile = Pix
 
 | Route | Mobile LCP | Desktop LCP | CLS | Transfer (mobile) |
 |---|---|---|---|---|
-| `/` | 1.1–1.7 s across runs (rebuild: 1.29) | 0.17–0.24 s | 0 | 885 KB (rebuild: 362; archive covers, thumbs and stills now all near the top) |
-| `/visualization` | 1.28 s | 0.18 s | 0 | 342 KB |
-| `/stills/clk-gtr` | 1.88 s | 0.14 s | 0 | 588 KB |
-| `/about` | 0.93 s | 0.12 s | 0 | 277 KB |
+| `/` Home | 0.95 s | 0.08 s | 0 | 398 KB |
+| `/stills` | 1.58 s (1.6–2.0 across runs) | 0.19 s | 0 | 537 KB |
+| `/archive` | 1.08 s | 0.16 s | 0 | 333 KB |
+| `/visualization` | 1.36 s | 0.18 s | 0 | 340 KB |
+| `/stills/clk-gtr` | 1.94 s | 0.14 s | 0 | 583 KB |
+| `/about` | 0.96 s | 0.11 s | 0 | 274 KB |
 
-With the hero gone, the LCP element on `/` is the active year's cover (shown dimmed behind the numeral). It is
-served at quality 50 (`images.qualities: [50, 75]`), 21 KB instead of 44 KB, which brought mobile LCP from 2.13 s
-back to 1.1–1.7 s (run-to-run variance on the throttled profile). Originals are untouched; only the optimiser's derived copy changes.
+The archive's year cover is served at quality 50 (`images.qualities: [50, 75]`; it is shown dimmed behind the
+numeral). On `/stills` the first row of tiles is preloaded and phones receive the 828w variant (~2.2× density),
+which brought mobile LCP from 2.1–2.7 s to 1.6–2.0 s. Originals are untouched; only the optimiser's derived copies differ.
 
-Screenshots: `docs/screenshots/` (375, 1440, 2560 px; home/archive, stills, album, visualization, about, privacy, 404),
+Screenshots: `docs/screenshots/` (375, 1440, 2560 px; home, stills, archive, album, visualization, about, privacy, 404;
+plus the restoration comparisons),
 reviewed visually. Lighthouse and INP were not measured (no Lighthouse tooling installed; none added).
 
 ## 8. Known limitations

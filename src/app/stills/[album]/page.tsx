@@ -35,7 +35,7 @@ export default async function AlbumPage({ params }: Props) {
   return (
     <main id="main" tabIndex={-1} className={`wrap ${styles.page}`}>
       <nav aria-label="Breadcrumb" className={styles.crumbs}>
-        <Link href="/#stills" className={styles.back}>
+        <Link href="/stills" className={styles.back}>
           <svg viewBox="0 0 24 24" aria-hidden="true">
             <path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" strokeWidth="1.75" />
           </svg>
