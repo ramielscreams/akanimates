@@ -1,0 +1,128 @@
+import { expect, type Page, test } from "@playwright/test";
+import { archiveYears } from "../src/data/stills";
+
+const isMobile = (name: string) => name.startsWith("mobile");
+const newest = archiveYears[0];
+const oldest = archiveYears.at(-1)!;
+
+const archive = (page: Page) => page.locator("#archive");
+const tabs = (page: Page) => archive(page).getByRole("tab");
+const selected = (page: Page) => archive(page).locator('[role="tab"][aria-selected="true"]');
+const entryTitles = (page: Page) => archive(page).getByRole("tabpanel").locator("li");
+
+async function expectYear(page: Page, year: (typeof archiveYears)[number]) {
+  await expect(selected(page)).toHaveText(year.year);
+  await expect(entryTitles(page)).toHaveCount(year.entries.length);
+  for (const [i, entry] of year.entries.entries()) await expect(entryTitles(page).nth(i)).toContainText(entry.title);
+}
+
+test.describe("chronological archive", () => {
+  test("years run newest first and each shows only its own collections", async ({ page }) => {
+    await page.goto("/");
+    await expect(tabs(page)).toHaveText(archiveYears.map((y) => y.year));
+    await expectYear(page, newest);
+    for (const year of archiveYears) {
+      await tabs(page).filter({ hasText: year.year }).click();
+      await expectYear(page, year);
+      if (year !== newest) await expect(page).toHaveURL(new RegExp(`[?&]year=${year.year}`));
+    }
+  });
+
+  test("album entries link to their album; the drum exposes nothing to assistive tech", async ({ page }) => {
+    await page.goto(`/?year=${newest.year}`);
+    const withAlbum = newest.entries.filter((e) => e.album);
+    const links = archive(page).getByRole("tabpanel").getByRole("link");
+    await expect(links).toHaveCount(withAlbum.length);
+    for (const [i, entry] of withAlbum.entries()) await expect(links.nth(i)).toHaveAttribute("href", `/stills/${entry.album!.slug}`);
+    // Decorative year panels are aria-hidden and hold no focusable controls.
+    const drum = archive(page).locator('[aria-hidden="true"]').filter({ has: page.locator("[data-active]") });
+    await expect(drum).toHaveCount(1);
+    await expect(drum.locator("a, button, [tabindex]")).toHaveCount(0);
+  });
+
+  test("a shared ?year= link opens that year and survives reload", async ({ page }) => {
+    await page.goto(`/?year=${oldest.year}#archive`);
+    await expectYear(page, oldest);
+    await page.reload();
+    await expectYear(page, oldest);
+    await page.goto("/?year=1999");
+    await expectYear(page, newest);
+  });
+
+  test("keyboard: arrows, Home and End move selection and focus", async ({ page }, info) => {
+    test.skip(isMobile(info.project.name), "hardware keyboard");
+    await page.goto("/");
+    await selected(page).focus();
+    await page.keyboard.press("ArrowRight");
+    await expectYear(page, archiveYears[1]);
+    await expect(selected(page)).toBeFocused();
+    await page.keyboard.press("End");
+    await expectYear(page, oldest);
+    await page.keyboard.press("ArrowRight"); // clamps at the oldest year
+    await expectYear(page, oldest);
+    await page.keyboard.press("Home");
+    await expectYear(page, newest);
+    await expect(selected(page)).toBeFocused();
+  });
+
+  test("previous/next controls clamp and survive rapid input", async ({ page }) => {
+    await page.goto("/");
+    const older = archive(page).getByRole("button", { name: "Older year" });
+    const newer = archive(page).getByRole("button", { name: "Newer year" });
+    await expect(newer).toBeDisabled();
+    for (let i = 0; i < archiveYears.length + 3; i++) await older.click({ force: true, noWaitAfter: true });
+    await expectYear(page, oldest);
+    await expect(older).toBeDisabled();
+    await newer.click();
+    await expectYear(page, archiveYears.at(-2)!);
+  });
+
+  test("horizontal swipe turns the drum; vertical scrolling is never captured", async ({ page }, info) => {
+    await page.goto("/");
+    const stage = archive(page).locator("[data-active]").locator("..");
+    await stage.scrollIntoViewIfNeeded();
+    const box = (await stage.boundingBox())!;
+    const swipe = (dx: number, dy = 0) =>
+      stage.evaluate(
+        (el, [x, y, dx, dy]) => {
+          const init = { bubbles: true, pointerType: "touch", isPrimary: true };
+          el.dispatchEvent(new PointerEvent("pointerdown", { ...init, clientX: x, clientY: y }));
+          el.dispatchEvent(new PointerEvent("pointerup", { ...init, clientX: x + dx, clientY: y + dy }));
+        },
+        [box.x + box.width / 2, box.y + box.height / 2, dx, dy],
+      );
+    await swipe(-160);
+    await expectYear(page, archiveYears[1]);
+    await swipe(160);
+    await expectYear(page, newest);
+    await swipe(-30, 200); // mostly vertical: not a year change
+    await expectYear(page, newest);
+
+    if (!isMobile(info.project.name)) {
+      const before = await page.evaluate(() => window.scrollY);
+      await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+      await page.mouse.wheel(0, 400);
+      await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(before);
+      await expectYear(page, newest);
+    }
+  });
+
+  test("reduced motion: no rotation, selection still works", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("/");
+    const stage = archive(page).locator("[data-reduced]");
+    await expect(stage).toHaveCount(1);
+    await expect(stage.locator("[data-active]")).toHaveCSS("transform", "none");
+    await tabs(page).filter({ hasText: oldest.year }).click();
+    await expectYear(page, oldest);
+  });
+
+  test("every year tab is a full-size touch target", async ({ page }) => {
+    await page.goto("/");
+    for (const tab of await tabs(page).all()) {
+      const box = (await tab.boundingBox())!;
+      expect(box.width).toBeGreaterThanOrEqual(44);
+      expect(box.height).toBeGreaterThanOrEqual(44);
+    }
+  });
+});

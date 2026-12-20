@@ -1,6 +1,6 @@
 import { expect, type Page, test } from "@playwright/test";
 import { readFileSync } from "node:fs";
-import { albums, archive, selection } from "../src/data/stills";
+import { albums, selection } from "../src/data/stills";
 import { motionProjects } from "../src/data/visualization";
 
 const axeSource = readFileSync(require.resolve("axe-core/axe.min.js"), "utf8");
@@ -89,24 +89,6 @@ test.describe("home", () => {
     await nav.getByRole("link", { name: "About" }).click();
     await expect(page).toHaveURL(/\/about$/);
     await expect(page.getByRole("link", { name: /info@akanimates\.com/ })).toHaveAttribute("href", "mailto:info@akanimates.com");
-  });
-
-  test("Rolodex follows scroll and direct navigation", async ({ page }) => {
-    await page.goto("/");
-    const nav = page.getByRole("navigation", { name: "Archive years and events" });
-    const current = nav.locator('[aria-current="true"]');
-    await expect(nav.getByRole("button")).toHaveCount(archive.length);
-    await expect(current).toHaveAccessibleName(`${archive[0].event} ${archive[0].year}`);
-
-    const last = archive.length - 1;
-    await nav.getByRole("button", { name: `${archive[last].event} ${archive[last].year}` }).click();
-    await expect(current).toHaveAccessibleName(`${archive[last].event} ${archive[last].year}`, { timeout: 5000 });
-
-    // Native scrolling always moves through and past the archive (no scroll trap).
-    await page.evaluate(() => window.scrollBy(0, 20_000));
-    const heading = page.getByRole("heading", { name: "Stills" });
-    await heading.scrollIntoViewIfNeeded();
-    await expect(heading).toBeInViewport();
   });
 
   test("selection links all six curated albums", async ({ page }) => {

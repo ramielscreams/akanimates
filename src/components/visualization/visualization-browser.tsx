@@ -1,18 +1,36 @@
 "use client";
 
 import Image from "next/image";
-import { type CSSProperties, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { type CSSProperties, useCallback, useEffect, useRef, useState } from "react";
 import { Icon } from "@/components/icon";
 import { getMotionProject, type MotionProject, motionProjects, PREVIEW_SECONDS, tileZoom } from "@/data/visualization";
+import { setUrl, URL_EVENT, useLocationSearch, useReducedMotion } from "@/lib/url-state";
 import { VideoPlayer } from "./video-player";
 import styles from "./visualization-browser.module.css";
 
 const HOVER_INTENT_MS = 120;
 
-function Preview({ project }: { project: MotionProject }) {
+type PreviewMode = "loop" | "once";
+type PreviewState = { slug: string; token: number; mode: PreviewMode };
+
+function Preview({ project, mode, token, onDone }: { project: MotionProject; mode: PreviewMode; token: number; onDone: (token: number) => void }) {
+  const videoRef = useRef<HTMLVideoElement>(null);
   const end = project.previewStart + PREVIEW_SECONDS;
+
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video) return;
+    void video.play().catch(() => onDone(token));
+    return () => {
+      video.pause();
+      video.removeAttribute("src");
+      video.load();
+    };
+  }, [onDone, token]);
+
   return (
     <video
+      ref={videoRef}
       className={styles.preview}
       src={`${project.video}#t=${project.previewStart}`}
       muted
@@ -21,50 +39,47 @@ function Preview({ project }: { project: MotionProject }) {
       preload="auto"
       aria-hidden="true"
       tabIndex={-1}
-      // Loop only the ~5s preview segment.
       onTimeUpdate={(e) => {
-        if (e.currentTarget.currentTime >= end) e.currentTarget.currentTime = project.previewStart;
+        if (e.currentTarget.currentTime < end) return;
+        if (mode === "once") onDone(token);
+        else e.currentTarget.currentTime = project.previewStart;
       }}
+      onError={() => onDone(token)}
     />
   );
 }
 
 // The URL is the single source of truth for the open project (?project=<slug>), so deep links,
 // Back/Forward and in-page navigation cannot disagree.
-const URL_EVENT = "ak:url";
-const subscribeUrl = (onChange: () => void) => {
-  window.addEventListener("popstate", onChange);
-  window.addEventListener(URL_EVENT, onChange);
-  return () => {
-    window.removeEventListener("popstate", onChange);
-    window.removeEventListener(URL_EVENT, onChange);
-  };
-};
 // Entries this page pushes for the player carry a marker, so Close knows whether Back stays on the site
 // (also after Forward re-opens a player entry); deep-linked entries have no marker.
 const PLAYER_STATE = { akPlayer: true };
-const setUrl = (url: string, mode: "push" | "replace") => {
-  const state = mode === "push" ? PLAYER_STATE : window.history.state;
-  window.history[mode === "push" ? "pushState" : "replaceState"](state, "", url);
-  window.dispatchEvent(new Event(URL_EVENT));
-};
-
-const MOTION_QUERY = "(prefers-reduced-motion: reduce)";
-const subscribeMotion = (onChange: () => void) => {
-  const query = window.matchMedia(MOTION_QUERY);
-  query.addEventListener("change", onChange);
-  return () => query.removeEventListener("change", onChange);
-};
 
 export function VisualizationBrowser() {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const triggerRef = useRef<HTMLElement | null>(null);
   const intentRef = useRef<number>(0);
   const pointerTypeRef = useRef("mouse");
-  const [preview, setPreview] = useState<string | null>(null);
-  const search = useSyncExternalStore(subscribeUrl, () => window.location.search, () => "");
-  const reduceMotion = useSyncExternalStore(subscribeMotion, () => window.matchMedia(MOTION_QUERY).matches, () => false);
+  const previewTokenRef = useRef(0);
+  const previewRef = useRef<PreviewState | null>(null);
+  const tileRefs = useRef(new Map<string, HTMLLIElement>());
+  const [preview, setPreview] = useState<PreviewState | null>(null);
+  const [armed, setArmed] = useState<string | null>(null);
+  const search = useLocationSearch();
+  const reduceMotion = useReducedMotion();
   const active = getMotionProject(new URLSearchParams(search).get("project")) ?? null;
+
+  const stopPreview = useCallback(() => {
+    window.clearTimeout(intentRef.current);
+    previewTokenRef.current += 1;
+    previewRef.current = null;
+    setPreview(null);
+  }, []);
+
+  const finishPreview = useCallback((token: number) => {
+    if (previewTokenRef.current !== token) return;
+    stopPreview();
+  }, [stopPreview]);
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -75,9 +90,11 @@ export function VisualizationBrowser() {
 
   const open = (project: MotionProject, trigger?: HTMLElement) => {
     if (trigger) triggerRef.current = trigger;
-    setPreview(null);
+    stopPreview();
+    setArmed(null);
     // Opening from the grid adds a history entry (Back closes); switching inside the player replaces it.
-    setUrl(`/visualization?project=${project.slug}`, active ? "replace" : "push");
+    if (active) setUrl(`/visualization?project=${project.slug}`, "replace");
+    else setUrl(`/visualization?project=${project.slug}`, "push", PLAYER_STATE);
   };
 
   const close = () => {
@@ -94,35 +111,92 @@ export function VisualizationBrowser() {
     open(motionProjects[(i + delta + motionProjects.length) % motionProjects.length]);
   };
 
-  const startPreview = (slug: string) => {
-    window.clearTimeout(intentRef.current);
+  const startPreview = (slug: string, mode: PreviewMode) => {
+    stopPreview();
     if (reduceMotion) return;
-    intentRef.current = window.setTimeout(() => setPreview(slug), HOVER_INTENT_MS);
+    const begin = () => {
+      const token = previewTokenRef.current + 1;
+      previewTokenRef.current = token;
+      const next = { slug, token, mode };
+      previewRef.current = next;
+      setPreview(next);
+    };
+    if (mode === "once") begin();
+    else intentRef.current = window.setTimeout(begin, HOVER_INTENT_MS);
   };
-  const stopPreview = () => {
-    window.clearTimeout(intentRef.current);
-    setPreview(null);
-  };
+
+  const stopPreviewIf = useCallback((slug: string) => {
+    if (previewRef.current?.slug === slug) stopPreview();
+  }, [stopPreview]);
+
+  useEffect(() => {
+    const observer = new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) {
+          const slug = entry.target.getAttribute("data-project");
+          if (slug) {
+            stopPreviewIf(slug);
+            setArmed((current) => (current === slug ? null : current));
+          }
+        }
+      }
+    });
+    for (const tile of tileRefs.current.values()) observer.observe(tile);
+    return () => observer.disconnect();
+  }, [stopPreviewIf]);
+
+  useEffect(() => {
+    const stopWhenHidden = () => {
+      if (document.hidden) stopPreview();
+    };
+    const stopOnRouteChange = () => stopPreview();
+    document.addEventListener("visibilitychange", stopWhenHidden);
+    window.addEventListener("popstate", stopOnRouteChange);
+    window.addEventListener(URL_EVENT, stopOnRouteChange);
+    return () => {
+      document.removeEventListener("visibilitychange", stopWhenHidden);
+      window.removeEventListener("popstate", stopOnRouteChange);
+      window.removeEventListener(URL_EVENT, stopOnRouteChange);
+      window.clearTimeout(intentRef.current);
+      previewTokenRef.current += 1;
+    };
+  }, [stopPreview]);
 
   return (
     <>
       <ol className={styles.grid}>
         {motionProjects.map((project, i) => (
-          <li key={project.slug}>
+          <li
+            key={project.slug}
+            data-project={project.slug}
+            ref={(node) => {
+              if (node) tileRefs.current.set(project.slug, node);
+              else tileRefs.current.delete(project.slug);
+            }}
+          >
             <button
               type="button"
               className={styles.tile}
-              data-previewing={preview === project.slug || undefined}
+              data-previewing={preview?.slug === project.slug || undefined}
               aria-label={`Play ${project.title}`}
               onPointerDown={(e) => (pointerTypeRef.current = e.pointerType)}
-              onPointerEnter={(e) => e.pointerType !== "touch" && startPreview(project.slug)}
+              onPointerCancel={() => (pointerTypeRef.current = "mouse")}
+              onPointerEnter={(e) => e.pointerType !== "touch" && startPreview(project.slug, "loop")}
               onPointerLeave={(e) => e.pointerType !== "touch" && stopPreview()}
-              onFocus={(e) => e.currentTarget.matches(":focus-visible") && startPreview(project.slug)}
+              onFocus={(e) => e.currentTarget.matches(":focus-visible") && startPreview(project.slug, "loop")}
               onBlur={stopPreview}
               onClick={(e) => {
-                // Touch has no hover: the first tap previews, the second opens the player.
-                if (pointerTypeRef.current === "touch" && !reduceMotion && preview !== project.slug) {
-                  setPreview(project.slug);
+                // Trust the pointerdown type: WebKit reports the click after a tap as "mouse". Keyboard
+                // activation (Enter/Space) has detail 0, so a stale touch type can never apply to it.
+                const touch = e.detail !== 0 && pointerTypeRef.current === "touch";
+                pointerTypeRef.current = "mouse";
+                if (touch && !reduceMotion) {
+                  if (armed === project.slug) {
+                    open(project, e.currentTarget);
+                  } else {
+                    setArmed(project.slug);
+                    startPreview(project.slug, "once");
+                  }
                   return;
                 }
                 open(project, e.currentTarget);
@@ -131,7 +205,9 @@ export function VisualizationBrowser() {
               <span className={styles.media}>
                 <span className={styles.rotate} style={{ "--zoom": tileZoom(project) } as CSSProperties}>
                   <Image src={project.poster} alt="" fill sizes="(min-width: 1900px) 20vw, (min-width: 640px) 50vw, 100vw" className={styles.poster} />
-                  {preview === project.slug && !reduceMotion ? <Preview project={project} /> : null}
+                  {preview?.slug === project.slug && !reduceMotion ? (
+                    <Preview project={project} mode={preview.mode} token={preview.token} onDone={finishPreview} />
+                  ) : null}
                 </span>
                 <span className={styles.playHint} aria-hidden="true">
                   <Icon name="play" />

@@ -90,7 +90,7 @@ export const albumLabel = (album: Album) => [album.title, album.year].filter(Boo
 
 export type ArchiveEvent = { year: string; event: string; album?: string };
 
-/** Chronological event archive (newest first). Groupings confirmed by AK; add `album` once event photography is published. */
+/** Event archive (newest first). Groupings confirmed by AK; add `album` once event photography is published. */
 export const archive: ArchiveEvent[] = [
   { year: "2026", event: "Goodwood" },
   { year: "2026", event: "Formula One" },
@@ -99,3 +99,24 @@ export const archive: ArchiveEvent[] = [
   { year: "2024", event: "Goodwood" },
   { year: "2024", event: "Ultrace" },
 ];
+
+export type ArchiveEntry = { title: string; kind: "event" | "album"; album?: Album };
+export type ArchiveYear = { year: string; entries: ArchiveEntry[]; cover?: Album["cover"] };
+
+/**
+ * The hierarchical archive: years (newest first), each holding its events plus every album dated that year.
+ * Derived entirely from data, so a new year needs only new `archive` / `albums` entries.
+ */
+export const archiveYears: ArchiveYear[] = [...new Set([...archive.map((e) => e.year), ...albums.flatMap((a) => (a.year ? [a.year] : []))])]
+  .sort((a, b) => Number(b) - Number(a))
+  .map((year) => {
+    const events: ArchiveEntry[] = archive
+      .filter((e) => e.year === year)
+      .map((e) => ({ title: e.event, kind: "event", album: e.album ? getAlbum(e.album) : undefined }));
+    const linked = new Set(events.map((e) => e.album?.slug));
+    const dated: ArchiveEntry[] = albums
+      .filter((a) => a.year === year && !linked.has(a.slug))
+      .map((a) => ({ title: a.title, kind: "album", album: a }));
+    const entries = [...events, ...dated];
+    return { year, entries, cover: entries.find((e) => e.album)?.album?.cover };
+  });
