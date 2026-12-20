@@ -68,6 +68,11 @@ export function VisualizationBrowser() {
   const search = useLocationSearch();
   const reduceMotion = useReducedMotion();
   const active = getMotionProject(new URLSearchParams(search).get("project")) ?? null;
+  // The dialog's close event fires after the URL is cleared, so remember which project was open.
+  const lastProjectRef = useRef<string | null>(null);
+  useEffect(() => {
+    if (active) lastProjectRef.current = active.slug;
+  }, [active]);
 
   const stopPreview = useCallback(() => {
     window.clearTimeout(intentRef.current);
@@ -230,7 +235,12 @@ export function VisualizationBrowser() {
           e.preventDefault(); // route Esc through history so Back/Forward stay consistent
           close();
         }}
-        onClose={() => triggerRef.current?.focus()}
+        onClose={() => {
+          // Deep links have no trigger tile: return focus to the open project's tile instead of the page body.
+          const target = triggerRef.current ?? tileRefs.current.get(lastProjectRef.current ?? "")?.querySelector("button");
+          target?.focus();
+          triggerRef.current = null;
+        }}
         onClick={(e) => {
           if (e.target === e.currentTarget) close();
         }}

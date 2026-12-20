@@ -83,3 +83,23 @@ test.describe("visualization previews", () => {
     await expect(video).toHaveCount(1);
   });
 });
+
+test("closing a deep-linked player returns focus to that project's tile", async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name.includes("mobile"), "keyboard focus case");
+  await page.goto("/visualization?project=turbo");
+  await expect(page.getByRole("dialog")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("dialog")).toBeHidden();
+  await expect(page.getByRole("button", { name: "Play Turbo" })).toBeFocused();
+});
+
+test("the player pauses when the page is hidden", async ({ page }) => {
+  await page.goto("/visualization?project=turbo");
+  const video = page.getByRole("dialog").locator("video");
+  await video.evaluate((v: HTMLVideoElement) => v.play().catch(() => {}));
+  await page.evaluate(() => {
+    Object.defineProperty(document, "hidden", { configurable: true, value: true });
+    document.dispatchEvent(new Event("visibilitychange"));
+  });
+  await expect.poll(() => video.evaluate((v: HTMLVideoElement) => v.paused)).toBe(true);
+});

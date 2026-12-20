@@ -12,7 +12,7 @@ export function AlbumGallery({ album }: { album: Album }) {
   const photos = albumPhotos(album);
   const dialogRef = useRef<HTMLDialogElement>(null);
   const triggerRef = useRef<HTMLElement | null>(null);
-  const swipeRef = useRef<number | null>(null);
+  const swipeRef = useRef<{ x: number; y: number } | null>(null);
   const [index, setIndex] = useState<number | null>(null);
   const photo = index === null ? null : photos[index];
 
@@ -28,8 +28,9 @@ export function AlbumGallery({ album }: { album: Album }) {
     const start = swipeRef.current;
     swipeRef.current = null;
     if (start === null) return;
-    const dx = event.clientX - start;
-    if (Math.abs(dx) > 50) step(dx < 0 ? 1 : -1);
+    const dx = event.clientX - start.x;
+    // Only a mostly horizontal swipe changes photo; diagonal/vertical drags stay scrolls.
+    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(event.clientY - start.y)) step(dx < 0 ? 1 : -1);
   };
 
   let flat = 0;
@@ -81,7 +82,7 @@ export function AlbumGallery({ album }: { album: Album }) {
       >
         <div
           className={styles.stage}
-          onPointerDown={(e) => (swipeRef.current = e.pointerType === "mouse" ? null : e.clientX)}
+          onPointerDown={(e) => (swipeRef.current = e.pointerType === "mouse" ? null : { x: e.clientX, y: e.clientY })}
           onPointerUp={onPointerUp}
           onPointerCancel={() => (swipeRef.current = null)}
         >

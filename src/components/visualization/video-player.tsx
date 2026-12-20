@@ -73,6 +73,15 @@ export function VideoPlayer({ project }: { project: MotionProject }) {
   // Client-only: the player mounts after hydration, inside the opened theater.
   const canFullscreen = document.fullscreenEnabled || "webkitEnterFullscreen" in HTMLVideoElement.prototype;
 
+  // Backgrounding the tab pauses playback (resuming is left to the viewer).
+  useEffect(() => {
+    const onVisibility = () => {
+      if (document.hidden) videoRef.current?.pause();
+    };
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => document.removeEventListener("visibilitychange", onVisibility);
+  }, []);
+
   // Shortcuts work anywhere while the player is mounted (it only exists inside the open theater).
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {

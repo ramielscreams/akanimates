@@ -128,6 +128,23 @@ test.describe("album", () => {
     await expect(trigger).toBeFocused();
   });
 
+  test("lightbox swipes change photo only when mostly horizontal", async ({ page }) => {
+    await page.goto("/stills/clk-gtr");
+    await page.getByRole("button", { name: "View photograph 1 of 9 full screen" }).click();
+    const dialog = page.getByRole("dialog");
+    const swipe = (dx: number, dy: number) =>
+      dialog.locator("img").evaluate((img, [dx, dy]) => {
+        const stage = img.parentElement!;
+        const init = { bubbles: true, pointerType: "touch", isPrimary: true };
+        stage.dispatchEvent(new PointerEvent("pointerdown", { ...init, clientX: 200, clientY: 300 }));
+        stage.dispatchEvent(new PointerEvent("pointerup", { ...init, clientX: 200 + dx, clientY: 300 + dy }));
+      }, [dx, dy]);
+    await swipe(-80, 160); // diagonal, mostly vertical
+    await expect(dialog.getByText("1 / 9")).toBeVisible();
+    await swipe(-120, 20);
+    await expect(dialog.getByText("2 / 9")).toBeVisible();
+  });
+
   test("every album photo loads", async ({ page }) => {
     test.setTimeout(180_000); // first requests encode AVIF variants on a cold cache
     for (const album of albums) {
