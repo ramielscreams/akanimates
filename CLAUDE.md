@@ -19,11 +19,13 @@ This Next version may differ from training data: check `node_modules/next/dist/d
 ## Conventions
 - CGI masters are horizontal footage stored rotated in 720x1280 frames: display by rotating -90deg inside a
   `container-type: size` box (see `video-player.module.css`). Never re-encode to "fix" orientation.
-- Rolodex state is derived from native scroll; do not add wheel/touch capture.
+- Archive: one year drum controls the selected year's entries; the year lives in `?year=` (`src/lib/url-state.ts`).
+  Years and entries are derived from `src/data/stills.ts` (`archiveYears`) — never hard-code a year in a component.
+  Only horizontal swipes/trackpad gestures turn the drum; never capture vertical wheel or touch scrolling.
 - Interactive targets ≥ 44px (`--hit`), visible focus (`--focus-ring`), respect `prefers-reduced-motion` via tokens.
 
 ## Checks
-`npx tsc --noEmit` · `npm run lint` · `npm run build` · `npx playwright test` (stop anything on port 3100 first) ·
-`node scripts/verify-media.mjs` · `node scripts/measure.mjs` (needs `npm start -- -p 3100`).
+`npx tsc --noEmit` · `npm run lint` · `npm run test:unit` · `npm run build` · `npx playwright test` (stop anything on
+port 3100 first) · `npm run verify:media` · `node scripts/measure.mjs` (needs `npm start -- -p 3100`).
 
 Status, decisions and open items: `docs/PRODUCTION.md`.

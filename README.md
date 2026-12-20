@@ -2,49 +2,96 @@
 
 Portfolio of AK — automotive and motorsport photography, CGI and animation. Production domain: akanimates.com.
 
-## Stack
+## Architecture
 
-Next.js 16.5 (App Router, static generation) · React 19 + React Compiler · TypeScript · CSS Modules on one token
-file · Playwright + axe-core for tests. Runtime dependencies are only `next`, `react` and `react-dom`.
+Next.js 16.5 App Router, every route statically generated · React 19 with the React Compiler · TypeScript ·
+CSS Modules that read one token file (`src/app/globals.css`) · Playwright + axe-core tests. Runtime dependencies
+are only `next`, `react` and `react-dom`. No backend, database, cookies or analytics.
 
-## Develop
+| Route | What it is |
+|---|---|
+| `/` | Hero, the chronological archive (year drum → that year's events and albums), curated stills selection |
+| `/stills/[album]` | One album with a keyboard/swipe lightbox |
+| `/visualization` | CGI films: hover/tap previews, `?project=<slug>` opens the player (shareable) |
+| `/about` | Biography and contact |
+| `/privacy` | Privacy notice |
+| 404, loading, error | Branded `not-found.tsx`, `loading.tsx`, `error.tsx` |
+
+Client state lives in the URL (`?year=` for the archive, `?project=` for the player) through `src/lib/url-state.ts`,
+so links are shareable and Back/Forward stay consistent.
+
+```
+src/app/          routes, layout, globals.css (design tokens), sitemap, robots, icon
+src/components/   site header/footer, icons; home/ (hero, archive-rolodex, stills-selection); stills/; visualization/
+src/data/         all portfolio content: stills.ts (albums, selection, archive), visualization.ts, contact.ts, site.ts
+src/lib/          url-state.ts (URL + reduced-motion stores)
+public/           original media — protected, see CLAUDE.md
+scripts/          media inventory + verification, lab measurement
+tests/            Playwright suites (*.spec.ts) and Node unit tests (*.node.mjs)
+docs/             production report, lab metrics, screenshots
+```
+
+## Install and run
+
+Node 20.9 or newer.
 
 ```bash
 npm ci
-npm run dev            # http://localhost:3000
+npm run dev                       # http://localhost:3000
+npm run build && npm start        # production build on http://localhost:3000
 ```
 
-## Verify before merging
+## Portfolio data
+
+Everything visible is data in `src/data/`; components never hard-code years, events or titles.
+
+- **Album:** put the photographs in a new `public/work/stills/<slug>/` folder, add an entry to `albums` in
+  `src/data/stills.ts` (give it a `year` to file it under that year in the archive), then add the new files' path,
+  bytes and sha256 to `scripts/media-inventory.json` once approved — `verify:media` lists them as UNLISTED until then.
+- **Curated selection:** the `selection` slugs in `src/data/stills.ts`, in display order.
+- **Archive event:** append `{ year, event }` to `archive` in `src/data/stills.ts`; add `album: "<slug>"` once its
+  photographs are published, and the event links to the album.
+- **A new year (e.g. 2027):** just add its events and/or dated albums. `archiveYears` derives the year list (newest
+  first), panels, covers and counts; no component changes.
+- **CGI project:** add the MP4 and poster under `public/work/cgi/`, then a `project(...)` line in
+  `src/data/visualization.ts` (preview start in seconds, measured letterbox fraction per side).
+
+Only publish events, albums and credits AK has confirmed.
+
+## Testing
 
 ```bash
 npx tsc --noEmit
 npm run lint
-npx playwright test               # builds and serves on :3100; desktop Chromium/Firefox/WebKit + Pixel 7/iPhone 14
-node scripts/verify-media.mjs     # originals must match scripts/media-inventory.json byte-for-byte
+npm run test:unit                 # media-check fixture (paths with spaces/Unicode), route style isolation
+npx playwright test               # builds and serves on :3100; Chromium, Firefox, WebKit, Pixel 7, iPhone 14
+npm run verify:media              # originals must match scripts/media-inventory.json byte-for-byte
 ```
 
-Optional lab metrics and review screenshots: `npm run build && npm start -- -p 3100`, then `node scripts/measure.mjs`
-(writes `docs/lab-metrics.json` and `docs/screenshots/`).
+Stop anything listening on port 3100 first: Playwright reuses a running server locally. Lab metrics and review
+screenshots: `npm run build && npm start -- -p 3100`, then `node scripts/measure.mjs` (writes `docs/lab-metrics.json`
+and `docs/screenshots/`).
 
-## Structure
+## Media integrity
 
-```
-src/app/            routes: page (home), stills/[album], visualization, about, privacy, not-found, loading, sitemap, robots
-src/components/     site header/footer, icon; home/ (hero, rolodex, stills-selection); stills/; visualization/
-src/data/           all portfolio content and metadata
-public/             original media (protected — see CLAUDE.md)
-scripts/            media inventory + verification, lab measurement
-tests/              Playwright regression suite
-docs/               production report, metrics, screenshots
-```
+`scripts/media-inventory.json` records path, size and sha256 for every original photograph and video.
+`npm run verify:media` fails on any MISSING, CHANGED or UNLISTED file and works from any directory. Never edit the
+inventory to make a failure go away; derived files (previews, posters) go outside `public/photos` and `public/work`.
 
-## Editing content
+## Deployment
 
-- Add an album: put files in a new `public/work/stills/<slug>/` folder, then add an entry to `albums` in
-  `src/data/stills.ts` and re-run `node scripts/verify-media.mjs` (it lists new files as UNLISTED until their path, bytes and sha256 are added to
-  `scripts/media-inventory.json` once approved).
-- Add an archive event: append to `archive` in `src/data/stills.ts`; set `album` once its photographs exist.
-- Add a CGI project: add the MP4 and poster under `public/work/cgi/`, then a `project(...)` line in
-  `src/data/visualization.ts` (preview start in seconds, letterbox fraction per side).
+Nothing deploys automatically from this repository. Recommended: Vercel, framework preset Next.js, build
+`npm run build`, Node 20+, production domain akanimates.com, deploying `master` after review. Self-hosting:
+`npm ci && npm run build && npm start` behind an HTTPS reverse proxy that passes `Range` requests through and keeps
+`.next/cache` between deploys (image optimisation cache). Security and cache headers come from `next.config.ts`.
 
-Deployment and rollback: see `docs/PRODUCTION.md`.
+After each deploy, check `/`, `/?year=2024`, `/visualization?project=turbo`, `/stills/clk-gtr`, `/work?mode=cgi`
+(redirects), `/does-not-exist` (404), `/sitemap.xml` and `/robots.txt`.
+
+## Rollback
+
+- Vercel: promote the previous production deployment (instant, no rebuild).
+- Git: `git revert` the merge commit on `master` and redeploy. Never force-push. The last buildable pre-redesign
+  commit is `8a6d9a8`; `master` at `c2b71e6` and earlier contains committed conflict markers and does not build.
+
+Status, decisions and open items: `docs/PRODUCTION.md`.
