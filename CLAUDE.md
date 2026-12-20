@@ -14,7 +14,8 @@ This Next version may differ from training data: check `node_modules/next/dist/d
   preview start, measured letterbox), `src/data/contact.ts`, `src/data/site.ts` (nav, JSON-LD).
 - Design tokens: `src/app/globals.css` only. Components use CSS Modules that read tokens; no one-off colours.
 - **Five independent sections — never merge them** (AK's decision, 2026-12-20):
-  `/` Home = the restored original landing page (`components/home/landing`) · `/stills` = curated Stills / Selection
+  `/` Home = the restored original landing page (`components/home/landing`; destinations 2 × 2 in AK's order:
+  01 Archive · 02 Stills · 03 Viz · 04 About) · `/stills` = curated Stills / Selection
   grid (`components/stills/stills-selection`, Signal Red) + `/stills/[album]` · `/archive` = hierarchical year Rolodex
   (`components/archive`, `?year=`) · `/visualization` (`?project=` opens the player) · `/about`. Plus `/privacy`, 404.
   Do not put the Rolodex or the Stills grid on `/`, and do not redesign Home or Stills: they were recovered from
@@ -29,6 +30,10 @@ This Next version may differ from training data: check `node_modules/next/dist/d
 - Archive: one year drum controls the selected year's entries; the year lives in `?year=` (`src/lib/url-state.ts`).
   Years and entries are derived from `src/data/stills.ts` (`archiveYears`) — never hard-code a year in a component.
   Only horizontal swipes/trackpad gestures turn the drum; never capture vertical wheel or touch scrolling.
+  On tall screens the archive is pinned (`position: sticky`) and the year follows native scroll progress; keep the
+  CSS media queries and `STICKY_QUERY` in `archive-rolodex.tsx` identical. No scroll locks or scroll hijacking.
+- Visualization previews: per-project `previewStart`/`previewEnd` live only in `src/data/visualization.ts` (3–5 s,
+  chosen by inspecting frames; Turbo 41.8 s is AK's collision shot). One preview at a time; release media on stop.
 - Interactive targets ≥ 44px (`--hit`), visible focus (`--focus-ring`), respect `prefers-reduced-motion` via tokens.
 
 ## Checks

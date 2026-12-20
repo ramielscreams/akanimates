@@ -1,5 +1,5 @@
-/* Restored original landing page (home-entry, 8a6d9a8). Values are the ones the original rendered,
-   read from the running build; only the destination list grew from two entries to four. */
+/* Restored original landing page (home-entry, 8a6d9a8). Values are the ones the original rendered, read from the
+   running build; the destinations grew from two stacked lines to a 2 × 2 grid. */
 
 .entry {
   position: relative;
@@ -41,21 +41,30 @@
   padding-bottom: clamp(3rem, 7vh, 5rem);
 }
 
+/* 2 × 2 grid. The type is sized from the grid's own width (cqi) so the widest word (ARCHIVE, measured 3.33em, plus
+   a margin for font fallback) always fits its column, and capped by height so both rows stay on the first screen.
+   1440 × 900 gives ~156px (the original single column was 161px); wide screens reach ~164px. */
 .destinations {
+  --col-gap: clamp(1.5rem, 4vw, 5.5rem);
+  container-type: inline-size;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: var(--col-gap);
   margin-block: clamp(1.7rem, 4.4vh, 3.4rem);
 }
 
 .destinations a {
+  --num: clamp(3rem, 5vw, 4.7rem);
+  --num-gap: clamp(0.65rem, 1.25vw, 1.15rem);
   display: grid;
-  grid-template-columns: clamp(3rem, 5vw, 4.7rem) minmax(0, 1fr);
-  gap: clamp(0.65rem, 1.25vw, 1.15rem);
+  grid-template-columns: var(--num) minmax(0, 1fr);
+  gap: var(--num-gap);
   align-items: baseline;
   padding-block: 0.12em;
   border-bottom: 1px solid rgb(255 255 255 / 0.09);
   font-family: var(--f-display);
   font-weight: 900;
-  /* Original scale (11.2vw), capped by height so all four destinations fit one screen. */
-  font-size: min(clamp(4.2rem, 11.2vw, 12.2rem), 12.5vh);
+  font-size: min((50cqi - var(--col-gap) / 2 - var(--num) - var(--num-gap)) / 3.45, 21vh, 13rem);
   line-height: 0.98;
   letter-spacing: 0.02em;
   transition: color var(--d-fast) var(--ease);
@@ -95,18 +104,37 @@
     padding-bottom: clamp(2rem, 7vh, 3rem);
   }
 
+  /* Phones: the number sits above its word so the word gets the whole column; still 2 × 2. */
   .destinations {
+    --col-gap: clamp(1rem, 5vw, 2rem);
     margin-block: clamp(1.25rem, 4vh, 2rem);
+    row-gap: clamp(0.5rem, 2vh, 1rem);
   }
 
   .destinations a {
-    grid-template-columns: 2.35rem minmax(0, 1fr);
-    gap: 0.5rem;
-    font-size: min(clamp(2.4rem, 9vh, 7.9rem), 10.5vw);
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.15rem;
+    font-size: min((50cqi - var(--col-gap) / 2) / 3.45, 13vh);
   }
 
   .caption {
     font-size: 0.96rem;
     line-height: 1.52;
+  }
+}
+
+/* Short landscape screens (phones on their side): tighter top clearance so both rows fit without scrolling. */
+@media (max-height: 520px) and (min-width: 568px) {
+  .content {
+    padding-top: calc(var(--header-h) + 0.75rem);
+    padding-bottom: 1.25rem;
+  }
+
+  .destinations {
+    margin-block: 0.75rem;
+  }
+
+  .destinations a {
+    font-size: min((50cqi - var(--col-gap) / 2 - var(--num) - var(--num-gap)) / 3.45, 19vh);
   }
 }

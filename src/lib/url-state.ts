@@ -32,3 +32,16 @@ const subscribeMotion = (onChange: () => void) => {
 /** prefers-reduced-motion as reactive state; false during SSR. */
 export const useReducedMotion = () =>
   useSyncExternalStore(subscribeMotion, () => window.matchMedia(MOTION_QUERY).matches, () => false);
+
+/** Any media query as reactive state; `false` during SSR (CSS carries the matching layout from first paint). */
+export function useMediaQuery(query: string) {
+  return useSyncExternalStore(
+    (onChange) => {
+      const list = window.matchMedia(query);
+      list.addEventListener("change", onChange);
+      return () => list.removeEventListener("change", onChange);
+    },
+    () => window.matchMedia(query).matches,
+    () => false,
+  );
+}

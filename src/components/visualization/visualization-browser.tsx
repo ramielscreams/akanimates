@@ -3,7 +3,7 @@
 import Image from "next/image";
 import { type CSSProperties, useCallback, useEffect, useRef, useState } from "react";
 import { Icon } from "@/components/icon";
-import { getMotionProject, type MotionProject, motionProjects, PREVIEW_SECONDS, tileZoom } from "@/data/visualization";
+import { getMotionProject, type MotionProject, motionProjects, tileZoom } from "@/data/visualization";
 import { setUrl, URL_EVENT, useLocationSearch, useReducedMotion } from "@/lib/url-state";
 import { VideoPlayer } from "./video-player";
 import styles from "./visualization-browser.module.css";
@@ -15,34 +15,65 @@ type PreviewState = { slug: string; token: number; mode: PreviewMode };
 
 function Preview({ project, mode, token, onDone }: { project: MotionProject; mode: PreviewMode; token: number; onDone: (token: number) => void }) {
   const videoRef = useRef<HTMLVideoElement>(null);
-  const end = project.previewStart + PREVIEW_SECONDS;
+  const [ready, setReady] = useState(false);
 
   useEffect(() => {
     const video = videoRef.current;
     if (!video) return;
-    void video.play().catch(() => onDone(token));
+    // The source is attached here (not as a prop) so it is restored whenever the effect re-runs after a cleanup that
+    // released it; the media fragment makes the first request start at the segment.
+    video.src = `${project.video}#t=${project.previewStart}`;
+    void video.play().catch(fail);
     return () => {
       video.pause();
       video.removeAttribute("src");
       video.load();
     };
-  }, [onDone, token]);
+    // fail only reads props.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [project.video, project.previewStart, token]);
+
+  // A play() interrupted by our own pause/seek/teardown rejects with AbortError: that is not a failure. Anything else
+  // (autoplay refused, unsupported source) falls back to the poster.
+  function fail(error: unknown) {
+    if ((error as DOMException)?.name !== "AbortError") onDone(token);
+  }
+
+  const seekToStart = (video: HTMLVideoElement) => {
+    video.currentTime = project.previewStart;
+    void video.play().catch(fail);
+  };
 
   return (
     <video
       ref={videoRef}
       className={styles.preview}
-      src={`${project.video}#t=${project.previewStart}`}
+      data-ready={ready ? "true" : "false"}
       muted
       autoPlay
       playsInline
       preload="auto"
       aria-hidden="true"
       tabIndex={-1}
+      onLoadedMetadata={(e) => seekToStart(e.currentTarget)}
+      onPlaying={(e) => {
+        const video = e.currentTarget;
+        if (video.currentTime + 0.25 < project.previewStart) {
+          video.pause();
+          seekToStart(video);
+        } else if (video.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA) {
+          setReady(true);
+        }
+      }}
       onTimeUpdate={(e) => {
-        if (e.currentTarget.currentTime < end) return;
+        const video = e.currentTarget;
+        if (video.currentTime < project.previewStart - 0.25) {
+          seekToStart(video);
+          return;
+        }
+        if (video.currentTime < project.previewEnd) return;
         if (mode === "once") onDone(token);
-        else e.currentTarget.currentTime = project.previewStart;
+        else video.currentTime = project.previewStart;
       }}
       onError={() => onDone(token)}
     />

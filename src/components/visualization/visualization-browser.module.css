@@ -50,11 +50,25 @@
   object-fit: cover;
 }
 
+.poster {
+  transition: opacity 200ms var(--ease);
+}
+
 .preview {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
+  opacity: 0;
+  transition: opacity 200ms var(--ease);
+}
+
+.preview[data-ready="true"] {
+  opacity: 1;
+}
+
+.rotate:has(.preview[data-ready="true"]) .poster {
+  opacity: 0;
 }
 
 .playHint {

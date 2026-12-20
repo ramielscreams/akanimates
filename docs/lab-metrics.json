@@ -1,11 +1,11 @@
 {
-  "measuredAt": "2026-12-20T11:35:08.871Z",
+  "measuredAt": "2026-12-20T15:42:32.999Z",
   "base": "http://127.0.0.1:3100",
   "results": [
     {
       "route": "/",
       "profile": "mobile",
-      "lcpMs": 948,
+      "lcpMs": 912,
       "cls": 0,
       "transferKB": 398,
       "jsKB": 163
@@ -13,7 +13,7 @@
     {
       "route": "/stills",
       "profile": "mobile",
-      "lcpMs": 1576,
+      "lcpMs": 1544,
       "cls": 0,
       "transferKB": 537,
       "jsKB": 154
@@ -21,10 +21,10 @@
     {
       "route": "/archive",
       "profile": "mobile",
-      "lcpMs": 1084,
+      "lcpMs": 1096,
       "cls": 0,
-      "transferKB": 333,
-      "jsKB": 160
+      "transferKB": 483,
+      "jsKB": 159
     },
     {
       "route": "/visualization",
@@ -37,15 +37,15 @@
     {
       "route": "/stills/clk-gtr",
       "profile": "mobile",
-      "lcpMs": 1944,
+      "lcpMs": 1916,
       "cls": 0,
-      "transferKB": 583,
+      "transferKB": 584,
       "jsKB": 154
     },
     {
       "route": "/about",
       "profile": "mobile",
-      "lcpMs": 956,
+      "lcpMs": 912,
       "cls": 0,
       "transferKB": 274,
       "jsKB": 150
@@ -53,7 +53,7 @@
     {
       "route": "/",
       "profile": "desktop",
-      "lcpMs": 84,
+      "lcpMs": 172,
       "cls": 0,
       "transferKB": 398,
       "jsKB": 163
@@ -61,39 +61,39 @@
     {
       "route": "/stills",
       "profile": "desktop",
-      "lcpMs": 188,
+      "lcpMs": 196,
       "cls": 0,
       "transferKB": 600,
-      "jsKB": 167
+      "jsKB": 166
     },
     {
       "route": "/archive",
       "profile": "desktop",
-      "lcpMs": 164,
+      "lcpMs": 172,
       "cls": 0,
-      "transferKB": 375,
-      "jsKB": 167
+      "transferKB": 416,
+      "jsKB": 166
     },
     {
       "route": "/visualization",
       "profile": "desktop",
-      "lcpMs": 176,
+      "lcpMs": 172,
       "cls": 0,
-      "transferKB": 369,
+      "transferKB": 370,
       "jsKB": 163
     },
     {
       "route": "/stills/clk-gtr",
       "profile": "desktop",
-      "lcpMs": 136,
+      "lcpMs": 140,
       "cls": 0,
-      "transferKB": 590,
-      "jsKB": 167
+      "transferKB": 591,
+      "jsKB": 166
     },
     {
       "route": "/about",
       "profile": "desktop",
-      "lcpMs": 108,
+      "lcpMs": 96,
       "cls": 0,
       "transferKB": 305,
       "jsKB": 163

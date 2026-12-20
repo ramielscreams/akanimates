@@ -8,7 +8,8 @@ const oldest = archiveYears.at(-1)!;
 const archive = (page: Page) => page.locator("#archive");
 const tabs = (page: Page) => archive(page).getByRole("tab");
 const selected = (page: Page) => archive(page).locator('[role="tab"][aria-selected="true"]');
-const entryTitles = (page: Page) => archive(page).getByRole("tabpanel").locator("li");
+// Every year's list is rendered (inactive ones inert); the visible one is the selected year's.
+const entryTitles = (page: Page) => archive(page).getByRole("tabpanel").locator("ul[data-active] > li");
 
 async function expectYear(page: Page, year: (typeof archiveYears)[number]) {
   await expect(selected(page)).toHaveText(year.year);
@@ -36,7 +37,7 @@ test.describe("chronological archive", () => {
   test("album entries link to their album; the drum exposes nothing to assistive tech", async ({ page }) => {
     await page.goto(`/archive?year=${newest.year}`);
     const withAlbum = newest.entries.filter((e) => e.album);
-    const links = archive(page).getByRole("tabpanel").getByRole("link");
+    const links = archive(page).getByRole("tabpanel").locator("ul[data-active]").getByRole("link");
     await expect(links).toHaveCount(withAlbum.length);
     for (const [i, entry] of withAlbum.entries()) await expect(links.nth(i)).toHaveAttribute("href", `/stills/${entry.album!.slug}`);
     // Decorative year panels are aria-hidden and hold no focusable controls.
@@ -84,7 +85,7 @@ test.describe("chronological archive", () => {
 
   test("horizontal swipe turns the drum; vertical scrolling is never captured", async ({ page }, info) => {
     await page.goto("/archive");
-    const stage = archive(page).locator("[data-active]").locator("..");
+    const stage = archive(page).locator("div[data-active]").locator(".."); // the drum (lists use ul[data-active])
     await stage.scrollIntoViewIfNeeded();
     const box = (await stage.boundingBox())!;
     const swipe = (dx: number, dy = 0) =>
@@ -106,9 +107,10 @@ test.describe("chronological archive", () => {
     if (!isMobile(info.project.name)) {
       const before = await page.evaluate(() => window.scrollY);
       await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+      // Vertical wheel input always scrolls the page (never captured). In the pinned layout the year then follows the
+      // scroll position by design, so only the scrolling itself is asserted here.
       await page.mouse.wheel(0, 400);
       await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(before);
-      await expectYear(page, newest);
     }
   });
 

@@ -76,6 +76,9 @@
   --d-rotate: 740ms;
   --ease: cubic-bezier(0.2, 0, 0, 1);
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  /* Archive drum: long enough to watch the panels travel, decelerating like a heavy wheel. */
+  --d-drum: 860ms;
+  --ease-drum: cubic-bezier(0.25, 0.9, 0.3, 1);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -83,6 +86,7 @@
     --d-fast: 1ms;
     --d-base: 1ms;
     --d-rotate: 120ms;
+    --d-drum: 1ms;
   }
 }
 

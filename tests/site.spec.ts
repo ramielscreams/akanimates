@@ -129,11 +129,20 @@ test.describe("home", () => {
   test("home shows destinations and only the privacy footer link", async ({ page }) => {
     await page.goto("/");
     const nav = page.getByRole("navigation", { name: "Destinations" });
-    await expect(nav.getByRole("link")).toHaveText(["01 / Stills", "02 / Archive", "03 / Visualization", "04 / About"]);
-    await expect(nav.getByRole("link").nth(0)).toHaveAttribute("href", "/stills");
-    await expect(nav.getByRole("link").nth(1)).toHaveAttribute("href", "/archive");
-    await expect(nav.getByRole("link").nth(2)).toHaveAttribute("href", "/visualization");
-    await expect(nav.getByRole("link").nth(3)).toHaveAttribute("href", "/about");
+    const links = nav.getByRole("link");
+    // Visible order and labels are AK's: 01 Archive, 02 Stills, 03 Viz, 04 About; Viz keeps its full accessible name.
+    await expect(links).toHaveText(["01 / Archive", "02 / Stills", "03 / Viz", "04 / About"]);
+    await expect(nav.getByRole("link", { name: "03 / Visualization" })).toHaveAttribute("href", "/visualization");
+    for (const [i, href] of ["/archive", "/stills", "/visualization", "/about"].entries()) {
+      await expect(links.nth(i)).toHaveAttribute("href", href);
+    }
+    // 2 × 2: two distinct rows and two distinct columns, all on the first screen, no horizontal overflow.
+    const boxes = await links.evaluateAll((els) => els.map((el) => el.getBoundingClientRect().toJSON()));
+    expect(new Set(boxes.map((b) => Math.round(b.top))).size).toBe(2);
+    expect(new Set(boxes.map((b) => Math.round(b.left))).size).toBe(2);
+    const viewport = page.viewportSize()!;
+    for (const b of boxes) expect(b.bottom).toBeLessThanOrEqual(viewport.height);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(viewport.width);
     await expect(page.locator("#archive")).toHaveCount(0);
     await expect(page.locator("#stills")).toHaveCount(0);
     await expect(page.locator("footer").getByRole("link")).toHaveText(["Privacy"]);

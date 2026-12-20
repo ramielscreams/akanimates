@@ -1,8 +1,72 @@
-/* First thing on the home page: clear the fixed header, then straight into the archive. */
+/* Clears the fixed header. */
 .section {
   padding-block: calc(var(--header-h) + env(safe-area-inset-top) + var(--s-6)) var(--s-7);
   background: radial-gradient(70% 55% at 50% 45%, rgb(36 5 63 / 0.5), transparent 70%), var(--c-base);
   scroll-margin-top: var(--header-h);
+}
+
+/* Sticky mode (both queries must match STICKY_QUERY in archive-rolodex.tsx): the section is one screen plus a scroll stretch per
+   year; the frame stays pinned for that interval, then normal scrolling resumes. Short screens, reduced motion and
+   frames too tall to fit ([data-nofit], measured in the component) get the plain block. */
+@media (prefers-reduced-motion: no-preference) and (min-width: 640px) and (min-height: 600px),
+  (prefers-reduced-motion: no-preference) and (min-height: 740px) {
+  .section:not([data-nofit]) {
+    /* Scroll owned by each year; long enough to watch the drum turn and read the collections before the next. */
+    --per-year: 65svh;
+    view-timeline: --archive block;
+    height: calc(100svh + (var(--years) - 1) * var(--per-year) + var(--per-year) * 0.6);
+    padding-block: 0;
+  }
+
+  .section:not([data-nofit]) .frame {
+    position: sticky;
+    top: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-height: 100svh;
+    padding-block: calc(var(--header-h) + env(safe-area-inset-top) + var(--s-4)) var(--s-5);
+  }
+
+  .section:not([data-nofit]) .lists {
+    margin-top: var(--s-5);
+  }
+
+  .section:not([data-nofit]) .entries {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+  }
+}
+
+/* Progress through the pinned interval, driven by the section's own view timeline (no JS). Browsers without
+   scroll-driven animations simply do not show it. */
+.progress {
+  display: none;
+}
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) and (min-width: 640px) and (min-height: 600px),
+  (prefers-reduced-motion: no-preference) and (min-height: 740px) {
+    .section:not([data-nofit]) .progress {
+      display: block;
+      height: 1px;
+      margin-top: var(--s-3);
+      background: rgb(142 105 174 / 0.7);
+      transform-origin: left;
+      animation: archive-progress linear both;
+      animation-timeline: --archive;
+      animation-range: contain 0% contain 100%;
+    }
+  }
+}
+
+@keyframes archive-progress {
+  from {
+    transform: scaleX(0);
+  }
+
+  to {
+    transform: scaleX(1);
+  }
 }
 
 .header {
@@ -97,9 +161,12 @@
 
 .stage {
   /* Panel width tracks both the viewport width and height so the drum never crowds the events below. */
-  --w: min(78vw, calc((100svh - 22rem) * 1.5), 52rem);
+  /* Phones: a narrower panel leaves room to see the neighbouring years on the drum. */
+  --w: min(62vw, max(13rem, calc((100svh - 22rem) * 1.5)), 52rem);
   --h: calc(var(--w) / 1.5);
-  --radius: calc(var(--w) * 1.3);
+  /* radius·sin(step) − w/2·cos(step) ≈ 0.62w keeps a clear gap to each neighbour, and ~60% of it in view. */
+  --radius: calc(var(--w) * 2.1);
+  --step: 30deg;
   position: relative;
   height: calc(var(--h) + var(--s-6));
   display: grid;
@@ -108,12 +175,12 @@
   overflow: hidden;
   touch-action: pan-y; /* vertical page scrolling stays native */
   user-select: none;
-  mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
 }
 
 @media (min-width: 900px) {
   .stage {
-    --w: min(44vw, calc((100svh - 22rem) * 1.5), 52rem);
+    --w: min(40vw, max(15rem, calc((100svh - 22rem) * 1.5)), 52rem);
     min-height: 14rem;
   }
 }
@@ -136,11 +203,13 @@
     linear-gradient(180deg, #120b19, var(--c-surface));
   box-shadow: var(--shadow-panel);
   backface-visibility: hidden;
-  transform: translateZ(calc(var(--radius) * -1)) rotateY(calc(var(--slot) * 50deg)) translateZ(var(--radius));
-  opacity: calc(1 - var(--distance) * 0.35);
+  transform: translateZ(calc(var(--radius) * -1)) rotateY(calc(var(--slot) * var(--step))) translateZ(var(--radius));
+  opacity: calc(1 - var(--distance) * 0.3);
+  /* Opacity shares the rotation's duration so a panel is seen travelling before it fades. CSS transitions retarget
+     from wherever they are, so rapid input never queues or locks. */
   transition:
-    transform var(--d-rotate) var(--ease-out),
-    opacity var(--d-base) var(--ease);
+    transform var(--d-drum) var(--ease-drum),
+    opacity var(--d-drum) var(--ease-drum);
   cursor: pointer;
 }
 
@@ -150,7 +219,7 @@
 }
 
 .panel[data-far] {
-  opacity: 0;
+  opacity: 0.16;
   pointer-events: none;
 }
 
@@ -160,8 +229,8 @@
   position: absolute;
   inset: 0;
   background: var(--c-base);
-  opacity: calc(var(--distance) * 0.45);
-  transition: opacity var(--d-base) var(--ease);
+  opacity: min(calc(var(--distance) * 0.4), 0.7);
+  transition: opacity var(--d-drum) var(--ease-drum);
   pointer-events: none;
 }
 
@@ -219,19 +288,36 @@
 
 /* --- Selected year's collections ---------------------------------------- */
 
+.lists {
+  display: grid;
+  margin-top: var(--s-6);
+}
+
+/* All years' lists sit in one cell; the selected one fades and rises in as the drum turns, the others step aside.
+   Transitions retarget mid-flight, so fast year changes stay in sync with the drum. */
 .entries {
+  grid-area: 1 / 1;
+  align-self: start;
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
   gap: var(--s-5) var(--s-4);
-  margin-top: var(--s-6);
-  animation: enter var(--d-base) var(--ease-out);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(10px);
+  transition:
+    opacity var(--d-base) var(--ease),
+    transform var(--d-base) var(--ease),
+    visibility 0s linear var(--d-base);
 }
 
-@keyframes enter {
-  from {
-    opacity: 0;
-    transform: translateY(8px);
-  }
+.entries[data-active] {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition:
+    opacity var(--d-drum) var(--ease-drum) calc(var(--d-drum) * 0.25),
+    transform var(--d-drum) var(--ease-drum) calc(var(--d-drum) * 0.25),
+    visibility 0s;
 }
 
 .entry {
@@ -293,7 +379,9 @@ a.entry:hover {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .entries {
-    animation: none;
+  .entries,
+  .entries[data-active] {
+    transform: none;
+    transition: none;
   }
 }

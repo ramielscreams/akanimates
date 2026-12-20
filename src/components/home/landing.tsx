@@ -2,12 +2,12 @@ import Image from "next/image";
 import Link from "next/link";
 import styles from "./landing.module.css";
 
-// Restored from the original landing page (home-entry, commit 8a6d9a8). The original "WORK" entry split into
-// Stills, Archive and Visualization; edit this list to change the destinations.
+// Restored from the original landing page (home-entry, commit 8a6d9a8), with the destinations set as a 2 × 2 grid in
+// AK's order. "Viz" is the visible label only; links keep the full section name for assistive technology.
 const destinations = [
-  { href: "/stills", label: "Stills" },
   { href: "/archive", label: "Archive" },
-  { href: "/visualization", label: "Visualization" },
+  { href: "/stills", label: "Stills" },
+  { href: "/visualization", label: "Viz", name: "Visualization" },
   { href: "/about", label: "About" },
 ];
 
@@ -21,7 +21,7 @@ export function Landing() {
         <h1 className="sr-only">AK automotive photography and CGI portfolio</h1>
         <nav aria-label="Destinations" className={styles.destinations}>
           {destinations.map((d, i) => (
-            <Link key={d.href} href={d.href}>
+            <Link key={d.href} href={d.href} aria-label={d.name && `${String(i + 1).padStart(2, "0")} / ${d.name}`}>
               <span className={styles.number}>{String(i + 1).padStart(2, "0")} /</span>{" "}
               <span className={styles.name}>{d.label}</span>
             </Link>

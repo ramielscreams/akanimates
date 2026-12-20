@@ -32,6 +32,16 @@ Two directives were delivered on this branch:
      "Menu" button returns (native popover). Old URLs: `/work` → `/stills`, `/photography` → `/stills`,
      `/work/stills/<year>/…` and `/photography/<event>-<year>` → `/archive?year=<year>`, `/?year=` → `/archive?year=`.
    - Historical-vs-restored comparison: `docs/screenshots/restoration-desktop.jpg`, `restoration-mobile.jpg`.
+5. **Final refinement** (AK's directive, 2026-12-20):
+   - **Landing destinations as a 2 × 2 grid** in AK's order — 01 / ARCHIVE · 02 / STILLS · 03 / VIZ · 04 / ABOUT
+     ("Viz" visible; its link is announced as "03 / Visualization"). Type is sized from the grid's own width
+     (container query units) so ARCHIVE always fits its column, and capped by height so both rows fit the first
+     screen: ~156 px at 1440 × 900 (original single column: 161 px; the stacked four-line version had shrunk it to
+     112 px), ~164 px on large/ultrawide screens. Phones keep 2 × 2 with each number above its word. Photo,
+     gradients, caption, Privacy link and hover/focus language unchanged. Checked 320 px → 3440 px, portrait and
+     landscape: no scrolling, no overflow.
+   - **Archive persistence** (see §3): the archive pins while the visitor scrolls through one stretch per year.
+   - **Visualization previews** (see §3a): per-project segments, recovered where they were good, re-chosen where not.
 
 Information architecture: `/` Home · `/stills` (+ `/stills/[album]`) · `/archive` · `/visualization` · `/about` ·
 `/privacy` · custom 404, loading and error states.
@@ -64,9 +74,53 @@ preview kept streaming the 11.7 MB file.
   Vertical wheel and touch scrolling are never captured; no nested scroll areas.
 - **Accessibility:** the decorative drum is `aria-hidden` and holds no focusable elements; a polite live region
   announces "2025: Ultrace, Formula One, F40"; every year tab keeps a 44 px target (only its label scales).
-- **Reduced motion:** no rotation; the active panel replaces the previous one with a short fade.
+- **Screen persistence (pinned interval):** when the screen is tall enough (≥ 600 px; ≥ 740 px below 640 px wide,
+  where collections stack) and motion is allowed, `/archive` becomes one screen plus 65 svh of scroll per year. The
+  frame is `position: sticky`; the year follows how far the visitor has scrolled through the section, then normal
+  scrolling resumes. Controls (tabs, arrows, keys, swipe, trackpad) scroll smoothly to the chosen year's stretch,
+  so the drum turns through any years in between; repeated presses count from the pending destination, so rapid
+  input is never lost. A 1 px rule under the selector shows progress through the interval via a CSS view timeline
+  (no JS; hidden where unsupported). Nothing is captured: vertical wheel/touch scroll the page as usual, and a
+  trackpad gesture turns the drum only when it is clearly horizontal (|dx| > 2|dy|).
+- **Fallback:** if the frame does not fit the screen (measured), on short screens, or with reduced motion, the archive
+  is a normal block and controls switch the year directly. The fit decision is remembered per viewport (mobile
+  toolbar height changes don't flip it); a late switch keeps the archive in view. The selected year survives resizes.
+- **Motion:** 860 ms drum turn with a heavy-wheel deceleration (`--d-drum`, `--ease-drum`); panels 30° apart on a
+  2.1×-width radius, so neighbours stay separate and visible; transitions retarget mid-flight. Every year's
+  collection list shares one grid cell (inactive ones `inert` + hidden), so the page never changes height between
+  years and the new list fades in behind the turning drum.
+- **Reduced motion:** no pinning and no rotation; the active panel replaces the previous one with a short fade.
 - **Data model** (`src/data/stills.ts`): `archive` (confirmed `{year, event, album?}`) + `albums` (with optional
   `year`) → derived `archiveYears: { year, entries[], cover }[]`, newest first. **Adding 2027 is a data-only change.**
+
+### 3a. Visualization hover previews
+
+Starts come from `8a6d9a8` (`src/data/cgi-projects.ts`, fixed 5 s window); there was never a `previewEnd`,
+`hoverPreview` or `previewDuration` in history. Each project now has `previewStart`/`previewEnd` in
+`src/data/visualization.ts`. Every window was checked frame by frame in Edge (H.264): brightness, frame-to-frame
+motion and a contact sheet.
+
+| Project | Window (s) | Source | Note |
+|---|---|---|---|
+| The Last Stand | 15–20 | recovered | car chase, strong motion |
+| The Formula for Speed | 15–20 | recovered | on-track overtakes |
+| Project: Evangelion | 107.5–111.5 | **new** | launch tube → unit lights up (5–10 ran into a kanji title card) |
+| RS-FKN-R | 36–40.5 | **new** | night race (10–15 ended on black) |
+| Regenmeister | 44–48.5 | **new** | sparks at speed (15–20 was a near-static helmet shot, then dark) |
+| Tame the Untamable | 34–38.5 | **new** | one continuous mountain-road shot (15–20 near-black) |
+| The Revolution | 10–15 | recovered | car through the wet |
+| MF Ghost | 5–10 | recovered | wheel → livery details |
+| Trackday | 5–10 | recovered | aerial → head-on 911 (one white transition) |
+| Turbo | 41.8–46.8 | recovered | the traffic-collision sequence AK asked for |
+
+Behaviour: after 120 ms hover intent a muted video mounts over the poster (source attached in the effect, with a
+`#t=` media fragment); the poster stays until the video is playing at the segment, then a 200 ms cross-fade; the
+segment loops while hovered; on leave the media is paused and released (`src` removed + `load()`), poster back.
+Verified in Edge: visible within ~250 ms, loops 46.8 → 41.8, zero `<video>` after leaving, and a fast sweep across
+seven tiles issues one request (only the tile the pointer settles on). Undecodable or failed media leaves the poster
+(tested). Touch (first tap plays once, second opens), keyboard (opens directly), off-screen/hidden/navigation
+teardown and reduced motion are unchanged. Fixed on the way: React's development double effect removed the source
+and treated the interrupted `play()` (AbortError) as a failure, so previews never appeared in development.
 
 Current content: 2026 — Goodwood, Formula One, F40 album · 2025 — Ultrace, Formula One, F40 album ·
 2024 — Goodwood, Ultrace. Only the two F40 albums carry a year in the existing data.
@@ -124,7 +178,7 @@ archive/error/url-state modules.
 | `npm run lint` (src, tests, scripts) | pass |
 | `npm run build` | pass — all routes static/SSG |
 | `npm run test:unit` | 3/3 pass |
-| `npx playwright test` — desktop Chromium, Firefox, WebKit; Pixel 7, iPhone 14 emulation | **226 passed, 29 skipped** (touch-only or keyboard/hover-only cases), 0 failed |
+| `npx playwright test` — desktop Chromium, Firefox, WebKit; Pixel 7, iPhone 14 emulation | **239 passed, 36 skipped** (touch-only, hover-only, or H.264 in Playwright's Windows WebKit), 0 failed |
 | axe-core WCAG 2.0/2.1/2.2 A+AA on `/`, `/visualization`, `/about`, `/privacy`, an album | 0 violations, all 5 projects |
 | Horizontal overflow, live resize 320–2560 px | none |
 | Security headers, 206 byte ranges, media cache header | tested |
@@ -136,12 +190,12 @@ Lab metrics (`docs/lab-metrics.json`; local `next start`, Chromium; mobile = Pix
 
 | Route | Mobile LCP | Desktop LCP | CLS | Transfer (mobile) |
 |---|---|---|---|---|
-| `/` Home | 0.95 s | 0.08 s | 0 | 398 KB |
-| `/stills` | 1.58 s (1.6–2.0 across runs) | 0.19 s | 0 | 537 KB |
-| `/archive` | 1.08 s | 0.16 s | 0 | 333 KB |
-| `/visualization` | 1.36 s | 0.18 s | 0 | 340 KB |
-| `/stills/clk-gtr` | 1.94 s | 0.14 s | 0 | 583 KB |
-| `/about` | 0.96 s | 0.11 s | 0 | 274 KB |
+| `/` Home | 0.91 s | 0.17 s | 0 | 398 KB |
+| `/stills` | 1.54 s (1.5–2.0 across runs) | 0.20 s | 0 | 537 KB |
+| `/archive` | 1.10 s | 0.17 s | 0 | 483 KB (all years' thumbnails now load with the page) |
+| `/visualization` | 1.36 s | 0.17 s | 0 | 340 KB |
+| `/stills/clk-gtr` | 1.92 s | 0.14 s | 0 | 584 KB |
+| `/about` | 0.91 s | 0.10 s | 0 | 274 KB |
 
 The archive's year cover is served at quality 50 (`images.qualities: [50, 75]`; it is shown dimmed behind the
 numeral). On `/stills` the first row of tiles is preloaded and phones receive the 828w variant (~2.2× density),
@@ -153,7 +207,10 @@ reviewed visually. Lighthouse and INP were not measured (no Lighthouse tooling i
 
 ## 8. Known limitations
 
-- Real Safari/iOS devices were not available; WebKit/iPhone results are Playwright emulation.
+- Real Safari/iOS devices were not available; WebKit/iPhone results are Playwright emulation. Playwright's Windows
+  WebKit cannot decode H.264, so hover playback was verified in Edge and Chromium, not WebKit.
+- The pinned archive is tuned for today's 2–3 collections per year; if a year ever holds many more, a phone screen
+  may not fit the frame and that viewport automatically uses the plain (non-pinned) archive.
 - iPhone fullscreen uses the native player, which shows the master as encoded (sideways in portrait); upright
   derived copies (originals untouched) would fix it — needs AK's approval.
 - `/?year=` is applied after hydration: a shared link to an older year shows the newest year for one frame first

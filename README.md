@@ -10,10 +10,10 @@ are only `next`, `react` and `react-dom`. No backend, database, cookies or analy
 
 | Route | What it is |
 |---|---|
-| `/` | **Home** — the original landing page (F40/LaFerrari photograph, numbered destinations), restored from commit `8a6d9a8` |
+| `/` | **Home** — the original landing page (F40/LaFerrari photograph), restored from commit `8a6d9a8`; destinations in a 2 × 2 grid: 01 Archive · 02 Stills · 03 Viz · 04 About |
 | `/stills` | **Stills** — the curated "Stills / Selection" grid of six albums (Signal Red), linking to each album |
 | `/stills/[album]` | One album with a keyboard/swipe lightbox |
-| `/archive` | **Archive** — the hierarchical Rolodex: year drum → that year's events and albums (`?year=` is shareable) |
+| `/archive` | **Archive** — the hierarchical Rolodex: year drum → that year's events and albums (`?year=` is shareable). On tall screens it stays pinned while the page scrolls through one stretch per year |
 | `/visualization` | CGI films: hover/tap previews, `?project=<slug>` opens the player (shareable) |
 | `/about` | Biography and contact |
 | `/privacy` | Privacy notice |
@@ -59,7 +59,8 @@ Everything visible is data in `src/data/`; components never hard-code years, eve
 - **A new year (e.g. 2027):** just add its events and/or dated albums. `archiveYears` derives the year list (newest
   first), panels, covers and counts; no component changes.
 - **CGI project:** add the MP4 and poster under `public/work/cgi/`, then a `project(...)` line in
-  `src/data/visualization.ts` (preview start in seconds, measured letterbox fraction per side).
+  `src/data/visualization.ts` (hover preview `previewStart`/`previewEnd` in seconds: 3–5 s of moving footage, no
+  titles or black frames, length enforced by a test; and the measured letterbox fraction per side).
 
 Only publish events, albums and credits AK has confirmed.
 

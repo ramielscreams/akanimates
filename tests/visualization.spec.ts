@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { motionProjects } from "@/data/visualization";
 
 const firstTile = (page: Page) => page.getByRole("button", { name: "Play The Last Stand" });
 
@@ -82,6 +83,55 @@ test.describe("visualization previews", () => {
     });
     await expect(video).toHaveCount(1);
   });
+
+  test("desktop hover reveals a real preview frame", async ({ page }, testInfo) => {
+    test.skip(testInfo.project.name.includes("mobile"), "desktop hover case");
+    // Playwright's WebKit build on Windows/Linux has no H.264 decoder; there the poster correctly stays (see fallback test).
+    test.skip(testInfo.project.name === "webkit" && process.platform !== "darwin", "no H.264 in this WebKit build");
+    await page.goto("/visualization");
+    const tile = firstTile(page);
+    await tile.hover();
+    const video = tile.locator("video");
+    await expect(video).toHaveCount(1);
+    await expect.poll(() => video.evaluate((element) => ({
+      readyState: (element as HTMLVideoElement).readyState,
+      opacity: getComputedStyle(element).opacity,
+      currentTime: (element as HTMLVideoElement).currentTime,
+    }))).toMatchObject({ readyState: expect.any(Number), opacity: "1" });
+    await expect.poll(() => video.evaluate((element) => (element as HTMLVideoElement).readyState)).toBeGreaterThanOrEqual(2);
+    const project = motionProjects.find((item) => item.slug === "3rslaststand");
+    if (!project) throw new Error("missing test project");
+    await expect.poll(() => video.evaluate((element) => (element as HTMLVideoElement).currentTime)).toBeGreaterThanOrEqual(project.previewStart);
+    await expect.poll(() => video.evaluate((element) => (element as HTMLVideoElement).currentTime)).toBeLessThanOrEqual(project.previewEnd + 0.5);
+  });
+
+  test("moving across three tiles leaves at most one preview mounted", async ({ page }, testInfo) => {
+    test.skip(testInfo.project.name.includes("mobile"), "desktop hover case");
+    await page.goto("/visualization");
+    const tiles = page.locator("ol button");
+    for (const index of [0, 1, 2]) {
+      await tiles.nth(index).hover();
+    }
+    await expect.poll(() => page.locator("video").count()).toBeLessThanOrEqual(1);
+  });
+});
+
+test("an undecodable preview leaves the poster in place", async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name.includes("mobile"), "desktop hover case");
+  await page.route("**/*.mp4", (route) => route.fulfill({ status: 200, contentType: "video/mp4", body: "not a video" }));
+  await page.goto("/visualization");
+  const tile = firstTile(page);
+  await tile.hover();
+  await page.waitForTimeout(800);
+  await expect(tile.locator("img").first()).toHaveCSS("opacity", "1");
+  await expect(tile.locator("video")).toHaveCount(0); // the error tore the preview down
+});
+
+test("every visualization preview segment is three to five seconds", () => {
+  for (const project of motionProjects) {
+    expect(project.previewEnd - project.previewStart).toBeGreaterThanOrEqual(3);
+    expect(project.previewEnd - project.previewStart).toBeLessThanOrEqual(5);
+  }
 });
 
 test("closing a deep-linked player returns focus to that project's tile", async ({ page }, testInfo) => {
