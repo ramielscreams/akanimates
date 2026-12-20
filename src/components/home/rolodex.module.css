@@ -1,0 +1,237 @@
+/* Scroll travel: one viewport for the stage plus 55svh per additional panel. */
+.section {
+  position: relative;
+  height: calc(100svh + (var(--count) - 1) * 55svh);
+  background:
+    radial-gradient(60% 50% at 60% 50%, rgb(36 5 63 / 0.55), transparent 70%),
+    var(--c-base);
+}
+
+.sticky {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-areas: "header" "stage" "nav";
+  padding-top: calc(var(--header-h) + env(safe-area-inset-top));
+  overflow: hidden;
+}
+
+.header {
+  grid-area: header;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-block: var(--s-4);
+}
+
+.header h2 {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  color: var(--c-text-2);
+}
+
+/* --- Navigation ------------------------------------------------------- */
+
+.nav {
+  grid-area: nav;
+  position: relative;
+  padding: var(--s-3) max(var(--gutter), env(safe-area-inset-left)) calc(var(--s-4) + env(safe-area-inset-bottom));
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.years {
+  display: flex;
+  gap: var(--s-5);
+  width: max-content;
+}
+
+.years > li {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+}
+
+.year {
+  font: 900 1.25rem / 1 var(--f-display);
+  color: var(--c-muted);
+}
+
+.events {
+  display: flex;
+}
+
+.eventButton {
+  min-height: var(--hit);
+  padding-inline: var(--s-3);
+  border-radius: var(--r-pill);
+  color: var(--c-text-2);
+  font-size: var(--t-small);
+  font-weight: 500;
+  white-space: nowrap;
+  transition:
+    color var(--d-fast) var(--ease),
+    background-color var(--d-fast) var(--ease);
+}
+
+.eventButton:hover {
+  color: var(--c-text);
+}
+
+.eventButton[aria-current="true"] {
+  color: var(--c-text);
+  background: var(--c-interface);
+}
+
+/* --- Drum ------------------------------------------------------------- */
+
+.stage {
+  grid-area: stage;
+  position: relative;
+  container-type: size;
+  mask-image: linear-gradient(180deg, transparent, #000 18%, #000 82%, transparent);
+}
+
+.drum {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  perspective: 1800px;
+  transform-style: preserve-3d;
+}
+
+.panel {
+  /* Panel size follows the space actually available to the stage, keeping 3:2. */
+  --w: min(84cqw, 60cqh * 1.5, 64rem);
+  --h: calc(var(--w) / 1.5);
+  --radius: calc(var(--h) * 2.2);
+  grid-area: 1 / 1;
+  position: relative;
+  width: var(--w);
+  height: var(--h);
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  padding: clamp(var(--s-3), 3cqw, var(--s-6));
+  border: 1px solid var(--c-structure);
+  border-radius: var(--r-2);
+  background:
+    radial-gradient(120% 90% at 85% 0%, rgb(72 32 106 / 0.45), transparent 60%),
+    linear-gradient(180deg, #120b19, var(--c-surface));
+  box-shadow: var(--shadow-panel);
+  overflow: hidden;
+  backface-visibility: hidden;
+  transform: translateZ(calc(var(--radius) * -1)) rotateX(calc(var(--slot) * -30deg)) translateZ(var(--radius));
+  opacity: calc(1 - var(--distance) * 0.45);
+  transition:
+    transform var(--d-rotate) var(--ease-out),
+    opacity var(--d-base) var(--ease);
+  will-change: transform;
+  cursor: pointer;
+}
+
+.panel[data-active] {
+  cursor: default;
+  border-color: rgb(142 105 174 / 0.35);
+}
+
+/* Dim receding panels without filters (cheap on 3D layers). */
+.panel::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--c-base);
+  opacity: calc(var(--distance) * 0.35);
+  transition: opacity var(--d-base) var(--ease);
+  pointer-events: none;
+}
+
+.panelTop {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  justify-content: space-between;
+}
+
+.numeral {
+  position: absolute;
+  right: -0.04em;
+  bottom: -0.2em;
+  font: 900 calc(var(--h) * 0.72) / 1 var(--f-display);
+  color: transparent;
+  -webkit-text-stroke: 1px rgb(142 105 174 / 0.28);
+  pointer-events: none;
+}
+
+.panelBottom {
+  position: relative;
+  z-index: 1;
+  grid-row: 3;
+  display: grid;
+  gap: var(--s-2);
+}
+
+.event {
+  font-size: clamp(2rem, calc(var(--w) * 0.11), 6.5rem);
+}
+
+.panelYear {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  color: var(--c-text-2);
+  font-size: var(--t-small);
+  font-variant-numeric: tabular-nums;
+}
+
+/* --- Wide layouts: navigation becomes a left rail ---------------------- */
+
+@media (min-width: 900px) {
+  .sticky {
+    grid-template-columns: minmax(11rem, 16rem) minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+    grid-template-areas: "header header" "nav stage";
+  }
+
+  .nav {
+    align-self: center;
+    padding-block: 0;
+    overflow: visible;
+  }
+
+  .years {
+    flex-direction: column;
+    gap: var(--s-5);
+    width: auto;
+  }
+
+  .years > li {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--s-1);
+  }
+
+  .year {
+    font-size: 1.75rem;
+  }
+
+  .events {
+    flex-direction: column;
+    margin-left: calc(var(--s-3) * -1);
+  }
+}
+
+/* Reduced motion: no rotation, a short crossfade between panels. */
+@media (prefers-reduced-motion: reduce) {
+  .panel {
+    transform: none;
+    opacity: calc(1 - min(var(--distance), 1));
+  }
+}
+
+.panel[data-far] {
+  pointer-events: none;
+}

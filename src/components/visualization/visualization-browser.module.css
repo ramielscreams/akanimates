@@ -1,0 +1,199 @@
+/* Ten projects resolve to 1, 2 or 5 columns so no row is left with an orphan. */
+.grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--s-6) var(--s-4);
+}
+
+@media (min-width: 640px) {
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1900px) {
+  .grid {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
+
+.tile {
+  display: grid;
+  gap: var(--s-3);
+  width: 100%;
+  text-align: left;
+}
+
+.media {
+  position: relative;
+  container-type: size;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: var(--r-2);
+  background: var(--c-surface);
+  border: 1px solid var(--c-structure);
+  transition: border-color var(--d-base) var(--ease);
+}
+
+/* Swapped box rotated -90deg; cover crops the letterbox bars inside the master. */
+.rotate {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 100cqh;
+  height: 100cqw;
+  transform: translate(-50%, -50%) rotate(-90deg) scale(var(--zoom, 1));
+}
+
+.poster,
+.preview {
+  object-fit: cover;
+}
+
+.preview {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.playHint {
+  position: absolute;
+  right: var(--s-3);
+  bottom: var(--s-3);
+  display: grid;
+  place-items: center;
+  width: var(--hit);
+  height: var(--hit);
+  border-radius: 50%;
+  background: var(--m-glass);
+  -webkit-backdrop-filter: var(--m-blur);
+  backdrop-filter: var(--m-blur);
+  border: var(--m-hairline);
+  opacity: 0;
+  transform: scale(0.9);
+  transition:
+    opacity var(--d-base) var(--ease),
+    transform var(--d-base) var(--ease);
+}
+
+.tile:hover .media,
+.tile[data-previewing] .media {
+  border-color: rgb(56 110 209 / 0.6);
+}
+
+.tile:hover .playHint,
+.tile:focus-visible .playHint,
+.tile[data-previewing] .playHint {
+  opacity: 1;
+  transform: none;
+}
+
+.tile:focus-visible {
+  outline: none;
+}
+
+.tile:focus-visible .media {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-offset);
+}
+
+.caption {
+  display: flex;
+  align-items: baseline;
+  gap: var(--s-3);
+}
+
+.title {
+  font-weight: 600;
+}
+
+/* --- Theater --------------------------------------------------------- */
+
+.theater {
+  width: 100vw;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: rgb(5 3 7 / 0.97);
+  color: var(--c-text);
+  overscroll-behavior: contain;
+}
+
+.theater[open] {
+  display: grid;
+  place-items: center;
+  animation: rise var(--d-base) var(--ease-out);
+}
+
+.theater::backdrop {
+  background: rgb(0 0 0 / 0.7);
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: scale(0.985);
+  }
+}
+
+.theaterInner {
+  width: min(100% - 2 * var(--gutter), (100dvh - 12rem) * 16 / 9, 110rem);
+  display: grid;
+  gap: var(--s-4);
+}
+
+.theaterBar {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: var(--s-4);
+}
+
+.theaterBar p {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  color: var(--c-technical-text);
+}
+
+.theaterTitle {
+  margin-top: var(--s-2);
+  font-size: var(--t-title);
+}
+
+.theaterActions {
+  flex: none;
+  display: flex;
+  gap: var(--s-1);
+  padding: var(--s-1);
+  border: var(--m-hairline);
+  border-radius: var(--r-pill);
+  background: var(--m-glass);
+}
+
+.round {
+  display: grid;
+  place-items: center;
+  width: var(--hit);
+  height: var(--hit);
+  border-radius: 50%;
+  transition: background-color var(--d-fast) var(--ease);
+}
+
+.round:hover {
+  background: rgb(255 255 255 / 0.1);
+}
+
+@media (max-width: 559px) {
+  .theaterInner {
+    width: 100%;
+  }
+
+  .theaterBar {
+    padding-inline: var(--gutter);
+  }
+}

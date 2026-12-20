@@ -1,56 +1,40 @@
-import type { Metadata } from "next";
-import Link from "next/link";
-import {
-  Abril_Fatface,
-  Barlow_Condensed,
-  Roboto_Serif,
-} from "next/font/google";
+import type { Metadata, Viewport } from "next";
+import { Barlow_Condensed, Roboto_Serif } from "next/font/google";
+import { SiteHeader } from "@/components/site-header";
+import { SiteFooter } from "@/components/site-footer";
+import { SITE_URL, siteJsonLd } from "@/data/site";
 import "./globals.css";
 
-const abrilFatface = Abril_Fatface({
-  subsets: ["latin"],
-  variable: "--font-abril-fatface",
-  weight: "400",
-});
-
-const barlowCondensed = Barlow_Condensed({
-  subsets: ["latin"],
-  variable: "--font-barlow-condensed",
-  weight: ["900"],
-  style: ["normal"],
-});
-
-const robotoSerif = Roboto_Serif({
-  axes: ["GRAD", "opsz", "wdth"],
-  subsets: ["latin"],
-  variable: "--font-roboto-serif",
-});
+const display = Barlow_Condensed({ subsets: ["latin"], weight: "900", variable: "--font-display", display: "swap" });
+const prose = Roboto_Serif({ subsets: ["latin"], variable: "--font-prose", display: "swap" });
 
 export const metadata: Metadata = {
-  title: "AK",
-  description: "Automotive photography and CGI by AK.",
+  metadataBase: new URL(SITE_URL),
+  title: { default: "AKANIMATES — Automotive photography & CGI", template: "%s — AKANIMATES" },
+  description: "Automotive and motorsport photography, CGI and animation by AK.",
+  alternates: { canonical: "/" },
+  openGraph: {
+    type: "website",
+    siteName: "AKANIMATES",
+    url: "/",
+    images: [{ url: "/photos/film-red/f40laf_mc.jpg", width: 1080, height: 1440, alt: "Ferrari F40 and LaFerrari in red." }],
+  },
+  twitter: { card: "summary_large_image" },
 };
 
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
+export const viewport: Viewport = { themeColor: "#050307", colorScheme: "dark" };
+
+export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html
-      lang="en"
-      className={`${abrilFatface.variable} ${barlowCondensed.variable} ${robotoSerif.variable} h-full antialiased`}
-    >
-      <body className="flex min-h-full flex-col bg-bg text-text-primary">
+    <html lang="en" className={`${display.variable} ${prose.variable}`}>
+      <body>
         <a href="#main" className="skip-link">
           Skip to content
         </a>
+        <SiteHeader />
         {children}
-        <footer aria-label="Privacy information">
-          <Link className="privacy-utility-link" href="/privacy">
-            Privacy
-          </Link>
-        </footer>
+        <SiteFooter />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(siteJsonLd) }} />
       </body>
     </html>
   );

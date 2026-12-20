@@ -1,112 +1,119 @@
-import { ContactLayer } from "@/components/about/contact-layer";
-import { InteriorMenu } from "@/components/navigation/interior-menu";
+import type { Metadata } from "next";
+import Link from "next/link";
+import { contactMethods, type ContactMethodKey } from "@/data/contact";
+import { archive } from "@/data/stills";
+import styles from "./page.module.css";
 
-const disciplines = [
-  "Automotive photography",
-  "CGI and visualization",
-  "Automotive image development",
-];
+export const metadata: Metadata = {
+  title: "About",
+  description: "AK — automotive and motorsport photographer, CGI artist and automotive designer. Contact and biography.",
+  alternates: { canonical: "/about" },
+  openGraph: { url: "/about" },
+};
 
-const credentials = [
-  "Selected automotive visual work",
-  "Automotive image development",
-  "Focused collaborations across photography and CGI",
-];
+const disciplines = ["Automotive photography", "Motorsport photography", "CGI & animation", "Automotive design"];
+
+const glyphs: Record<ContactMethodKey, React.ReactNode> = {
+  email: <path d="M3.5 6h17v12h-17zM4 6.5l8 6 8-6" />,
+  instagram: (
+    <>
+      <rect x="4" y="4" width="16" height="16" rx="4.5" />
+      <circle cx="12" cy="12" r="3.6" />
+      <circle cx="17" cy="7" r="0.6" fill="currentColor" />
+    </>
+  ),
+  linkedin: <path d="M5 10v9M5 5.5v.5M9.5 19v-9m0 4c0-2.5 1.5-4 3.5-4s3.5 1.2 3.5 4v5" />,
+};
+
+// Events grouped by name, years ascending — derived from the verified archive.
+const events = Object.entries(
+  archive.reduce<Record<string, string[]>>((acc, e) => ({ ...acc, [e.event]: [...(acc[e.event] ?? []), e.year] }), {}),
+).map(([event, years]) => ({ event, years: years.sort().join(", ") }));
 
 export default function AboutPage() {
-
-
   return (
-    <main id="main" tabIndex={-1} className="section-about min-h-dvh bg-bg text-text-primary">
-      <InteriorMenu />
+    <main id="main" tabIndex={-1} className={`wrap ${styles.page}`}>
+      <header className={styles.header}>
+        <p className="label">Biography</p>
+        <h1 className={`display ${styles.title}`}>About</h1>
+      </header>
 
-      <section className="about-frame about-hero">
-        <div className="about-bio-experience">
-          <div className="about-title-column min-w-0">
-            <p className="site-technical-label text-text-muted">
-              About / Biography
-            </p>
-            <h1 className="site-display-title interior-heading type-controlled-wrap text-text-primary">
-              About
-            </h1>
+      <div className={styles.grid}>
+        <div className={styles.bio}>
+          <p className={styles.lead}>
+            AK is an automotive visual practitioner working across photography and CGI. The portfolio is built around
+            image-led projects, technical restraint and a focused interest in vehicle form.
+          </p>
+          <p>
+            The work moves between real-world automotive imagery, digital visualization and concept development, keeping
+            each discipline connected through one visual language.
+          </p>
+        </div>
 
-            <div className="about-intro min-w-0">
-              <div className="site-prose space-y-6 text-text-secondary">
-                <p>
-                  AK is an automotive visual practitioner working across
-                  photography and CGI. The portfolio is built around
-                  image-led projects, technical restraint and a focused interest in
-                  vehicle form.
-                </p>
-                <p>
-                  The work moves between real-world automotive imagery, digital
-                  visualization and concept development, keeping each discipline
-                  connected through one visual language.
-                </p>
-              </div>
-            </div>
-          </div>
-
-          <section className="about-experience" aria-labelledby="about-experience">
-            <p
-              id="about-experience"
-              className="site-technical-label text-text-muted"
-            >
-              Experience
-            </p>
-            <ul className="about-detail-list text-text-secondary">
-              {credentials.map((credential) => (
-                <li key={credential}>{credential}</li>
-              ))}
-            </ul>
-
-            <section className="about-info-block" aria-labelledby="about-disciplines">
-              <p
-                id="about-disciplines"
-                className="site-technical-label text-text-muted"
-              >
-                Role
-              </p>
-              <ul className="about-detail-list text-text-secondary">
-                {disciplines.map((discipline) => (
-                  <li key={discipline}>{discipline}</li>
+        <dl className={styles.facts}>
+          <div>
+            <dt className="label">Disciplines</dt>
+            <dd>
+              <ul>
+                {disciplines.map((d) => (
+                  <li key={d}>{d}</li>
                 ))}
               </ul>
-            </section>
+            </dd>
+          </div>
+          <div>
+            <dt className="label">Events photographed</dt>
+            <dd>
+              <ul>
+                {events.map((e) => (
+                  <li key={e.event}>
+                    {e.event} <span className={styles.years}>{e.years}</span>
+                  </li>
+                ))}
+              </ul>
+            </dd>
+          </div>
+          <div>
+            <dt className="label">Work</dt>
+            <dd>
+              <ul>
+                <li>
+                  <Link href="/#stills" className={styles.inline}>Stills</Link>
+                </li>
+                <li>
+                  <Link href="/visualization" className={styles.inline}>Visualization</Link>
+                </li>
+              </ul>
+            </dd>
+          </div>
+        </dl>
+      </div>
 
-            <section className="about-info-block" aria-labelledby="about-availability">
-              <div className="flex items-center gap-3">
-                <p
-                  id="about-availability"
-                  className="site-technical-label text-text-muted"
-                >
-                  Location
-                </p>
-                <span className="signal-marker" aria-hidden="true" />
-              </div>
-              <p className="about-detail-copy text-text-secondary">
-                Available for automotive visual production, image development and
-                focused collaborations.
-              </p>
-            </section>
-          </section>
-        </div>
-      </section>
-
-      <section
-        id="contact"
-        aria-labelledby="contact-heading"
-        className="about-frame about-contact-section"
-      >
-        <div className="about-contact-row">
-          <h2
-            id="contact-heading"
-            className="section-heading text-text-primary"
-          >
-            REACH ME
-          </h2>
-          <ContactLayer />
-        </div>
+      <section id="contact" className={styles.contact} aria-labelledby="contact-title">
+        <h2 id="contact-title" className={`display ${styles.reach}`}>
+          Reach me
+        </h2>
+        <ul className={styles.methods}>
+          {contactMethods.map((m) => (
+            <li key={m.key}>
+              <a
+                href={m.href}
+                className={styles.method}
+                target={m.external ? "_blank" : undefined}
+                rel={m.external ? "noopener noreferrer" : undefined}
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  {glyphs[m.key]}
+                </svg>
+                <span className={styles.methodText}>
+                  <span className="label">{m.label}</span>
+                  <span>{m.value}</span>
+                </span>
+                {m.external ? <span className="sr-only"> (opens in a new tab)</span> : null}
+              </a>
+            </li>
+          ))}
+        </ul>
       </section>
     </main>
   );

@@ -1,0 +1,93 @@
+.section {
+  padding-block: var(--s-section);
+  container-type: inline-size;
+}
+
+.header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--s-4);
+  margin-bottom: var(--s-6);
+}
+
+.title {
+  font-size: var(--t-headline);
+}
+
+/* Six albums resolve to 1x6, 2x3, 3x2 or 6x1 only — never an orphaned row. */
+.grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--s-6) var(--s-4);
+}
+
+@container (min-width: 32rem) {
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@container (min-width: 58rem) {
+  .grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@container (min-width: 96rem) {
+  .grid {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+}
+
+.card {
+  position: relative;
+  display: grid;
+  gap: var(--s-3);
+}
+
+.frame {
+  position: relative;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  border-radius: var(--r-2);
+  background: var(--c-surface);
+}
+
+.image {
+  object-fit: cover;
+  transition: transform var(--d-rotate) var(--ease-out);
+}
+
+.card:hover .image {
+  transform: scale(1.03);
+}
+
+.caption {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--s-3);
+}
+
+.name {
+  font-weight: 600;
+  font-size: var(--t-body);
+}
+
+.index {
+  position: absolute;
+  top: var(--s-3);
+  left: var(--s-3);
+  color: var(--c-text);
+  text-shadow: 0 1px 6px rgb(0 0 0 / 0.6);
+}
+
+.card:focus-visible {
+  outline: none;
+}
+
+.card:focus-visible .frame {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-offset);
+}
