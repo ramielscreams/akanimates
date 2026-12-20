@@ -32,7 +32,8 @@
   gap: var(--s-2) var(--s-4);
 }
 
-.links a {
+.links a,
+.links button {
   display: inline-flex;
   align-items: center;
   min-height: var(--hit);

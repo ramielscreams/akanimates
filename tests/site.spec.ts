@@ -62,9 +62,9 @@ test.describe("legacy redirects", () => {
   const cases: Array<[string, RegExp]> = [
     ["/work", /\/$/],
     ["/work?mode=cgi&project=turbo", /\/visualization\?.*project=turbo/],
-    ["/work/stills/2025/ultrace", /\/#archive$/],
+    ["/work/stills/2025/ultrace", /\/\?year=2025#archive$/],
     ["/photography/clk-gtr", /\/stills\/clk-gtr$/],
-    ["/photography/goodwood-2024", /\/#archive$/],
+    ["/photography/goodwood-2024", /\/\?year=2024#archive$/],
     ["/cgi", /\/visualization$/],
     ["/contact", /\/about#contact$/],
   ];
@@ -196,5 +196,23 @@ test.describe("visualization", () => {
     await expect(page.getByRole("dialog")).toBeHidden();
     await expect(page).toHaveURL(/\/visualization$/);
     expect(await page.evaluate(() => history.state?.akPlayer)).toBeFalsy();
+  });
+});
+
+test.describe("production headers", () => {
+  test("pages send security headers", async ({ request }) => {
+    const headers = (await request.get("/")).headers();
+    expect(headers["x-content-type-options"]).toBe("nosniff");
+    expect(headers["x-frame-options"]).toBe("DENY");
+    expect(headers["content-security-policy"]).toContain("frame-ancestors 'none'");
+    expect(headers["referrer-policy"]).toBe("strict-origin-when-cross-origin");
+  });
+
+  test("videos support byte ranges and media is cacheable", async ({ request }) => {
+    const response = await request.get("/work/cgi/3rslaststand.mp4", { headers: { Range: "bytes=0-1023" } });
+    expect(response.status()).toBe(206);
+    expect(response.headers()["content-range"]).toMatch(/^bytes 0-1023\/\d+$/);
+    expect((await response.body()).length).toBe(1024);
+    expect(response.headers()["cache-control"]).toContain("max-age=604800");
   });
 });
