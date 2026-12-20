@@ -38,6 +38,7 @@
 .nav {
   grid-area: nav;
   position: relative;
+  z-index: 1;
   padding: var(--s-3) max(var(--gutter), env(safe-area-inset-left)) calc(var(--s-4) + env(safe-area-inset-bottom));
   overflow-x: auto;
   scrollbar-width: none;
@@ -92,6 +93,7 @@
   grid-area: stage;
   position: relative;
   container-type: size;
+  overflow: hidden; /* rotated neighbours must never cover the navigation */
   mask-image: linear-gradient(180deg, transparent, #000 18%, #000 82%, transparent);
 }
 
