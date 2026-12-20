@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { contactLinks } from "@/data/contact";
-import styles from "../about/page.module.css";
+import styles from "./page.module.css";
 
 export const metadata: Metadata = {
   title: "Privacy",
@@ -25,11 +25,11 @@ export default function PrivacyPage() {
         <p className="label">Legal</p>
         <h1 className={`display ${styles.title}`}>Privacy</h1>
       </header>
-      <div className={styles.facts} style={{ maxWidth: "var(--w-prose)" }}>
+      <div className={styles.sections}>
         {sections.map(([title, body]) => (
-          <section key={title}>
+          <section key={title} className={styles.section}>
             <h2 className="label">{title}</h2>
-            <p className={styles.bio}>{body}</p>
+            <p className={styles.body}>{body}</p>
           </section>
         ))}
       </div>
