@@ -124,6 +124,7 @@
     align-content: end;
     max-width: none;
     margin: 0;
+    padding-left: var(--edge);
     padding-bottom: var(--s-8);
   }
 

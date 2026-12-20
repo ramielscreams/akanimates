@@ -49,6 +49,9 @@
   --s-section: clamp(4rem, 3rem + 6vw, 9rem);
   --gutter: clamp(1.25rem, 0.75rem + 3vw, 4rem);
   --w-content: 112rem;
+  /* Shared content edge: gutter on small screens, centred 112rem column on very wide ones.
+     Full-bleed sections pad to it so every left edge lines up. */
+  --edge: max(var(--gutter), calc((100vw - var(--w-content)) / 2 + var(--gutter)));
   --w-prose: 40rem;
   --header-h: 4rem;
 
@@ -182,9 +185,7 @@ button {
 
 .wrap {
   width: 100%;
-  max-width: var(--w-content);
-  margin-inline: auto;
-  padding-inline: max(var(--gutter), env(safe-area-inset-left)) max(var(--gutter), env(safe-area-inset-right));
+  padding-inline: max(var(--edge), env(safe-area-inset-left)) max(var(--edge), env(safe-area-inset-right));
 }
 
 .sr-only {

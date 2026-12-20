@@ -13,7 +13,7 @@ export function SiteHeader() {
     <header className={styles.header}>
       <div className={`wrap ${styles.bar}`}>
         <Link href="/" className={styles.brand} aria-label="AKANIMATES home">
-          <Image src="/logo.svg" alt="" width={32} height={32} priority unoptimized />
+          <Image src="/logo.svg" alt="" width={32} height={32} unoptimized />
           <span className={styles.wordmark} aria-hidden="true">
             AKANIMATES
           </span>

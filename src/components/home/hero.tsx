@@ -10,7 +10,7 @@ export function Hero() {
           src="/photos/film-red/f40laf_mc.jpg"
           alt="Red Ferrari F40 and LaFerrari."
           fill
-          priority
+          preload
           sizes="(min-width: 900px) 50vw, 100vw"
           className={styles.image}
         />

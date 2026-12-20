@@ -39,7 +39,7 @@
   grid-area: nav;
   position: relative;
   z-index: 1;
-  padding: var(--s-3) max(var(--gutter), env(safe-area-inset-left)) calc(var(--s-4) + env(safe-area-inset-bottom));
+  padding: var(--s-3) max(var(--edge), env(safe-area-inset-left)) calc(var(--s-4) + env(safe-area-inset-bottom));
   overflow-x: auto;
   scrollbar-width: none;
 }
@@ -193,7 +193,7 @@
 
 @media (min-width: 900px) {
   .sticky {
-    grid-template-columns: minmax(11rem, 16rem) minmax(0, 1fr);
+    grid-template-columns: calc(var(--edge) + clamp(9rem, 14vw, 13rem)) minmax(0, 1fr);
     grid-template-rows: auto minmax(0, 1fr);
     grid-template-areas: "header header" "nav stage";
   }

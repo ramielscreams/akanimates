@@ -55,7 +55,7 @@ export function AlbumGallery({ album }: { album: Album }) {
                   aria-label={`View photograph ${i + 1} of ${photos.length} full screen`}
                   onClick={(e) => open(i, e.currentTarget)}
                 >
-                  <Image src={p.src} alt={p.alt} fill sizes={SIZES[row.kind]} className={styles.thumbImage} />
+                  <Image src={p.src} alt={p.alt} fill sizes={SIZES[row.kind]} preload={r === 0} className={styles.thumbImage} />
                 </button>
               );
             })}

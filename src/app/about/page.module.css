@@ -27,6 +27,7 @@
 
 .bio {
   display: grid;
+  align-content: start;
   gap: var(--s-5);
   max-width: var(--w-prose);
   font-family: var(--f-prose);
