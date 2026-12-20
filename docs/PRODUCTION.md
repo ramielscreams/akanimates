@@ -121,14 +121,14 @@ Lab metrics (`docs/lab-metrics.json`; local `next start`, Chromium; mobile = Pix
 
 | Route | Mobile LCP | Desktop LCP | CLS | Transfer (mobile) |
 |---|---|---|---|---|
-| `/` | 1.13 s (rebuild: 1.29) | 0.24 s | 0 | 885 KB (rebuild: 362; archive covers, thumbs and stills now all near the top) |
+| `/` | 1.1–1.7 s across runs (rebuild: 1.29) | 0.17–0.24 s | 0 | 885 KB (rebuild: 362; archive covers, thumbs and stills now all near the top) |
 | `/visualization` | 1.28 s | 0.18 s | 0 | 342 KB |
 | `/stills/clk-gtr` | 1.88 s | 0.14 s | 0 | 588 KB |
 | `/about` | 0.93 s | 0.12 s | 0 | 277 KB |
 
 With the hero gone, the LCP element on `/` is the active year's cover (shown dimmed behind the numeral). It is
 served at quality 50 (`images.qualities: [50, 75]`), 21 KB instead of 44 KB, which brought mobile LCP from 2.13 s
-back to ~1.1 s. Originals are untouched; only the optimiser's derived copy changes.
+back to 1.1–1.7 s (run-to-run variance on the throttled profile). Originals are untouched; only the optimiser's derived copy changes.
 
 Screenshots: `docs/screenshots/` (375, 1440, 2560 px; home/archive, stills, album, visualization, about, privacy, 404),
 reviewed visually. Lighthouse and INP were not measured (no Lighthouse tooling installed; none added).
