@@ -40,7 +40,7 @@
   transition-duration: var(--d-press);
 }
 
-/* Landing page: the original fixed, bottom-left Privacy link (8a6d9a8). */
+/* Landing page: the original fixed, bottom-left Privacy link (f67c9a7). */
 .landing {
   position: fixed;
   inset-inline: 0;

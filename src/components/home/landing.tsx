@@ -3,7 +3,7 @@ import Link from "next/link";
 import { LandingLoader } from "./landing-loader";
 import styles from "./landing.module.css";
 
-// Restored from the original landing page (home-entry, commit 8a6d9a8), with the destinations set as a 2 × 2 grid in
+// Restored from the original landing page (home-entry, commit f67c9a7), with the destinations set as a 2 × 2 grid in
 // AK's order. "Viz" is the visible label only; links keep the full section name for assistive technology.
 const destinations = [
   { href: "/archive", label: "Archive" },

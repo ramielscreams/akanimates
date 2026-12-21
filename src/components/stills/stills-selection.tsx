@@ -3,7 +3,7 @@ import Link from "next/link";
 import { selection } from "@/data/stills";
 import styles from "./stills-selection.module.css";
 
-// Restored Stills / Selection grid (stills-curated-opening, commit 8a6d9a8): the six curated albums, their
+// Restored Stills / Selection grid (stills-curated-opening, commit f67c9a7): the six curated albums, their
 // thumbnails and crops, in AK's order. The chronological record lives separately at /archive.
 export function StillsSelection() {
   return (

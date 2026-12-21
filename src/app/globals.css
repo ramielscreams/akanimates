@@ -48,7 +48,7 @@
   --s-8: 4rem;
   --s-section: clamp(4rem, 3rem + 6vw, 9rem);
   --gutter: clamp(1.25rem, 0.75rem + 3vw, 4rem);
-  /* Landing-page gutter, restored from the original home entry (8a6d9a8). */
+  /* Landing-page gutter, restored from the original home entry (f67c9a7). */
   --gutter-landing: clamp(1.25rem, 5vw, 4rem);
   --w-content: 112rem;
   /* Shared content edge: gutter on small screens, centred 112rem column on very wide ones.

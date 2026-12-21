@@ -19,7 +19,7 @@ This Next version may differ from training data: check `node_modules/next/dist/d
   grid (`components/stills/stills-selection`, Signal Red) + `/stills/[album]` · `/archive` = hierarchical year Rolodex
   (`components/archive`, `?year=`) · `/visualization` (`?project=` opens the player) · `/about`. Plus `/privacy`, 404.
   Do not put the Rolodex or the Stills grid on `/`, and do not redesign Home or Stills: they were recovered from
-  commit `8a6d9a8` (see `docs/PRODUCTION.md` §1) and should change only when AK asks.
+  commit `f67c9a7` (see `docs/PRODUCTION.md` §1) and should change only when AK asks.
 - Primary nav (`src/data/site.ts`): logo = Home, then Stills · Archive · Visualization · About; below 640px the links sit
   behind the original "Menu" button (native popover). Never turn the global nav into a Rolodex.
 - Legacy URLs are permanent redirects in `next.config.ts` — keep redirect sources from matching `/public` asset paths.
