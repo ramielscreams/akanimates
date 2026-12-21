@@ -78,3 +78,10 @@
   color: transparent;
   -webkit-text-stroke: 1px var(--c-structure);
 }
+
+/* High-contrast modes force the transparent fill to solid text; the outline numeral is decoration only. */
+@media (forced-colors: active) {
+  .numeral {
+    display: none;
+  }
+}

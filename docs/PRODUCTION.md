@@ -69,6 +69,29 @@ Two directives were delivered on this branch:
    - **History:** AI attribution trailers removed from this branch's unpublished commits; disabled for the project in
      `.claude/settings.json` (see §11).
 
+7. **Typography, navigation, history and remediation** (2026-12-21, AK's directive):
+   - **Landing grid:** 01 / STILLS · 02 / ARCHIVE · 03 / VISUALIZATION · 04 / ABOUT; the full word VISUALIZATION
+     replaces VIZ. The left column takes VISUALIZATION's width and one common size is fitted to the two widest
+     words from the grid's own width: ~114 px at 1440 × 900, 28 px at 320 px. One line per word, no overflow, both
+     rows on the first screen from 320 to 2560 px, portrait and landscape. DOM, tab and reading order follow the grid.
+   - **Header:** ARCHIVE · STILLS · VISUALIZATION · ABOUT on every page and in the phone menu. `sections` in
+     `src/data/site.ts` defines each route once; `navigation` and `landingDestinations` order it independently.
+   - **Header brand:** the AKANIMATES wordmark is gone from every page; the AK logo (44 × 44 target, accessible
+     name "AKANIMATES home") is the home link. Tab titles, metadata and JSON-LD are unchanged. The landing page's
+     heading (screen readers) is now "AKANIMATES: automotive photography and CGI by AK"; the original landing page
+     never showed the name as visible text, so none was invented.
+   - **Typography:** Google Sans Flex replaces Barlow Condensed, Roboto Serif and the system UI font. Calibration,
+     before/after measurements and five ranked alternatives are in `docs/TYPOGRAPHY.md`.
+   - **History:** the published commit `202bfb7` was rewritten locally, with AK's authorisation, to drop its two
+     attribution trailers (§11).
+   - **Audit (Codex, independent):** no high findings. Fixed: the footer's copyright year came from the visitor's
+     clock while pages are prerendered, so after New Year the HTML and the browser would disagree (hydration
+     error); it now comes from `SITE_LAST_MODIFIED`. In Windows High Contrast the 404 page's outline numeral became a
+     solid block; it is hidden there. Declined after measuring: "landing links under 44 px on phones" (they are
+     ≥ 58 px tall at 320 px). Declined as low risk: the condensed fallback before the font loads (the loader waits
+     for fonts; the word is clipped inside its own cell, never over a neighbour). Found by the width sweep: the
+     VISUALIZATION page title ran past the screen at 320 px (pre-existing); it now also fits the content width.
+
 Information architecture: `/` Home · `/stills` (+ `/stills/[album]`) · `/archive` · `/visualization` · `/about` ·
 `/privacy` · custom 404, loading and error states.
 
@@ -218,7 +241,7 @@ vertical scrolling is never captured, and tests prove it. Final independent Code
 \* includes committed merge-conflict duplicates. Non-media growth since the rebuild is tests (+4 files) and the
 archive/error/url-state modules.
 
-## 7. Verification (measured 2026-12-21, fresh production build)
+## 7. Verification (measured 2026-12-21 after the typography pass, fresh production build)
 
 | Check | Result |
 |---|---|
@@ -226,34 +249,53 @@ archive/error/url-state modules.
 | `npm run lint` (src, tests, scripts) | pass |
 | `npm run build` | pass — all routes static/SSG |
 | `npm run test:unit` | 3/3 pass |
-| `npx playwright test` — desktop Chromium, Firefox, WebKit; Pixel 7, iPhone 14 emulation | **261 passed, 39 skipped** (touch-only, hover-only, or H.264 in Playwright's Windows WebKit), 0 failed |
-| axe-core WCAG 2.0/2.1/2.2 A+AA on `/`, `/visualization`, `/about`, `/privacy`, an album | 0 violations, all 5 projects |
-| axe + best practice, 44 px targets, focus rings: every route at 375 and 1440 px | 0 violations; targets fixed (see §4) |
-| Production console on every route (CSP) | no errors |
-| Horizontal overflow, live resize 320–2560 px | none |
-| Security headers, 206 byte ranges, media cache header | tested |
+| `npx playwright test` — desktop Chromium, Firefox, WebKit; Pixel 7, iPhone 14 emulation | **286 passed, 39 skipped, 0 failed** (skips: §7a) |
+| New checks: navigation/typography tests repeated 3× in all 5 projects | 90/90 |
+| axe-core WCAG 2.0/2.1/2.2 A+AA (in the suite) | 0 violations, all 5 projects |
+| Width sweep 320, 375, 390, 430, 768, 1024, 1280, 1440, 1920, 2560 px × 8 routes | header order, no wordmark, logo ≥ 44 px, no clipping, no horizontal overflow, Google Sans Flex loaded |
+| Forced colors (Windows High Contrast emulation) | landing words get backplates; 404 decoration hidden |
 | `npm audit` | 0 vulnerabilities |
-| Media integrity (`npm run verify:media`) | before and after: 75 originals, 0 problems |
+| Media integrity (`npm run verify:media`) | 75 originals, 0 problems |
+| `git fsck --no-dangling` | clean |
 
 Lab metrics (`docs/lab-metrics.json`; local `next start`, Chromium; mobile = Pixel 7, 4× CPU, 150 ms RTT, ~1.6 Mbps).
-**Lab numbers, not field data:**
+**Lab numbers, not field data.** Previous pass in brackets.
 
-| Route | Mobile LCP | Desktop LCP | CLS | Transfer (mobile) |
+| Route | Mobile LCP | Desktop LCP | CLS (mobile) | Transfer (mobile) |
 |---|---|---|---|---|
-| `/` Home | 0.96 s | 0.16 s | 0 | 406 KB |
-| `/stills` | 1.61 s (1.5–2.0 across runs) | 0.19 s | 0 | 544 KB |
-| `/archive` | 1.10 s | 0.16 s | 0 | 489 KB (all years' thumbnails load with the page) |
-| `/visualization` | 1.35 s | 0.18 s | 0 | 346 KB |
-| `/stills/clk-gtr` | 1.88 s | 0.13 s | 0 | 589 KB |
-| `/about` | 1.07 s | 0.11 s | 0 | 280 KB |
+| `/` Home | 1.17 s (0.96) | 0.18 s | 0 | 429 KB |
+| `/stills` | 1.60 s (1.61) | 0.28 s | 0 | 717 KB |
+| `/archive` | 1.27 s (1.10) | 0.30 s | 0.001 | 512 KB |
+| `/visualization` | 1.61 s (1.35) | 0.29 s | 0 | 369 KB |
+| `/stills/clk-gtr` | 1.63 s (1.88) | 0.15 s | 0.001 | 613 KB |
+| `/about` | 1.04 s (1.07) | 0.15 s | 0.001 | 316 KB |
 
-The archive's year cover is served at quality 50 (`images.qualities: [50, 75]`; it is shown dimmed behind the
-numeral). On `/stills` the first row of tiles is preloaded and phones receive the 828w variant (~2.2× density),
-which brought mobile LCP from 2.1–2.7 s to 1.6–2.0 s. Originals are untouched; only the optimiser's derived copies differ.
+The variable font (~120 KB, one file for every role) is preloaded and competes with the hero image on the slow
+mobile profile, which costs ~0.2 s on some routes; with `opsz` it would have been ~369 KB. Font-swap layout shift
+was 0.017 on Home and 0.005 on Archive in the first measurement; the landing columns and Rolodex year buttons are now
+sized in em instead of by their glyphs, which leaves ≤ 0.001 (glyph repaint only).
 
-Screenshots: `docs/screenshots/` (375, 1440, 2560 px; home, stills, archive, album, visualization, about, privacy, 404;
-plus the restoration comparisons),
-reviewed visually. Lighthouse and INP were not measured (no Lighthouse tooling installed; none added).
+Screenshots: `docs/screenshots/` (375, 1440, 2560 px, every route) were regenerated by `scripts/measure.mjs` with the
+new typography and reviewed; the before/after calibration captures stayed out of the repository. Lighthouse and INP were not measured.
+
+### 7a. Previously failed tasks: root causes and retests (2026-12-21)
+
+Collected from every session transcript's failed commands, earlier test logs and audit reports.
+
+| Task (command) | Failure | Root cause | Correction | Retest |
+|---|---|---|---|---|
+| Lint / config import (`node` importing `eslint.config.mjs`) | `ERR_MODULE_NOT_FOUND eslint-config-next/core-web-vitals` | the old `eslint-config-next` had no `exports` map, so plain Node ESM could not resolve the subpath | fixed by the Next 16.5.3 upgrade (`5accfb1`), which ships an `exports` map | direct `import()` loads 10 config blocks; `npm run lint` passes |
+| Lab metrics script in the scratch folder (`node …/lcp.mjs`) | `Cannot find package '@playwright/test'` | script outside the project cannot resolve project dependencies | measurement lives in `scripts/measure.mjs` | runs (see metrics above) |
+| `npx playwright test` (earlier runs: 2, 4, 3, 1, 8 failures) | archive/visualization timing failures | tests read state mid smooth-scroll or before hydration; strict-mode preview double effect; phone sticky/no-fit flip | fixed in code and tests in earlier passes (settle polls, `networkidle`, sticky hysteresis, AbortError handling) | see the Playwright row in §7 |
+| Firefox "years run newest first" | 1 failure in 280 | click before hydration | wait for `networkidle` | 54/54 repeat, then full suite |
+| Playwright against a stale `next start` on 3100 | sitemap date mismatch | `reuseExistingServer` reused an old build | stop port 3100 before testing (CLAUDE.md) | fresh-build runs |
+| New navigation test (this pass) | 5 failures, 1 per browser | `locator("header")` also matched the Archive page's section header | use the `banner` role | full suite |
+| Dev preview showed stale CSS | font change not applied in dev | our own `immutable` header on `/_next/static` (dev chunk URLs are not content-hashed) | rule removed; Next sets it for production builds itself | dev reload applies CSS |
+| `git filter-branch` | refused | unstaged changes | commit first, rehearse in a temporary worktree | both rewrites verified |
+| Visualization hover test on Windows WebKit | skipped | Playwright's Windows WebKit has no H.264 decoder | external limitation; verified in Chromium and Edge | still skipped (environment) |
+
+Skipped tests (39) are all by design: touch-only cases on desktop projects, hover/keyboard cases on phone
+projects, and the WebKit-on-Windows H.264 case above.
 
 ## 8. Known limitations
 
@@ -286,17 +328,59 @@ hosting choice and deployment.
 
 ## 11. Git history (2026-12-21)
 
-All 17 earlier commits on this branch carried an automatic `Co-Authored-By: Claude …` trailer. This branch was never
-pushed: no remote branch contains these commits. So the trailers were removed with a message-only rewrite
-(`git filter-branch --msg-filter`) over `2d82761..HEAD`.
-- **Unchanged:** every commit's tree, author, author date, committer and committer date were verified identical
-  before and after.
-- **Backup:** the previous history is kept in the local branch `backup/production-before-attribution-cleanup`.
-- **Left alone:** `202bfb7` on `origin/master` also carries such a trailer. It is published history, so it was not
-  touched; rewriting it would need a force-push.
-- **Settings:** `.claude/settings.json` now disables commit and PR attribution for this project.
-- **New hashes:** commit hashes changed, and references in docs and code comments were updated. The most cited one
-  is the restored original site, `8a6d9a8` → `18e82d9`. Old → new for the whole branch:
-  8a6d9a8→18e82d9, a748a1f→fc6b78e, 3a4c36f→2ef0bb1, d30e933→46509b2, dc5d624→5accfb1, c9b7ced→813ae0d,
-  37cfe88→1ef3a08, 79df8e0→0375add, e78ee43→5cf62ac, 01b5988→27733f0, 03b9e1f→053b8ed, ba673f9→4e1f076,
-  eb43224→3152f95, 18eca10→7717107, d091944→3593b0a, a9bc039→62e805a, 9b55276→c727880.
+Two message-only rewrites removed automated attribution (`Co-Authored-By: Claude …`, `Claude-Session: …`). Both used
+`git filter-branch --msg-filter`; no file content changed.
+
+**Rewrite 1 (unpublished branch commits).** The 17 earlier commits of this branch carried the trailer. Backup:
+`backup/production-before-attribution-cleanup`.
+
+**Rewrite 2 (published `202bfb7`, authorised by AK).** `202bfb7de20ed9f67be07a82a9404f3b0a05a538` "Fix P0
+accessibility items from the HIG audit" on `origin/master` carried both trailers. A scan of every reachable commit
+found no other attribution outside the commits already covered by rewrite 1 (no "Generated with Claude Code" or
+promotional footers anywhere; human authors and licence text untouched).
+- **Scope:** `master` and `production/december-2026` over `^9622b12` (the parent of `202bfb7`), 25 commits,
+  including both merge commits of `master` (PR 1 and PR 3), which keep their two parents in the same order.
+  `a510fda` ("opencode test") is not a descendant of `202bfb7` and keeps its hash.
+- **Remote state before:** `origin/master` = `c2b71e6614bf2adcdc17d09de675e71b9adcf3b8` (fetched 2026-12-21);
+  local `master` was identical. `production/december-2026` has no upstream.
+- **Backups:** `backup/master-before-202bfb7-rewrite` (= old `master`, `c2b71e6`) and
+  `backup/production-before-202bfb7-rewrite` (old production tip `6ca5832`). The earlier backup is kept.
+- **Verified (by script, then independently by Codex):** equal commit counts (25/25); for every old/new pair the
+  tree, author, author date, committer, committer date, subject and parent structure are identical; the only
+  message that changed is `202bfb7`'s, and only by the two trailer lines; final trees equal the backups; neither
+  `master` nor production can reach `202bfb7` or any attributed commit; production descends from the new `master`;
+  no duplicate commits; `git fsck` clean; the opencode worktree is unaffected.
+- **Still holding the old commit:** the backup branches, local `integration/hig-remediation`, and on GitHub
+  `origin/integration/hig-remediation` and `origin/claude/keen-rubin-fqrq4u` (merged feature branches). Pushing the
+  new `master` does not change them; GitHub may also keep the old commit reachable by SHA until its own cleanup.
+
+Old → new (original hash → after both rewrites):
+
+| Commit | Old | New |
+|---|---|---|
+| Fix P0 accessibility items from the HIG audit | 202bfb7 | f75ad2e |
+| Merge pull request #1 | e55deb5 | fe49f7c |
+| hig remediation | 35bbe82 | d7570d8 |
+| Merge pull request #3 | f60a150 | 2d7baac |
+| deletion of agentic .md files (`master` tip) | c2b71e6 | 2d82761 |
+| Resolve merge conflicts committed to master in 35bbe82 | 8a6d9a8 | 18e82d9 |
+| Rebuild portfolio on a simplified route map and token design system | a748a1f | fc6b78e |
+| Add cross-browser regression suite; fix loading landmark and Rolodex hit-testing | 3a4c36f | 2ef0bb1 |
+| Align all sections to one content edge; preload LCP images; record lab metrics | d30e933 | 46509b2 |
+| Upgrade Next.js to 16.5.3 (security); fix review findings | dc5d624 | 5accfb1 |
+| Add CLAUDE.md, developer README and production report | c9b7ced | 813ae0d |
+| Fix media check for paths with spaces; give Privacy its own styles | 37cfe88 | 1ef3a08 |
+| Hierarchical year/event archive; stop touch previews; fix keyboard after touch | 79df8e0 | 0375add |
+| Security and cache headers, error boundary, year-aware redirects; drop starter SVGs | e78ee43 | 5cf62ac |
+| README: architecture, data, new years, testing, media, deploy, rollback | 01b5988 | 27733f0 |
+| Fix audit findings: pause player when hidden, focus after deep-link close, lightbox swipe | 03b9e1f | 053b8ed |
+| Release report, fresh lab metrics and screenshots | ba673f9 | 4e1f076 |
+| Archive-first homepage | eb43224 | 3152f95 |
+| Refresh screenshots after panel grid fix | 18eca10 | 7717107 |
+| Report LCP range across runs | d091944 | 3593b0a |
+| Restore five independent sections | a9bc039 | 62e805a |
+| Landing 2x2 destinations, pinned Archive, verified Visualization previews | 9b55276 | c727880 |
+| Final engineering pass: motion tokens, landing loader, Codex audits, HIG fixes | b341988 | 99e2ee9 |
+| Update commit references after the message-only history cleanup | 6ca5832 | 56d3848 |
+
+Docs and code comments cite the new hashes. `.claude/settings.json` disables commit and PR attribution.

@@ -17,5 +17,7 @@
 }
 
 .title {
-  font-size: var(--t-display);
+  /* VISUALIZATION is the longest display title (5.8em incl. tracking): on the narrowest phones the shared minimum
+     would run past the screen edge, so it also fits the content width. */
+  font-size: min(var(--t-display), (100vw - 2 * var(--edge)) / 5.9);
 }

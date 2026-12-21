@@ -108,8 +108,10 @@
 }
 
 .year {
+  /* Fixed width in em (a four-digit year is 1.91em in the display face): the web-font swap changes the glyphs but
+     cannot move the neighbouring years. */
+  width: max(var(--hit), calc(2.05em + 2 * var(--s-1)));
   min-height: var(--hit);
-  min-width: var(--hit);
   padding-inline: var(--s-1);
   font: 900 clamp(1.5rem, 1.1rem + 1.6vw, 2.5rem) / 1 var(--f-display);
   font-variation-settings: var(--display-axes);

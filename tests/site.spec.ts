@@ -178,9 +178,10 @@ test.describe("home", () => {
     // Interior pages show the AK logo only: no visible wordmark in the header.
     await nav.getByRole("link", { name: "Archive" }).click();
     await expect(page).toHaveURL(/\/archive$/);
-    await expect(page.locator("header")).not.toContainText("AKANIMATES");
+    await expect(page.getByRole("banner")).not.toContainText("AKANIMATES");
     const logo = (await page.getByRole("link", { name: "AKANIMATES home" }).boundingBox())!;
-    expect(Math.min(logo.width, logo.height)).toBeGreaterThanOrEqual(44);
+    // Rounded: Firefox reports a 44px box as 43.99999 (layout-unit precision).
+    expect(Math.round(Math.min(logo.width, logo.height))).toBeGreaterThanOrEqual(44);
     await (await primaryNav(page)).getByRole("link", { name: "About" }).click();
     await expect(page).toHaveURL(/\/about$/);
     await expect(page.getByRole("link", { name: /info@akanimates\.com/ })).toHaveAttribute("href", "mailto:info@akanimates.com");
