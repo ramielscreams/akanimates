@@ -21,10 +21,10 @@ const sections = [
 
 export default function PrivacyPage() {
   return (
-    <main id="main" tabIndex={-1} className={`wrap ${styles.page}`}>
-      <header className={styles.header}>
+    <main id="main" tabIndex={-1} className="wrap page">
+      <header className="page-header">
         <p className="label">Legal</p>
-        <h1 className={`display ${styles.title}`}>Privacy</h1>
+        <h1 className="display page-title">Privacy</h1>
       </header>
       <div className={styles.sections}>
         {sections.map(([title, body]) => (

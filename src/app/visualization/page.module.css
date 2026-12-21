@@ -1,23 +1,4 @@
-.page {
-  padding-top: calc(var(--header-h) + env(safe-area-inset-top) + var(--s-7));
-  padding-bottom: var(--s-section);
-}
-
-.header {
-  display: grid;
-  gap: var(--s-4);
-  margin-bottom: var(--s-7);
-}
-
-.header p:first-child {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--s-2);
+/* Layout comes from the shared interior primitives (globals.css: .page, .page-header, .page-title). */
+.eyebrow {
   color: var(--c-technical-text);
-}
-
-.title {
-  /* VISUALIZATION is the longest display title (5.8em incl. tracking): on the narrowest phones the shared minimum
-     would run past the screen edge, so it also fits the content width. */
-  font-size: min(var(--t-display), (100vw - 2 * var(--edge)) / 5.9);
 }

@@ -3,54 +3,37 @@ import Link from "next/link";
 import { selection } from "@/data/stills";
 import styles from "./stills-selection.module.css";
 
-// Restored Stills / Selection grid (stills-curated-opening, commit 18e82d9): the six curated albums, their
-// thumbnails and crops, in AK's order. The chronological record lives separately at /archive.
+// The six curated albums, their thumbnails and crops, in AK's order (restored from commit 18e82d9). Tiles follow
+// Visualization's: rounded media with a hairline, a hint in the corner on hover, number and title underneath.
 export function StillsSelection() {
   return (
-    <section className={styles.section} aria-labelledby="stills-title">
-      <div className={styles.inner}>
-        <header className={styles.header}>
-          <h1 id="stills-title" className={styles.label}>
-            Stills / Selection
-          </h1>
-        </header>
-
-        <div className={styles.grid} role="group" aria-label="Curated Stills photographs">
-          {selection.map((album, i) => (
-            <Link
-              key={album.slug}
-              href={`/stills/${album.slug}`}
-              className={styles.tile}
-              aria-label={`Open ${album.title} curated Stills collection`}
-            >
-              <span className={styles.media} aria-hidden="true">
-                {/* Preload the first row (desktop) / both on-screen tiles (phones); phones get ~2.2x density (828w). */}
-                <Image
-                  src={album.cover.src}
-                  alt=""
-                  fill
-                  preload={i < 3}
-                  sizes="(max-width: 639px) 75vw, (max-width: 1199px) 48vw, 31vw"
-                  style={{ objectPosition: album.cover.position }}
-                />
-              </span>
-              <svg aria-hidden="true" className={styles.arrow} fill="none" viewBox="0 0 24 24">
-                <path d="M6 18 18 6M8 6h10v10" />
+    <div className={styles.grid} role="group" aria-label="Curated Stills photographs">
+      {selection.map((album, i) => (
+        <Link key={album.slug} href={`/stills/${album.slug}`} className={styles.tile} aria-label={`Open ${album.title} curated Stills collection`}>
+          <span className={styles.media}>
+            {/* Phones: 75vw (not the tile's ~90vw) picks the 828w file, ~2.2x density, as the original grid did.
+                Wider: two columns (~46vw), then three inside the 112rem content column (~34rem). */}
+            <Image
+              src={album.cover.src}
+              alt=""
+              fill
+              preload={i < 2}
+              sizes="(min-width: 1900px) 34rem, (min-width: 640px) 46vw, 75vw"
+              style={{ objectPosition: album.cover.position }}
+            />
+            <span className={styles.hint} aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none">
+                <path d="M7 17 17 7M9 7h8v8" />
               </svg>
-              <span className={styles.caption} aria-hidden="true">
-                <span>{album.title}</span>
-              </span>
-            </Link>
-          ))}
-        </div>
-
-        <Link href="/archive" className={styles.cue}>
-          <span>Explore archive</span>
-          <span className={styles.cueArrow} aria-hidden="true">
-            →
+            </span>
+          </span>
+          <span className={styles.caption} aria-hidden="true">
+            <span className="label">{String(i + 1).padStart(2, "0")}</span>
+            <span className={styles.title}>{album.title}</span>
+            {album.year ? <span className="label">{album.year}</span> : null}
           </span>
         </Link>
-      </div>
-    </section>
+      ))}
+    </div>
   );
 }

@@ -225,16 +225,6 @@ export function ArchiveRolodex({ years }: { years: ArchiveYear[] }) {
     >
       <div ref={frameRef} className={styles.frame}>
         <div className="wrap">
-          <header className={styles.header}>
-            <h1 id="archive-title" className={`label ${styles.title}`}>
-              <span className="dot-signal" aria-hidden="true" /> Archive
-            </h1>
-            <p className="label">
-              <span className={styles.wide}>Chronological · </span>
-              {years.at(-1)?.year}–{years[0]?.year}
-            </p>
-          </header>
-
           <div className={styles.selector}>
             <button
               type="button"

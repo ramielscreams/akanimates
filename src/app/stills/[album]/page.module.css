@@ -1,9 +1,6 @@
-.page {
-  padding-top: calc(var(--header-h) + env(safe-area-inset-top) + var(--s-5));
-  padding-bottom: var(--s-section);
-}
-
 .crumbs {
+  /* A 44px target that occupies only the eyebrow's line height. */
+  margin-block: calc((1.2 * var(--t-label) - var(--hit)) / 2);
   margin-left: calc(var(--s-2) * -1);
 }
 
@@ -14,7 +11,6 @@
   min-height: var(--hit);
   padding-inline: var(--s-2);
   color: var(--c-text-2);
-  font-size: var(--t-small);
   transition:
     color var(--d-fast) var(--ease),
     opacity var(--d-fast) var(--ease);
@@ -24,76 +20,17 @@
   color: var(--c-text);
 }
 
+.back svg {
+  width: 1rem;
+  height: 1rem;
+  transition: transform var(--d-fast) var(--ease-out);
+}
+
 .back:hover svg {
   transform: translateX(calc(var(--nudge) * -1));
 }
 
-.back svg {
-  transition: transform var(--d-fast) var(--ease-out);
-}
-
 .back:active {
-  opacity: var(--press-dim);
-  transition-duration: var(--d-press);
-}
-
-.back svg,
-.nextLink svg {
-  width: var(--icon);
-  height: var(--icon);
-}
-
-.header {
-  display: grid;
-  gap: var(--s-4);
-  padding-block: var(--s-6) var(--s-7);
-}
-
-.header p {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--s-2);
-}
-
-.title {
-  font-size: var(--t-display);
-}
-
-.next {
-  display: grid;
-  gap: var(--s-3);
-  margin-top: var(--s-section);
-  padding-top: var(--s-6);
-  border-top: 1px solid var(--c-structure);
-}
-
-.nextLink {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--s-3);
-  width: fit-content;
-  min-height: var(--hit); /* the display face's tight line-height would leave a ~39px target on phones */
-  font-size: var(--t-headline);
-  transition:
-    color var(--d-fast) var(--ease),
-    opacity var(--d-fast) var(--ease);
-}
-
-.nextLink svg {
-  width: 0.6em;
-  height: 0.6em;
-  transition: transform var(--d-base) var(--ease-out);
-}
-
-.nextLink:hover {
-  color: var(--c-soft);
-}
-
-.nextLink:hover svg {
-  transform: translateX(var(--nudge));
-}
-
-.nextLink:active {
   opacity: var(--press-dim);
   transition-duration: var(--d-press);
 }

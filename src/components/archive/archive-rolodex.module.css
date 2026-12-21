@@ -1,7 +1,8 @@
-/* Clears the fixed header. */
+/* The page header (archive/page.tsx) sits above, so the plain block needs no header clearance of its own. */
 .section {
-  padding-block: calc(var(--header-h) + env(safe-area-inset-top) + var(--s-6)) var(--s-7);
-  background: radial-gradient(70% 55% at 50% 45%, rgb(36 5 63 / 0.5), transparent 70%), var(--c-base);
+  padding-block: 0 var(--s-7);
+  /* No solid fill: in sticky mode the section overlaps the page header above it (see below). */
+  background: radial-gradient(70% 55% at 50% 45%, rgb(36 5 63 / 0.5), transparent 70%);
   scroll-margin-top: var(--header-h);
 }
 
@@ -16,6 +17,12 @@
     view-timeline: --archive block;
     height: calc(100svh + (var(--years) - 1) * var(--per-year) + var(--per-year) * 0.6);
     padding-block: 0;
+    /* The frame pads itself clear of the fixed header for when it is pinned; before that, the page header above
+       already clears it, so the section moves up by that padding and the selector's top margin. The year
+       selector then starts the same distance below the page header as content does on every interior page. */
+    margin-top: calc(-1 * (var(--header-h) + env(safe-area-inset-top) + var(--s-4) + var(--s-6)));
+    /* The frame clears the fixed header itself, so #archive and scrollIntoView should land on the section's top. */
+    scroll-margin-top: 0;
   }
 
   .section:not([data-nofit]) .frame {
@@ -23,7 +30,7 @@
     top: 0;
     display: flex;
     flex-direction: column;
-    justify-content: center;
+    justify-content: flex-start;
     min-height: 100svh;
     padding-block: calc(var(--header-h) + env(safe-area-inset-top) + var(--s-4)) var(--s-5);
   }
@@ -69,24 +76,11 @@
   }
 }
 
-.header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--s-4);
-}
-
-@media (max-width: 419px) {
-  .wide {
-    display: none;
-  }
-}
-
-.title {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--s-2);
-  color: var(--c-text-2);
+/* The pinned section overlaps the page header above it (negative margin); keep the header painted and hit-tested
+   on top. Only the section's empty top padding is underneath, never its controls. */
+.pageHeader {
+  position: relative;
+  z-index: 1;
 }
 
 /* --- Year selector: the dominant active year, neighbours set back --------- */

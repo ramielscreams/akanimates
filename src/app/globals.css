@@ -61,7 +61,12 @@
      Full-bleed sections pad to it so every left edge lines up. */
   --edge: max(var(--gutter), calc((100vw - var(--w-content)) / 2 + var(--gutter)));
   --w-prose: 40rem;
-  --header-h: 4rem;
+  /* Header bar: 64px on phones and tablets, growing to 80px on large screens with the interior logo. */
+  --header-h: clamp(4rem, 3rem + 1.6vw, 5rem);
+  /* AK logo. The artwork fills 90% of the square SVG's width and its middle 50% of height. Landing size restored
+     from the original home entry (18e82d9); interior pages use 80% of it (AK, 2026-12-21). */
+  --logo-landing: calc(max(clamp(2.5rem, 3.6vw, 4rem), 2.75rem) * 2 - 0.84rem);
+  --logo-interior: calc(var(--logo-landing) * 0.8);
 
   /* Shape */
   --r-1: 6px;
@@ -206,6 +211,71 @@ button {
   line-height: 0.88;
   letter-spacing: 0.01em;
   text-transform: uppercase;
+}
+
+/* Interior page layout, taken from Visualization (the reference page): content starts the same distance below the
+   header on every interior page, with an eyebrow label, the display title and a metadata label above the content. */
+.page {
+  padding-top: calc(var(--header-h) + env(safe-area-inset-top) + var(--s-7));
+  padding-bottom: var(--s-section);
+}
+
+.page-header {
+  display: grid;
+  gap: var(--s-4);
+  margin-bottom: var(--s-7);
+}
+
+/* Eyebrow: a label with an optional accent dot. */
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+}
+
+/* VISUALIZATION is the longest page title (5.8em incl. tracking): titles also fit the content width on narrow phones. */
+.page-title {
+  font-size: min(var(--t-display), (100vw - 2 * var(--edge)) / 5.9);
+}
+
+/* Bottom navigation of an interior page: a hairline, a label and a headline link to the next place to go. */
+.page-next {
+  display: grid;
+  gap: var(--s-3);
+  margin-top: var(--s-section);
+  padding-top: var(--s-6);
+  border-top: 1px solid var(--c-structure);
+}
+
+.page-next-link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-3);
+  width: fit-content;
+  min-height: var(--hit); /* the display face's tight line-height would leave a ~39px target on phones */
+  font-size: var(--t-headline);
+  transition:
+    color var(--d-fast) var(--ease),
+    opacity var(--d-fast) var(--ease);
+}
+
+.page-next-link svg {
+  width: 0.6em;
+  height: 0.6em;
+  transition: transform var(--d-base) var(--ease-out);
+}
+
+.page-next-link:hover {
+  color: var(--c-soft);
+}
+
+.page-next-link:hover svg {
+  transform: translateX(var(--nudge));
+}
+
+.page-next-link:active {
+  opacity: var(--press-dim);
+  transition-duration: var(--d-press);
 }
 
 .wrap {

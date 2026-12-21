@@ -4,10 +4,10 @@ import styles from "./not-found.module.css";
 export default function NotFound() {
   return (
     <main id="main" tabIndex={-1} className={`wrap ${styles.page}`}>
-      <p className="label">
+      <p className="label eyebrow">
         <span className="dot-signal" aria-hidden="true" /> Error 404
       </p>
-      <h1 className={`display ${styles.title}`}>Off route.</h1>
+      <h1 className="display page-title">Off route.</h1>
       <p className={styles.copy}>The page you’re looking for isn’t here. It may have moved when the portfolio was reorganised.</p>
       <nav aria-label="Portfolio sections">
         <ul className={styles.links}>

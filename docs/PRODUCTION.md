@@ -104,6 +104,18 @@ Two directives were delivered on this branch:
      for fonts; the word is clipped inside its own cell, never over a neighbour). Found by the width sweep: the
      VISUALIZATION page title ran past the screen at 320 px (pre-existing); it now also fits the content width.
 
+8. **Interior design consolidation** (2026-12-21, AK's directive): Visualization is the reference page. Shared
+   primitives in `globals.css` (`.page`, `.page-header`, `.eyebrow`, `.page-title`, `.page-next`) replace per-page
+   copies; logo, eyebrow and title now sit at identical positions and sizes on Stills, Archive, Visualization, About,
+   Privacy and albums (tested). Interior logo = 80% of the landing logo (`--logo-interior`; 72 px at 1440, 60 px on
+   phones; header bar 64–80 px). Stills uses Visualization's grid and tile pattern (3:2 photographs, 1/2/3 columns,
+   number-and-title captions, hover hint in Signal Red) and ends with an "Explore archive" bottom link like the
+   album pages. Archive's page header now sits above the Rolodex; in pinned mode the section overlaps the header's
+   bottom spacing and the frame is top-aligned, so the years follow the header with no gap or jump (the Rolodex's
+   behaviour is unchanged). Codex review: two medium findings (the overlapping section could paint over or catch
+   clicks on the header; `#archive` landed one header-height low), both fixed and verified in a browser. Lab
+   measurement caught a Stills mobile regression from a wrong `sizes` hint (LCP 3.4 s, 906 KB); fixed (1.56 s, 600 KB).
+
 Information architecture: `/` Home · `/stills` (+ `/stills/[album]`) · `/archive` · `/visualization` · `/about` ·
 `/privacy` · custom 404, loading and error states.
 
@@ -330,6 +342,8 @@ projects, and the WebKit-on-Windows H.264 case above.
 1. Push `production/december-2026` and open the PR (`gh auth login` on this machine, or push from yours).
 2. Confirm hosting and approve production deployment (see README "Deployment"; rollback in README "Rollback").
 3. Event photography for Goodwood / Formula One / Ultrace, if those should become albums (set `album` in data).
+   The existing album `mercedes-benz-ultrace` (4 photos) has no year and is linked only from the sitemap and the
+   "Next album" chain: which Ultrace year (2024 or 2025) is it, and should it appear in Archive and/or Stills?
 4. Optional: upright derived video copies for iPhone fullscreen; descriptive alt text per photograph.
 5. Confirm the brand kit — only the directive's palette was available (accessible tints `#6E9BEB` / `#E8667F` applied).
 
@@ -396,3 +410,21 @@ Old → new (original hash → after both rewrites):
 | Update commit references after the message-only history cleanup | 6ca5832 | 56d3848 |
 
 Docs and code comments cite the new hashes. `.claude/settings.json` disables commit and PR attribution.
+
+## 12. Launch readiness (audited 2026-12-21)
+
+Scoring: each requirement counts 1 if complete and verified, 0.75 if implemented but not verified where it matters
+(real devices, after deployment), 0.5 if partial, 0 if missing, blocked or awaiting a creative decision.
+
+| Area | Items | Score | Not yet at 1 |
+|---|---|---|---|
+| A. Creative and visual | 8 | 7 | Loading-screen design (awaiting AK) |
+| B. Portfolio content | 8 | 4.75 | Event photography (missing), media publication permissions (AK to confirm), alt text (generic), Ultrace album placement, project metadata (unreviewed) |
+| C. Engineering | 10 | 9.5 | Media playback and browser compatibility verified in emulation only (no real Safari/iPhone) |
+| D. Accessibility and performance | 8 | 6.5 | Lighthouse not run; Core Web Vitals lab-only (field data needs a deployment); no manual screen-reader pass |
+| E. Production infrastructure | 11 | 6.75 | Hosting, domain and HTTPS (not set up); push pending; caching and rollback untested on a real host |
+| F. SEO and discoverability | 9 | 8.75 | Structured data not checked in Google's Rich Results test |
+| **Total** | **54** | **43.25 (80%)** | |
+
+Launch blockers: push and merge, hosting, domain/DNS and HTTPS, AK's confirmation that every published photograph
+and video may be shown. Everything else can follow launch.

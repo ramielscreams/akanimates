@@ -12,12 +12,12 @@ export const metadata: Metadata = {
 
 export default function VisualizationPage() {
   return (
-    <main id="main" tabIndex={-1} className={`wrap ${styles.page}`}>
-      <header className={styles.header}>
-        <p className="label">
+    <main id="main" tabIndex={-1} className="wrap page">
+      <header className="page-header">
+        <p className={`label eyebrow ${styles.eyebrow}`}>
           <span className="dot-technical" aria-hidden="true" /> CGI · Animation · Motion
         </p>
-        <h1 className={`display ${styles.title}`}>Visualization</h1>
+        <h1 className="display page-title">Visualization</h1>
         <p className="label">{motionProjects.length} projects</p>
       </header>
       <VisualizationBrowser />

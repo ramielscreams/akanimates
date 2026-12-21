@@ -33,28 +33,28 @@ export default async function AlbumPage({ params }: Props) {
   const count = albumPhotos(album).length;
 
   return (
-    <main id="main" tabIndex={-1} className={`wrap ${styles.page}`}>
-      <nav aria-label="Breadcrumb" className={styles.crumbs}>
-        <Link href="/stills" className={styles.back}>
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" strokeWidth="1.75" />
-          </svg>
-          Stills
-        </Link>
-      </nav>
-
-      <header className={styles.header}>
-        <h1 className={`display ${styles.title}`}>{album.title}</h1>
-        <p className="label">
+    <main id="main" tabIndex={-1} className="wrap page">
+      <header className="page-header">
+        {/* The breadcrumb takes the eyebrow's place, so the title sits where every interior page's title sits. */}
+        <nav aria-label="Breadcrumb" className={styles.crumbs}>
+          <Link href="/stills" className={`label ${styles.back}`}>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" strokeWidth="1.75" />
+            </svg>
+            Stills
+          </Link>
+        </nav>
+        <h1 className="display page-title">{album.title}</h1>
+        <p className="label eyebrow">
           <span className="dot-signal" aria-hidden="true" /> {[album.year, `${count} photographs`].filter(Boolean).join(" · ")}
         </p>
       </header>
 
       <AlbumGallery album={album} />
 
-      <footer className={styles.next}>
+      <footer className="page-next">
         <span className="label">Next album</span>
-        <Link href={`/stills/${next.slug}`} className={`display ${styles.nextLink}`}>
+        <Link href={`/stills/${next.slug}`} className="display page-next-link">
           {albumLabel(next)}
           <svg viewBox="0 0 24 24" aria-hidden="true">
             <path d="M5 12h14m0 0-6-6m6 6-6 6" fill="none" stroke="currentColor" strokeWidth="1.75" />

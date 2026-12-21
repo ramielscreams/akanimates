@@ -27,9 +27,12 @@
   padding-inline: var(--s-2);
 }
 
+/* The image box is square but the artwork fills only its middle half vertically: negative block margins let the
+   transparent top and bottom overhang, so the link (and its focus ring) hugs the visible mark. */
 .brand img {
-  width: 28px;
-  height: 28px;
+  width: var(--logo-interior);
+  height: auto;
+  margin-block: calc(var(--logo-interior) * -0.25);
 }
 
 .nav {
@@ -193,8 +196,8 @@
 }
 
 .header[data-home] .brand img {
-  width: calc(max(clamp(2.5rem, 3.6vw, 4rem), 2.75rem) * 2 - 0.84rem);
-  height: auto;
+  width: var(--logo-landing);
+  margin-block: 0;
 }
 
 @media (max-width: 559px) {

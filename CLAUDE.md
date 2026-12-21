@@ -15,11 +15,17 @@ This Next version may differ from training data: check `node_modules/next/dist/d
 - Design tokens: `src/app/globals.css` only. Components use CSS Modules that read tokens; no one-off colours.
 - **Five independent sections — never merge them** (AK's decision, 2026-12-20):
   `/` Home = the restored original landing page (`components/home/landing`; destinations 2 × 2 in AK's order:
-  01 Stills · 02 Archive · 03 Visualization · 04 About) · `/stills` = curated Stills / Selection
-  grid (`components/stills/stills-selection`, Signal Red) + `/stills/[album]` · `/archive` = hierarchical year Rolodex
+  01 Stills · 02 Archive · 03 Visualization · 04 About) · `/stills` = the six curated albums
+  (`components/stills/stills-selection`, Signal Red) + `/stills/[album]` · `/archive` = hierarchical year Rolodex
   (`components/archive`, `?year=`) · `/visualization` (`?project=` opens the player) · `/about`. Plus `/privacy`, 404.
-  Do not put the Rolodex or the Stills grid on `/`, and do not redesign Home or Stills: they were recovered from
-  commit `18e82d9` (see `docs/PRODUCTION.md` §1) and should change only when AK asks.
+  Do not put the Rolodex or the Stills grid on `/`, and do not redesign Home: it was recovered from commit `18e82d9`
+  (see `docs/PRODUCTION.md` §1) and changes only when AK asks.
+- Interior pages (AK, 2026-12-21): Visualization is the reference. Every interior page uses the shared primitives in
+  `globals.css` (`.page`, `.page-header`, `.eyebrow`, `.page-title`, `.page-next`), so the logo, eyebrow and title
+  sit at the same position and size everywhere (tested in `tests/site.spec.ts`). Stills uses Visualization's grid
+  and tile pattern with 3:2 photographs; Archive's page header sits above the Rolodex, whose behaviour is unchanged.
+  Accents: Stills = Signal Red, Visualization = Technical Blue. Logo: `--logo-landing`; interior `--logo-interior`
+  = 80% of it.
 - Primary nav (`src/data/site.ts`): logo = Home, then Archive · Stills · Visualization · About; below 640px the links sit
   behind the original "Menu" button (native popover). Never turn the global nav into a Rolodex. The header and the
   landing grid use different orders on purpose (`navigation` / `landingDestinations` over one `sections` map): never

@@ -247,6 +247,32 @@ test.describe("home", () => {
     expect(errors).toEqual([]);
   });
 
+  test("interior pages share one layout: logo, title position and size match Visualization", async ({ page }) => {
+    const measure = async (route: string) => {
+      await page.goto(route);
+      await expect(page.locator("main h1")).toBeVisible();
+      await page.evaluate(() => document.fonts.ready);
+      return page.evaluate(() => {
+        const box = (sel: string) => document.querySelector(sel)!.getBoundingClientRect();
+        const h1 = document.querySelector("main h1")!;
+        // Whole pixels: the album's breadcrumb margin is a calc() that can land a few hundredths of a pixel off.
+        const px = (n: number) => Math.round(n);
+        return { logo: px(box('header a[href="/"] img').width), top: px(box("main h1").top), left: px(box("main h1").left), size: getComputedStyle(h1).fontSize };
+      });
+    };
+    const reference = await measure("/visualization");
+    for (const route of ["/stills", "/archive", "/about", "/privacy", `/stills/${albums[0].slug}`]) {
+      const m = await measure(route);
+      expect(m, route).toEqual(reference);
+    }
+    // Interior logo is 80% of the landing logo (CLAUDE.md), and the header carries no wordmark.
+    await page.goto("/");
+    const landing = await page.locator('header a[href="/"] img').evaluate((el) => el.getBoundingClientRect().width);
+    expect(Math.abs(reference.logo / landing - 0.8)).toBeLessThan(0.01);
+    await page.goto("/stills");
+    await expect(page.getByRole("banner")).not.toContainText("AKANIMATES");
+  });
+
   test("navigation marks the current section", async ({ page }) => {
     const cases = [
       ["/", null, null],
@@ -306,7 +332,7 @@ test.describe("home", () => {
       ["F40", "/stills/f40-2025"],
       ["Tailshots", "/stills/tailshots"],
     ];
-    await expect(page.getByRole("heading", { name: "Stills / Selection", level: 1 })).toHaveCount(1);
+    await expect(page.getByRole("heading", { name: "Stills", level: 1, exact: true })).toHaveCount(1);
     await expect(page.getByRole("group", { name: "Curated Stills photographs" })).toHaveCount(1);
     await expect(links).toHaveCount(expected.length);
     for (const [i, [title, href]] of expected.entries()) {

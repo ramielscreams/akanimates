@@ -32,10 +32,10 @@ const events = Object.entries(
 
 export default function AboutPage() {
   return (
-    <main id="main" tabIndex={-1} className={`wrap ${styles.page}`}>
-      <header className={styles.header}>
+    <main id="main" tabIndex={-1} className="wrap page">
+      <header className="page-header">
         <p className="label">Biography</p>
-        <h1 className={`display ${styles.title}`}>About</h1>
+        <h1 className="display page-title">About</h1>
       </header>
 
       <div className={styles.grid}>

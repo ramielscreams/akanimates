@@ -1,226 +1,18 @@
-/* Restored Stills / Selection (stills-selection, 18e82d9): Signal Red identity, 3:2 tiles,
-   1 / 2 / 3 columns at <640 / 640–1199 / ≥1200px, hover caption and arrow. Values read from the original build. */
+/* Stills follows Visualization's grid and tiles (visualization-browser.module.css) in Signal Red. Six albums resolve to
+   1, 2 or 3 columns so no row is left with an orphan; photographs keep their 3:2 frame. */
 
-.section {
-  position: relative;
-  min-height: 100dvh;
-  padding-inline: var(--edge);
-  padding-top: clamp(9.25rem, 17vh, 12.4rem);
-  padding-bottom: clamp(4.5rem, 9vh, 7.5rem);
-  background:
-    radial-gradient(ellipse 58rem 32rem at 86% 9%, rgb(209 45 76 / 0.07), transparent 72%),
-    linear-gradient(180deg, rgb(5 3 7 / 0.96), rgb(5 3 7 / 0.9) 48%, transparent);
+.page {
+  background: radial-gradient(ellipse 58rem 32rem at 86% 9%, rgb(209 45 76 / 0.07), transparent 72%);
 }
 
-.inner {
-  width: 100%;
-}
-
-.header {
-  margin-bottom: clamp(0.9rem, 1.8vw, 1.45rem);
-}
-
-.label {
-  font: 500 0.875rem / 1.45 var(--f-ui);
-  letter-spacing: 0.105em;
-  text-transform: uppercase;
-  white-space: nowrap;
+.eyebrow {
   color: var(--c-signal-text);
 }
 
 .grid {
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: clamp(0.68rem, 1.05vw, 1.08rem);
-}
-
-.tile {
-  position: relative;
-  isolation: isolate;
-  display: block;
-  aspect-ratio: 3 / 2;
-  min-height: 11rem;
-  overflow: hidden;
-  border: 1px solid transparent;
-  border-radius: clamp(0.48rem, 0.75vw, 0.75rem);
-  background: linear-gradient(135deg, rgb(11 7 16 / 0.98), rgb(5 3 7 / 0.96)), var(--c-surface);
-  color: var(--c-text);
-  transition:
-    box-shadow var(--d-base) var(--ease),
-    transform var(--d-base) var(--ease);
-}
-
-/* Bottom shade that appears behind the caption on hover/focus. */
-.tile::after {
-  content: "";
-  position: absolute;
-  inset: auto 0 0;
-  z-index: 2;
-  height: 46%;
-  pointer-events: none;
-  background: linear-gradient(180deg, transparent, rgb(5 3 7 / 0.56) 42%, rgb(5 3 7 / 0.82));
-  opacity: 0;
-  transition: opacity var(--d-fast) var(--ease);
-}
-
-.media {
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  overflow: hidden;
-  background: var(--c-surface);
-}
-
-.media img {
-  object-fit: cover;
-  transition:
-    filter var(--d-base) var(--ease),
-    transform var(--d-slow) var(--ease-out);
-}
-
-.arrow {
-  position: absolute;
-  top: clamp(0.8rem, 1.35vw, 1.1rem);
-  right: clamp(0.8rem, 1.35vw, 1.1rem);
-  z-index: 4;
-  width: 2rem;
-  height: 2rem;
-  padding: 0.5rem;
-  border-radius: 50%;
-  background: rgb(5 3 7 / 0.14);
-  -webkit-backdrop-filter: blur(6px) saturate(108%);
-  backdrop-filter: blur(6px) saturate(108%);
-  color: rgb(242 239 243 / 0.62);
-  stroke: currentColor;
-  stroke-width: 1.35px;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  transition:
-    color var(--d-fast) var(--ease),
-    transform var(--d-fast) var(--ease);
-}
-
-.caption {
-  position: absolute;
-  bottom: clamp(0.85rem, 1.4vw, 1.15rem);
-  left: clamp(0.85rem, 1.4vw, 1.15rem);
-  z-index: 3;
-  display: grid;
-  width: fit-content;
-  max-width: calc(100% - 1.7rem);
-  padding: 0.62rem 0.72rem;
-  border-radius: var(--r-1);
-  background: linear-gradient(90deg, rgb(5 3 7 / 0.26), rgb(5 3 7 / 0.72) 18%, rgb(5 3 7 / 0.76) 82%, rgb(5 3 7 / 0.26));
-  -webkit-backdrop-filter: blur(8px) saturate(112%);
-  backdrop-filter: blur(8px) saturate(112%);
-  mask-image: linear-gradient(90deg, transparent, #000 0.55rem calc(100% - 0.55rem), transparent);
-  opacity: 0;
-  transform: translateY(0.3rem);
-  transition:
-    opacity var(--d-fast) var(--ease),
-    transform var(--d-fast) var(--ease);
-}
-
-.caption span {
-  overflow: hidden;
-  font: 400 0.875rem / 1.35 var(--f-ui);
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .tile:hover {
-    box-shadow: 0 0.46rem 1.2rem rgb(5 3 7 / 0.14);
-    transform: translateY(-1px);
-  }
-
-  /* Press keeps the hover lift and adds the press-in, so the two states compose. */
-  .tile:hover:active {
-    transform: translateY(-1px) scale(var(--press-scale-surface));
-  }
-
-  .tile:hover::after,
-  .tile:hover .caption {
-    opacity: 1;
-  }
-
-  .tile:hover .caption {
-    transform: translateY(0);
-  }
-
-  .tile:hover .media img {
-    filter: saturate(1.04) brightness(1.04);
-    transform: scale(1.02);
-  }
-
-  .tile:hover .arrow {
-    color: var(--c-signal-text);
-    transform: translate(var(--nudge), calc(var(--nudge) * -1));
-  }
-}
-
-.tile:active {
-  transform: scale(var(--press-scale-surface));
-  transition-duration: var(--d-press);
-}
-
-.tile:focus-visible {
-  outline: 2px solid var(--c-signal-text);
-  outline-offset: 0.45rem;
-}
-
-.tile:focus-visible::after,
-.tile:focus-visible .caption {
-  opacity: 1;
-}
-
-.cue {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.55rem;
-  width: fit-content;
-  min-height: var(--hit);
-  margin: clamp(2.6rem, 5vw, 4.4rem) auto 0;
-  padding: 0.55rem 0.8rem;
-  border-radius: var(--r-2);
-  font: 400 0.78rem / 1.45 var(--f-ui);
-  letter-spacing: 0.105em;
-  text-transform: uppercase;
-  color: var(--c-text-2);
-  transition:
-    color var(--d-base) var(--ease),
-    opacity var(--d-fast) var(--ease),
-    transform var(--d-fast) var(--ease);
-}
-
-.cue:hover {
-  color: var(--c-text);
-  transform: translateX(calc(var(--nudge) / 2));
-}
-
-.cue:active {
-  opacity: var(--press-dim);
-  transition-duration: var(--d-press);
-}
-
-.cueArrow {
-  animation: cue-drift 2.8s var(--ease-out) infinite;
-}
-
-@keyframes cue-drift {
-  0%,
-  100% {
-    transform: translateX(0);
-    opacity: 0.72;
-  }
-
-  50% {
-    transform: translateX(0.32rem);
-    opacity: 1;
-  }
+  grid-template-columns: 1fr;
+  gap: var(--s-6) var(--s-4);
 }
 
 @media (min-width: 640px) {
@@ -229,24 +21,97 @@
   }
 }
 
-@media (max-width: 1199px) {
-  .section {
-    min-height: auto;
-  }
-
-  .inner {
-    width: min(100%, 68rem);
-  }
-}
-
-@media (min-width: 1200px) {
+@media (min-width: 1900px) {
   .grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .cueArrow {
-    animation: none;
-  }
+.tile {
+  display: grid;
+  gap: var(--s-3);
+}
+
+.media {
+  position: relative;
+  aspect-ratio: 3 / 2;
+  overflow: hidden;
+  border-radius: var(--r-2);
+  background: var(--c-surface);
+  border: 1px solid var(--c-structure);
+  transition:
+    border-color var(--d-base) var(--ease),
+    transform var(--d-fast) var(--ease);
+}
+
+.media img {
+  object-fit: cover;
+}
+
+.tile:active .media {
+  transform: scale(var(--press-scale-surface));
+  transition-duration: var(--d-press);
+}
+
+.hint {
+  position: absolute;
+  right: var(--s-3);
+  bottom: var(--s-3);
+  display: grid;
+  place-items: center;
+  width: var(--hit);
+  height: var(--hit);
+  border-radius: 50%;
+  background: var(--m-glass);
+  -webkit-backdrop-filter: var(--m-blur);
+  backdrop-filter: var(--m-blur);
+  border: var(--m-hairline);
+  opacity: 0;
+  transform: scale(0.9);
+  transition:
+    opacity var(--d-base) var(--ease),
+    transform var(--d-base) var(--ease);
+}
+
+.hint svg {
+  width: var(--icon);
+  height: var(--icon);
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform var(--d-fast) var(--ease-out);
+}
+
+.tile:hover .media {
+  border-color: rgb(209 45 76 / 0.6);
+}
+
+.tile:hover .hint,
+.tile:focus-visible .hint {
+  opacity: 1;
+  transform: none;
+}
+
+.tile:hover .hint svg {
+  transform: translate(var(--nudge), calc(var(--nudge) * -1));
+}
+
+.tile:focus-visible {
+  outline: none;
+}
+
+.tile:focus-visible .media {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-offset);
+}
+
+.caption {
+  display: flex;
+  align-items: baseline;
+  gap: var(--s-3);
+}
+
+.title {
+  font-weight: 600;
 }
