@@ -1,21 +1,21 @@
 # AKANIMATES — production tracker and release report
 
-Branch `production/december-2026` (from `master` @ `c2b71e6`). Last updated 2026-12-21.
+Branch `production/december-2026` (from `master` @ `2d82761`). Last updated 2026-12-21.
 Status: **implementation complete and verified locally; not pushed, not deployed** (see §9 "Needs AK").
 
 ## 1. Summary
 
 Two directives were delivered on this branch:
 
-1. **Rebuild** (`f67c9a7`…`9365f13`): seven experiences on one token-based design system, legacy redirects,
+1. **Rebuild** (`18e82d9`…`813ae0d`): seven experiences on one token-based design system, legacy redirects,
    cross-browser test suite, media-integrity tooling, Next.js 16.5.3 security upgrade.
-2. **Remediation** (`475e898`…`c4dd9bc`): the four review defects fixed with regression tests; the scroll Rolodex replaced
+2. **Remediation** (`1ef3a08`…`4e1f076`): the four review defects fixed with regression tests; the scroll Rolodex replaced
    by the approved **hierarchical archive** (year drum → that year's events and albums); repository-wide Codex audit
    with confirmed findings fixed; security/cache headers, error boundary, documentation consolidated.
-3. **Archive-first homepage** (`09a16ed`) — *reversed by AK's corrective directive*; see 4.
-4. **Five independent sections** (HEAD). The rebuild (`44a35e9`) and step 3 had merged the landing page, Stills and
+3. **Archive-first homepage** (`3152f95`) — *reversed by AK's corrective directive*; see 4.
+4. **Five independent sections** (HEAD). The rebuild (`fc6b78e`) and step 3 had merged the landing page, Stills and
    the Archive into `/`. That is undone without rolling anything back:
-   - **`/` Home** — the original landing page recovered from `f67c9a7` (last buildable original `master`): the
+   - **`/` Home** — the original landing page recovered from `18e82d9` (last buildable original `master`): the
      F40/LaFerrari photograph at its original crop (58% 68%) under the same two gradients, the large AK mark, the
      numbered Barlow Condensed destinations with hairline rules, the Roboto Serif caption and the fixed bottom-left
      Privacy link. Values were read from the *running* original build (computed styles and winning CSS rules at
@@ -121,7 +121,7 @@ preview kept streaming the 11.7 MB file.
 
 ### 3a. Visualization hover previews
 
-Starts come from `f67c9a7` (`src/data/cgi-projects.ts`, fixed 5 s window); there was never a `previewEnd`,
+Starts come from `18e82d9` (`src/data/cgi-projects.ts`, fixed 5 s window); there was never a `previewEnd`,
 `hoverPreview` or `previewDuration` in history. Each project now has `previewStart`/`previewEnd` in
 `src/data/visualization.ts`. Every window was checked frame by frame in Edge (H.264): brightness, frame-to-frame
 motion and a contact sheet.
@@ -188,7 +188,7 @@ stylesheet, error boundary retry, 404 links, redirect loops.
 
 Not adopted: Codex's suggestion to remove horizontal-wheel year turning — the directive asks for trackpad support,
 vertical scrolling is never captured, and tests prove it. Final independent Codex review (fresh context, HEAD
-`1d00cf6`): **no verified defects; "release-ready from a code standpoint."**
+`053b8ed`): **no verified defects; "release-ready from a code standpoint."**
 
 ## 5. Files
 
@@ -207,7 +207,7 @@ vertical scrolling is never captured, and tests prove it. Final independent Code
 
 ## 6. Before / after
 
-| Measure | `master` c2b71e6 | Rebuild 9365f13 | Now |
+| Measure | `master` 2d82761 | Rebuild 813ae0d | Now |
 |---|---|---|---|
 | Tracked files (all / non-media) | 145 / 64 | 156 / 75 | 159 / 83 |
 | `src/` files · lines · KB | 46 · 12,727* · 381 | 38 · 3,120 · 90 | 41 · 3,428 · 100 |
@@ -288,7 +288,7 @@ hosting choice and deployment.
 
 All 17 earlier commits on this branch carried an automatic `Co-Authored-By: Claude …` trailer. This branch was never
 pushed: no remote branch contains these commits. So the trailers were removed with a message-only rewrite
-(`git filter-branch --msg-filter`) over `c2b71e6..HEAD`.
+(`git filter-branch --msg-filter`) over `2d82761..HEAD`.
 - **Unchanged:** every commit's tree, author, author date, committer and committer date were verified identical
   before and after.
 - **Backup:** the previous history is kept in the local branch `backup/production-before-attribution-cleanup`.
@@ -296,7 +296,7 @@ pushed: no remote branch contains these commits. So the trailers were removed wi
   touched; rewriting it would need a force-push.
 - **Settings:** `.claude/settings.json` now disables commit and PR attribution for this project.
 - **New hashes:** commit hashes changed, and references in docs and code comments were updated. The most cited one
-  is the restored original site, `8a6d9a8` → `f67c9a7`. Old → new for the whole branch:
-  8a6d9a8→f67c9a7, a748a1f→44a35e9, 3a4c36f→abe3641, d30e933→7a68f6a, dc5d624→3e023ff, c9b7ced→9365f13,
-  37cfe88→475e898, 79df8e0→ad48774, e78ee43→d549d92, 01b5988→93dc7a3, 03b9e1f→1d00cf6, ba673f9→c4dd9bc,
-  eb43224→09a16ed, 18eca10→eb84efb, d091944→61e3512, a9bc039→c2dcd64, 9b55276→04fab8f.
+  is the restored original site, `8a6d9a8` → `18e82d9`. Old → new for the whole branch:
+  8a6d9a8→18e82d9, a748a1f→fc6b78e, 3a4c36f→2ef0bb1, d30e933→46509b2, dc5d624→5accfb1, c9b7ced→813ae0d,
+  37cfe88→1ef3a08, 79df8e0→0375add, e78ee43→5cf62ac, 01b5988→27733f0, 03b9e1f→053b8ed, ba673f9→4e1f076,
+  eb43224→3152f95, 18eca10→7717107, d091944→3593b0a, a9bc039→62e805a, 9b55276→c727880.

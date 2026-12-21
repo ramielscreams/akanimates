@@ -15,13 +15,18 @@ This Next version may differ from training data: check `node_modules/next/dist/d
 - Design tokens: `src/app/globals.css` only. Components use CSS Modules that read tokens; no one-off colours.
 - **Five independent sections — never merge them** (AK's decision, 2026-12-20):
   `/` Home = the restored original landing page (`components/home/landing`; destinations 2 × 2 in AK's order:
-  01 Archive · 02 Stills · 03 Viz · 04 About) · `/stills` = curated Stills / Selection
+  01 Stills · 02 Archive · 03 Visualization · 04 About) · `/stills` = curated Stills / Selection
   grid (`components/stills/stills-selection`, Signal Red) + `/stills/[album]` · `/archive` = hierarchical year Rolodex
   (`components/archive`, `?year=`) · `/visualization` (`?project=` opens the player) · `/about`. Plus `/privacy`, 404.
   Do not put the Rolodex or the Stills grid on `/`, and do not redesign Home or Stills: they were recovered from
-  commit `f67c9a7` (see `docs/PRODUCTION.md` §1) and should change only when AK asks.
-- Primary nav (`src/data/site.ts`): logo = Home, then Stills · Archive · Visualization · About; below 640px the links sit
-  behind the original "Menu" button (native popover). Never turn the global nav into a Rolodex.
+  commit `18e82d9` (see `docs/PRODUCTION.md` §1) and should change only when AK asks.
+- Primary nav (`src/data/site.ts`): logo = Home, then Archive · Stills · Visualization · About; below 640px the links sit
+  behind the original "Menu" button (native popover). Never turn the global nav into a Rolodex. The header and the
+  landing grid use different orders on purpose (`navigation` / `landingDestinations` over one `sections` map): never
+  derive one from the other. The header shows the AK logo only, no AKANIMATES wordmark.
+- Typography: Google Sans Flex (self-hosted via `next/font`, `wdth` axis only; `opsz` tripled the file) for every role.
+  Display = weight 900 + `--display-axes` (`wdth` 25, calibrated to the former Barlow Condensed Black). Alternative
+  typefaces need AK's approval.
 - Legacy URLs are permanent redirects in `next.config.ts` — keep redirect sources from matching `/public` asset paths.
 
 ## Conventions

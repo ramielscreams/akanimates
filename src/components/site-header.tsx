@@ -14,9 +14,6 @@ export function SiteHeader() {
       <div className={`wrap ${styles.bar}`}>
         <Link href="/" className={styles.brand} aria-label="AKANIMATES home">
           <Image src="/logo.svg" alt="" width={32} height={32} unoptimized />
-          <span className={styles.wordmark} aria-hidden="true">
-            AKANIMATES
-          </span>
         </Link>
         <nav aria-label="Primary" className={styles.primary}>
           {/* Below 640px the links collapse behind the original "Menu" button (native popover: Esc and

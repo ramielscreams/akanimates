@@ -10,7 +10,7 @@ are only `next`, `react` and `react-dom`. No backend, database, cookies or analy
 
 | Route | What it is |
 |---|---|
-| `/` | **Home** — the original landing page (F40/LaFerrari photograph), restored from commit `f67c9a7`; destinations in a 2 × 2 grid: 01 Archive · 02 Stills · 03 Viz · 04 About. A brand-colour loading veil covers only the first load of `/` (not in-app navigation) |
+| `/` | **Home** — the original landing page (F40/LaFerrari photograph), restored from commit `18e82d9`; destinations in a 2 × 2 grid: 01 Stills · 02 Archive · 03 Visualization · 04 About. A brand-colour loading veil covers only the first load of `/` (not in-app navigation) |
 | `/stills` | **Stills** — the curated "Stills / Selection" grid of six albums (Signal Red), linking to each album |
 | `/stills/[album]` | One album with a keyboard/swipe lightbox |
 | `/archive` | **Archive** — the hierarchical Rolodex: year drum → that year's events and albums (`?year=` is shareable). On tall screens it stays pinned while the page scrolls through one stretch per year |
@@ -31,6 +31,16 @@ so links are shareable and Back/Forward stay consistent.
 in the header, directional arrow nudges, colour/opacity fades. No animation library; no springs, bounces or large
 scaling; transitions retarget, so nothing delays input or navigation. `prefers-reduced-motion` zeroes the durations,
 scales and nudges.
+
+**Typography**: one family, Google Sans Flex (SIL Open Font License; the official Google Fonts release, downloaded at
+build time and served from this site by `next/font`, so visitors make no third-party requests). Roles differ by
+axis, not family: display = weight 900 at `wdth` 25 (`--display-axes`, matched to the former Barlow Condensed Black's
+width and weight), labels and body = the default width. Only the `wght` and `wdth` axes are loaded: adding `opsz`
+grows the Latin file from ~120 KB to ~370 KB.
+
+**Navigation order** lives in `src/data/site.ts`: one `sections` map, two independently ordered lists —
+`navigation` (header: Archive · Stills · Visualization · About) and `landingDestinations` (landing grid: Stills ·
+Archive · Visualization · About). The header shows the AK logo only.
 
 **Landing loader**: `components/home/initial-load.ts` (when: only for the first document load of `/`, until the
 photograph and fonts are ready; 4 s ceiling, never a minimum) is separate from `landing-loader.tsx` +
@@ -109,6 +119,6 @@ After each deploy, check `/`, `/stills`, `/archive?year=2024`, `/visualization?p
 
 - Vercel: promote the previous production deployment (instant, no rebuild).
 - Git: `git revert` the merge commit on `master` and redeploy. Never force-push. The last buildable pre-redesign
-  commit is `f67c9a7`; `master` at `c2b71e6` and earlier contains committed conflict markers and does not build.
+  commit is `18e82d9`; `master` at `2d82761` and earlier contains committed conflict markers and does not build.
 
 Status, decisions and open items: `docs/PRODUCTION.md`.

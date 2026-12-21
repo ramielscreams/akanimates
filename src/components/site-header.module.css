@@ -20,7 +20,8 @@
 .brand {
   display: inline-flex;
   align-items: center;
-  gap: var(--s-3);
+  justify-content: center;
+  min-width: var(--hit);
   min-height: var(--hit);
   margin-left: calc(var(--s-2) * -1);
   padding-inline: var(--s-2);
@@ -29,11 +30,6 @@
 .brand img {
   width: 28px;
   height: 28px;
-}
-
-.wordmark {
-  font: 900 1.125rem / 1 var(--f-display);
-  letter-spacing: 0.08em;
 }
 
 .nav {
@@ -201,15 +197,7 @@
   height: auto;
 }
 
-.header[data-home] .wordmark {
-  display: none;
-}
-
 @media (max-width: 559px) {
-  .wordmark {
-    display: none;
-  }
-
   .link {
     padding-inline: var(--s-2);
   }

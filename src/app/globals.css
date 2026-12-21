@@ -25,9 +25,17 @@
   --m-hairline: 1px solid rgb(255 255 255 / 0.08);
 
   /* Typography */
-  --f-display: var(--font-display), "Arial Narrow", Impact, sans-serif;
-  --f-ui: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
-  --f-prose: var(--font-prose), Georgia, serif;
+  /* Google Sans Flex for every role; the roles differ by width and weight, not family. */
+  --f-display: var(--font-sans), "Arial Narrow", sans-serif;
+  --f-ui: var(--font-sans), system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --f-prose: var(--font-sans), system-ui, sans-serif;
+  /* Display role: wdth 25 at weight 900 matches the former Barlow Condensed Black's occupied width (ARCHIVE 3.38em vs
+     3.33em) and apparent weight (compared side by side, 2026-12-21). Set through font-variation-settings because CSS
+     font-stretch cannot go below 50%. Without an optical-size axis a word keeps one proportion at every size, which
+     the container-based landing sizing relies on. */
+  --display-axes: "wdth" 25;
+  /* Condensed small labels (landing numbers). */
+  --label-axes: "wdth" 40;
   --t-label: 0.75rem;
   --t-small: 0.875rem;
   --t-body: clamp(1rem, 0.95rem + 0.2vw, 1.125rem);
@@ -48,7 +56,7 @@
   --s-8: 4rem;
   --s-section: clamp(4rem, 3rem + 6vw, 9rem);
   --gutter: clamp(1.25rem, 0.75rem + 3vw, 4rem);
-  /* Landing-page gutter, restored from the original home entry (f67c9a7). */
+  /* Landing-page gutter, restored from the original home entry (18e82d9). */
   --gutter-landing: clamp(1.25rem, 5vw, 4rem);
   --w-content: 112rem;
   /* Shared content edge: gutter on small screens, centred 112rem column on very wide ones.
@@ -195,6 +203,7 @@ button {
 
 .display {
   font-family: var(--f-display);
+  font-variation-settings: var(--display-axes);
   font-weight: 900;
   line-height: 0.88;
   letter-spacing: 0.01em;

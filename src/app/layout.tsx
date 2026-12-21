@@ -1,12 +1,14 @@
 import type { Metadata, Viewport } from "next";
-import { Barlow_Condensed, Roboto_Serif } from "next/font/google";
+import { Google_Sans_Flex } from "next/font/google";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { SITE_URL, siteJsonLd } from "@/data/site";
 import "./globals.css";
 
-const display = Barlow_Condensed({ subsets: ["latin"], weight: ["500", "900"], variable: "--font-display", display: "swap" });
-const prose = Roboto_Serif({ subsets: ["latin"], variable: "--font-prose", display: "swap" });
+// One variable family for every role (official Google Fonts release, OFL; self-hosted by next/font at build time).
+// Weight is variable by default; the width axis gives the condensed display role. The optical-size axis is left out on
+// purpose: it tripled the Latin file (120 KB -> 369 KB) and the display role needs one fixed proportion anyway.
+const sans = Google_Sans_Flex({ subsets: ["latin"], axes: ["wdth"], variable: "--font-sans", display: "swap" });
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -29,7 +31,7 @@ export const viewport: Viewport = { themeColor: "#050307", colorScheme: "dark" }
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={`${display.variable} ${prose.variable}`}>
+    <html lang="en" className={sans.variable}>
       <body>
         <a href="#main" className="skip-link">
           Skip to content

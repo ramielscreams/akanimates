@@ -168,15 +168,42 @@ test.describe("home", () => {
   test("navigation reaches every section", async ({ page }) => {
     await page.goto("/");
     const nav = await primaryNav(page);
-    await expect(nav.getByRole("link")).toHaveText(["Stills", "Archive", "Visualization", "About"]);
+    // Header order is AK's and intentionally differs from the landing grid.
+    await expect(nav.getByRole("link")).toHaveText(["Archive", "Stills", "Visualization", "About"]);
     await expect(nav.getByRole("link", { name: "Stills" })).toHaveAttribute("href", "/stills");
     await expect(nav.getByRole("link", { name: "Archive" })).toHaveAttribute("href", "/archive");
     await expect(nav.getByRole("link", { name: "Visualization" })).toHaveAttribute("href", "/visualization");
     await expect(nav.getByRole("link", { name: "About" })).toHaveAttribute("href", "/about");
     await expect(page.getByRole("link", { name: "AKANIMATES home" })).toHaveAttribute("href", "/");
-    await nav.getByRole("link", { name: "About" }).click();
+    // Interior pages show the AK logo only: no visible wordmark in the header.
+    await nav.getByRole("link", { name: "Archive" }).click();
+    await expect(page).toHaveURL(/\/archive$/);
+    await expect(page.locator("header")).not.toContainText("AKANIMATES");
+    const logo = (await page.getByRole("link", { name: "AKANIMATES home" }).boundingBox())!;
+    expect(Math.min(logo.width, logo.height)).toBeGreaterThanOrEqual(44);
+    await (await primaryNav(page)).getByRole("link", { name: "About" }).click();
     await expect(page).toHaveURL(/\/about$/);
     await expect(page.getByRole("link", { name: /info@akanimates\.com/ })).toHaveAttribute("href", "mailto:info@akanimates.com");
+  });
+
+  test("one typeface: Google Sans Flex on every route, no layout shift from font loading", async ({ page }) => {
+    for (const route of ["/", "/archive", "/stills", "/visualization", "/about", "/privacy", "/missing-page"]) {
+      await page.goto(route);
+      await page.evaluate(() => document.fonts.ready);
+      const families = await page.evaluate(() =>
+        [...document.querySelectorAll("h1, h2, p, a, button, dt, dd, li")]
+          .filter((el) => el.checkVisibility() && el.textContent?.trim())
+          .map((el) => getComputedStyle(el).fontFamily.split(",")[0].replace(/["']/g, "").trim()),
+      );
+      expect(families.length, route).toBeGreaterThan(0);
+      expect(new Set(families), route).toEqual(new Set(["Google Sans Flex"]));
+      expect(await page.evaluate(() => document.fonts.check('900 16px "Google Sans Flex"')), route).toBe(true);
+    }
+    // Only the self-hosted family is requested; no third-party font hosts.
+    const fontHosts = await page.evaluate(() =>
+      performance.getEntriesByType("resource").filter((e) => /\.woff2?($|\?)/.test(e.name)).map((e) => new URL(e.name).origin),
+    );
+    expect(fontHosts.filter((origin) => origin !== new URL(page.url()).origin)).toEqual([]);
   });
 
   test("navigation marks the current section", async ({ page }) => {
@@ -204,10 +231,9 @@ test.describe("home", () => {
     await page.goto("/");
     const nav = page.getByRole("navigation", { name: "Destinations" });
     const links = nav.getByRole("link");
-    // Visible order and labels are AK's: 01 Archive, 02 Stills, 03 Viz, 04 About; Viz keeps its full accessible name.
-    await expect(links).toHaveText(["01 / Archive", "02 / Stills", "03 / Viz", "04 / About"]);
-    await expect(nav.getByRole("link", { name: "03 / Visualization" })).toHaveAttribute("href", "/visualization");
-    for (const [i, href] of ["/archive", "/stills", "/visualization", "/about"].entries()) {
+    // Visible order and labels are AK's: 01 Stills, 02 Archive, 03 Visualization, 04 About (DOM = reading order).
+    await expect(links).toHaveText(["01 / Stills", "02 / Archive", "03 / Visualization", "04 / About"]);
+    for (const [i, href] of ["/stills", "/archive", "/visualization", "/about"].entries()) {
       await expect(links.nth(i)).toHaveAttribute("href", href);
     }
     // 2 × 2: two distinct rows and two distinct columns, all on the first screen, no horizontal overflow.
@@ -216,6 +242,12 @@ test.describe("home", () => {
     expect(new Set(boxes.map((b) => Math.round(b.left))).size).toBe(2);
     const viewport = page.viewportSize()!;
     for (const b of boxes) expect(b.bottom).toBeLessThanOrEqual(viewport.height);
+    // The full VISUALIZATION label fits its column: one line, not clipped.
+    const name = links.nth(2).locator("span").last();
+    expect(await name.evaluate((el) => el.scrollWidth <= el.clientWidth + 1 && el.getClientRects().length === 1)).toBe(true);
+    // Reading order: row by row, left to right.
+    expect(boxes[0].top).toBeLessThan(boxes[2].top);
+    expect(boxes[0].left).toBeLessThan(boxes[1].left);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(viewport.width);
     await expect(page.locator("#archive")).toHaveCount(0);
     await expect(page.locator("#stills")).toHaveCount(0);

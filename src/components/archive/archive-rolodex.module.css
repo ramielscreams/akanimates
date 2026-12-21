@@ -112,6 +112,7 @@
   min-width: var(--hit);
   padding-inline: var(--s-1);
   font: 900 clamp(1.5rem, 1.1rem + 1.6vw, 2.5rem) / 1 var(--f-display);
+  font-variation-settings: var(--display-axes);
   color: var(--c-muted);
   transition: color var(--d-base) var(--ease);
 }
