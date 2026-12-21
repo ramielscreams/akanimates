@@ -1,0 +1,102 @@
+{
+  "measuredAt": "2026-12-21T09:02:36.481Z",
+  "base": "http://127.0.0.1:3100",
+  "results": [
+    {
+      "route": "/",
+      "profile": "mobile",
+      "lcpMs": 960,
+      "cls": 0,
+      "transferKB": 530,
+      "jsKB": 166
+    },
+    {
+      "route": "/stills",
+      "profile": "mobile",
+      "lcpMs": 1560,
+      "cls": 0.001,
+      "transferKB": 600,
+      "jsKB": 157
+    },
+    {
+      "route": "/archive",
+      "profile": "mobile",
+      "lcpMs": 1148,
+      "cls": 0.001,
+      "transferKB": 550,
+      "jsKB": 162
+    },
+    {
+      "route": "/visualization",
+      "profile": "mobile",
+      "lcpMs": 1740,
+      "cls": 0,
+      "transferKB": 407,
+      "jsKB": 160
+    },
+    {
+      "route": "/stills/clk-gtr",
+      "profile": "mobile",
+      "lcpMs": 1936,
+      "cls": 0.001,
+      "transferKB": 650,
+      "jsKB": 157
+    },
+    {
+      "route": "/about",
+      "profile": "mobile",
+      "lcpMs": 976,
+      "cls": 0.001,
+      "transferKB": 404,
+      "jsKB": 153
+    },
+    {
+      "route": "/",
+      "profile": "desktop",
+      "lcpMs": 136,
+      "cls": 0,
+      "transferKB": 530,
+      "jsKB": 166
+    },
+    {
+      "route": "/stills",
+      "profile": "desktop",
+      "lcpMs": 128,
+      "cls": 0,
+      "transferKB": 626,
+      "jsKB": 170
+    },
+    {
+      "route": "/archive",
+      "profile": "desktop",
+      "lcpMs": 152,
+      "cls": 0,
+      "transferKB": 484,
+      "jsKB": 170
+    },
+    {
+      "route": "/visualization",
+      "profile": "desktop",
+      "lcpMs": 188,
+      "cls": 0,
+      "transferKB": 438,
+      "jsKB": 166
+    },
+    {
+      "route": "/stills/clk-gtr",
+      "profile": "desktop",
+      "lcpMs": 84,
+      "cls": 0,
+      "transferKB": 700,
+      "jsKB": 170
+    },
+    {
+      "route": "/about",
+      "profile": "desktop",
+      "lcpMs": 104,
+      "cls": 0,
+      "transferKB": 437,
+      "jsKB": 166
+    }
+  ]
+}

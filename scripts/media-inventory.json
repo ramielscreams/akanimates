@@ -1,0 +1,617 @@
+{
+  "createdAt": "2026-12-20T08:18:21.430Z",
+  "count": 75,
+  "totalBytes": 94085069,
+  "files": [
+    {
+      "path": "public/photos/film-red/f40laf_mc.jpg",
+      "format": "jpg",
+      "bytes": 170605,
+      "sha256": "4eb9e3d529ec18a532fa866eb9e95bb6d69c94190da858ccf267c612b952cb2d",
+      "width": 1080,
+      "height": 1440
+    },
+    {
+      "path": "public/photos/film-red/mc12_mc.jpg",
+      "format": "jpg",
+      "bytes": 147254,
+      "sha256": "ad70818941c9ccd1d99f2c25de3c79aae63a3f433e23b22bdaeb1a84a9ba0616",
+      "width": 1080,
+      "height": 1440
+    },
+    {
+      "path": "public/photos/stills-selection/993.jpg",
+      "format": "jpg",
+      "bytes": 214144,
+      "sha256": "6e7d58d72a1f6cea24d35eacdeb4421b4dbf36f2f5621ff0a6126bb54450a81c",
+      "width": 1080,
+      "height": 1350
+    },
+    {
+      "path": "public/photos/stills-selection/clk-gtr.jpg",
+      "format": "jpg",
+      "bytes": 105101,
+      "sha256": "69f2e2e9c74e09f67ca90c346142bbdcf6e90ea6b0c795789f46f5fd82ac51bb",
+      "width": 1080,
+      "height": 1349
+    },
+    {
+      "path": "public/photos/stills-selection/f40-2025.jpg",
+      "format": "jpg",
+      "bytes": 365550,
+      "sha256": "df50a04a6ddd0b7f38f35b314460ea471d71bcc281706e8a99e35846e556b590",
+      "width": 1170,
+      "height": 2080
+    },
+    {
+      "path": "public/photos/stills-selection/f40-2026.jpg",
+      "format": "jpg",
+      "bytes": 98158,
+      "sha256": "6bd362b8187ebd730ee7c60cd591a0f266f9736b85a50a5ed1331b68965e35df",
+      "width": 1080,
+      "height": 1350
+    },
+    {
+      "path": "public/photos/stills-selection/mercedes-benz-ultrace.jpg",
+      "format": "jpg",
+      "bytes": 405599,
+      "sha256": "2e8dcecdc11c618c833c90c89935baad5d79b8725c143a58311e430857503e57",
+      "width": 1206,
+      "height": 2144
+    },
+    {
+      "path": "public/work/cgi/3rslaststand.mp4",
+      "format": "mp4",
+      "bytes": 7015945,
+      "sha256": "a1de7fc2a6505fcab39a571e296c343f559c50fa9902e3a381a88fbdaffa6e47",
+      "durationSeconds": 55.59,
+      "width": 720,
+      "height": 1280
+    },
+    {
+      "path": "public/work/cgi/3rstrack.mp4",
+      "format": "mp4",
+      "bytes": 9618510,
+      "sha256": "76e1ca0753f75b3aabcf4a5ce3401db1a5078f352819ba9f693653e1e0302720",
+      "durationSeconds": 40.91,
+      "width": 720,
+      "height": 1280
+    },
+    {
+      "path": "public/work/cgi/f1.mp4",
+      "format": "mp4",
+      "bytes": 8516726,
+      "sha256": "15fcfc9279d2e5a25505fcc4ade9c11adb5c9fe03b6f45d7d4e8e97bd14288a2",
+      "durationSeconds": 50.94,
+      "width": 720,
+      "height": 1280
+    },
+    {
+      "path": "public/work/cgi/mfghost.mp4",
+      "format": "mp4",
+      "bytes": 4344061,
+      "sha256": "9790d63392499e540ed316f63e477ca1f6d6c387f361d28fa807a89aaf21c642",
+      "durationSeconds": 42.63,
+      "width": 720,
+      "height": 1280
+    },
+    {
+      "path": "public/work/cgi/posters/3rslaststand.jpg",
+      "format": "jpg",
+      "bytes": 20486,
+      "sha256": "75312971fb61db128b168a4125776bc5133adfcc095e5aa8b09692f312308fd3",
+      "width": 360,
+      "height": 640
+    },
+    {
+      "path": "public/work/cgi/posters/3rstrack.jpg",
+      "format": "jpg",
+      "bytes": 15132,
+      "sha256": "a3ae2bd9f116092aa16025497182913aa65a349875fd91861a358730d8b26408",
+      "width": 360,
+      "height": 640
+    },
+    {
+      "path": "public/work/cgi/posters/f1.jpg",
+      "format": "jpg",
+      "bytes": 24300,
+      "sha256": "72491db87821dc58ad04c6b1f4f3f782cf09173ff6d880fdfe87e4fd9b50aa9d",
+      "width": 360,
+      "height": 640
+    },
+    {
+      "path": "public/work/cgi/posters/mfghost.jpg",
+      "format": "jpg",
+      "bytes": 15492,
+      "sha256": "87e87afb922381b6e704fe81fc88e05cf9f697b10d1c89282488f8fcbe6ad6c8",
+      "width": 360,
+      "height": 640
+    },
+    {
+      "path": "public/work/cgi/posters/projecteva.jpg",
+      "format": "jpg",
+      "bytes": 18881,
+      "sha256": "1bf9060e221618d93d3172e6789a1ac7d1b74b812398db683fbee6f065fb8879",
+      "width": 360,
+      "height": 640
+    },
+    {
+      "path": "public/work/cgi/posters/rsr.jpg",
+      "format": "jpg",
+      "bytes": 12074,
+      "sha256": "567baabbf1e5bdde441c447b0b2c8dc7f0bb73830f7696e3450eb55e537b5351",
+      "width": 360,
+      "height": 640
+    },
+    {
+      "path": "public/work/cgi/posters/senna.jpg",
+      "format": "jpg",
+      "bytes": 13872,
+      "sha256": "78a448f46bd95065a7c14dcb2869d60045c31fec4f30c7e3d0e703cecedcf9ba",
+      "width": 360,
+      "height": 640
+    },
+    {
+      "path": "public/work/cgi/posters/turbo.jpg",
+      "format": "jpg",
+      "bytes": 26092,
+      "sha256": "fcf59a3ebc1e3e31af2b1fa76ee66f7325cf204d18fa4471cb9d6526718a4cf2",
+      "width": 360,
+      "height": 640
+    },
+    {
+      "path": "public/work/cgi/posters/valour.jpg",
+      "format": "jpg",
+      "bytes": 9156,
+      "sha256": "90c3802cf2a268f6385d68719acfd6019d39fb6b61e2d8a21fc5c942844f74ec",
+      "width": 360,
+      "height": 640
+    },
+    {
+      "path": "public/work/cgi/posters/venomf5revo.jpg",
+      "format": "jpg",
+      "bytes": 9815,
+      "sha256": "89b7180e22bafe00ac63473d6281bdf9cd47c6c4292e0ee5d49f2a73fe37b7d5",
+      "width": 360,
+      "height": 640
+    },
+    {
+      "path": "public/work/cgi/projecteva.mp4",
+      "format": "mp4",
+      "bytes": 6664577,
+      "sha256": "d0e1b191fdd569b08616b906da85a09cd5228b2ef901b1a83ebb6d218dc8a35b",
+      "durationSeconds": 130.19,
+      "width": 720,
+      "height": 1280
+    },
+    {
+      "path": "public/work/cgi/rsr.mp4",
+      "format": "mp4",
+      "bytes": 5109294,
+      "sha256": "bff117e25e990bb5919563445476cfa0164dd43d1e6b8194bf7ec23de0673590",
+      "durationSeconds": 49.79,
+      "width": 720,
+      "height": 1280
+    },
+    {
+      "path": "public/work/cgi/senna.mp4",
+      "format": "mp4",
+      "bytes": 4641461,
+      "sha256": "feaaa2522feffd82973db0ba0e7d06b6b2305ee2ef0b9c6435cf8e6efb1ab4b9",
+      "durationSeconds": 63.13,
+      "width": 720,
+      "height": 1280
+    },
+    {
+      "path": "public/work/cgi/turbo.mp4",
+      "format": "mp4",
+      "bytes": 11685969,
+      "sha256": "327404ebc6551ca26b8b1bd6bae35aa1e60bbf9e279964c06be18eefab7b8163",
+      "durationSeconds": 59.44,
+      "width": 720,
+      "height": 1280
+    },
+    {
+      "path": "public/work/cgi/valour.mp4",
+      "format": "mp4",
+      "bytes": 4671408,
+      "sha256": "910b6f78a35792f0ec025a5488f19135b77904d5c523a2fe6069f7fca5f95a4b",
+      "durationSeconds": 59.37,
+      "width": 720,
+      "height": 1280
+    },
+    {
+      "path": "public/work/cgi/venomf5revo.mp4",
+      "format": "mp4",
+      "bytes": 9260252,
+      "sha256": "5e9923ea6200e5bc5047837548b481f8e5184898bca3310c7c5b241908f9acbf",
+      "durationSeconds": 71.59,
+      "width": 720,
+      "height": 1280
+    },
+    {
+      "path": "public/work/stills/993/993-01.jpg",
+      "format": "jpg",
+      "bytes": 185257,
+      "sha256": "0c4396437c4a1539392c7058cd4875ff733caed811c30c771cee56e81b297851",
+      "width": 1080,
+      "height": 1350
+    },
+    {
+      "path": "public/work/stills/993/993-02.jpg",
+      "format": "jpg",
+      "bytes": 113249,
+      "sha256": "257a7c5a3e9170efe67b3a8e40628752bb54e60b8315eaafe21b036b3b012f9b",
+      "width": 1080,
+      "height": 1350
+    },
+    {
+      "path": "public/work/stills/993/993-03.jpg",
+      "format": "jpg",
+      "bytes": 173318,
+      "sha256": "a0f5596f9db7ed114f8a643721dba6bb5ac6ab6af605587e600aca6e10938981",
+      "width": 1080,
+      "height": 1350
+    },
+    {
+      "path": "public/work/stills/993/993-04.jpg",
+      "format": "jpg",
+      "bytes": 128119,
+      "sha256": "858e6e5043879aa541ed8e0de27ed3acf9b4b2634ed0c335507ff2a4351f89d6",
+      "width": 1080,
+      "height": 1349
+    },
+    {
+      "path": "public/work/stills/993/993-05.jpg",
+      "format": "jpg",
+      "bytes": 214144,
+      "sha256": "6e7d58d72a1f6cea24d35eacdeb4421b4dbf36f2f5621ff0a6126bb54450a81c",
+      "width": 1080,
+      "height": 1350
+    },
+    {
+      "path": "public/work/stills/clk-gtr/clk-gtr-01.jpg",
+      "format": "jpg",
+      "bytes": 150157,
+      "sha256": "f93d7e9ec82b60dedfae9ce540841b3410be94eb7cc4767c80c788eafbe1bbd9",
+      "width": 758,
+      "height": 1349
+    },
+    {
+      "path": "public/work/stills/clk-gtr/clk-gtr-02.jpg",
+      "format": "jpg",
+      "bytes": 129192,
+      "sha256": "b2cc4db5eb9e3b2568453ae7ec6f475edfc9804601da8c26b50a2a1ab8254d48",
+      "width": 758,
+      "height": 1349
+    },
+    {
+      "path": "public/work/stills/clk-gtr/clk-gtr-03.jpg",
+      "format": "jpg",
+      "bytes": 97055,
+      "sha256": "e79cd28e40ba18e7ce04f1a7efc6e335c2911150f3b44cdf78da97ff7af7fd7a",
+      "width": 758,
+      "height": 1349
+    },
+    {
+      "path": "public/work/stills/clk-gtr/clk-gtr-04.jpg",
+      "format": "jpg",
+      "bytes": 154753,
+      "sha256": "9c93b3492723ff9df76e119e604537ce6bc0dfb405f9cdfee3ce60dbdd4dc4d7",
+      "width": 758,
+      "height": 1349
+    },
+    {
+      "path": "public/work/stills/clk-gtr/clk-gtr-05.jpg",
+      "format": "jpg",
+      "bytes": 101303,
+      "sha256": "685b438eef18139d2d26f0d8170fa54b6b1fb7960d02487e765a11843446fd38",
+      "width": 1080,
+      "height": 607
+    },
+    {
+      "path": "public/work/stills/clk-gtr/clk-gtr-06.jpg",
+      "format": "jpg",
+      "bytes": 105101,
+      "sha256": "69f2e2e9c74e09f67ca90c346142bbdcf6e90ea6b0c795789f46f5fd82ac51bb",
+      "width": 1080,
+      "height": 1349
+    },
+    {
+      "path": "public/work/stills/clk-gtr/clk-gtr-07.jpg",
+      "format": "jpg",
+      "bytes": 166580,
+      "sha256": "8f5ce9b7a62dbe1b382fc60f5512c0c33ccbbae1dfc291c8dd2bc559eeccddd9",
+      "width": 758,
+      "height": 1349
+    },
+    {
+      "path": "public/work/stills/clk-gtr/clk-gtr-08.jpg",
+      "format": "jpg",
+      "bytes": 70016,
+      "sha256": "2dfc128b627c7e9bd95c9d922fedf89299a8d81ec83d24b0925273c21d25bdc6",
+      "width": 758,
+      "height": 1349
+    },
+    {
+      "path": "public/work/stills/clk-gtr/clk-gtr-09.jpg",
+      "format": "jpg",
+      "bytes": 91160,
+      "sha256": "931a0e9417b12803aa0b379103d00b10a968b5f4dbcf584d0ab8d66b880be325",
+      "width": 758,
+      "height": 1349
+    },
+    {
+      "path": "public/work/stills/f40-2025/f40-2025-01.jpg",
+      "format": "jpg",
+      "bytes": 399020,
+      "sha256": "7d3d2f0de499b603539ead62a9b92ca82edbed5c472cac2bd36c7fc9ed6f6c92",
+      "width": 1170,
+      "height": 2080
+    },
+    {
+      "path": "public/work/stills/f40-2025/f40-2025-02.jpg",
+      "format": "jpg",
+      "bytes": 385766,
+      "sha256": "e3dfab0fe38f7820facd64105fad305e708ec3e30aa877f05a2856c5f3c3c062",
+      "width": 1170,
+      "height": 2080
+    },
+    {
+      "path": "public/work/stills/f40-2025/f40-2025-03.jpg",
+      "format": "jpg",
+      "bytes": 453768,
+      "sha256": "407083f8c58f88b15c91cc9aebb39de5e71b5d616ca0e083c15ec1ad3182392a",
+      "width": 1170,
+      "height": 2080
+    },
+    {
+      "path": "public/work/stills/f40-2025/f40-2025-04.jpg",
+      "format": "jpg",
+      "bytes": 365550,
+      "sha256": "df50a04a6ddd0b7f38f35b314460ea471d71bcc281706e8a99e35846e556b590",
+      "width": 1170,
+      "height": 2080
+    },
+    {
+      "path": "public/work/stills/f40-2025/f40-2025-05.jpg",
+      "format": "jpg",
+      "bytes": 498395,
+      "sha256": "db4c71ff5ec36cec68f969ebfffdcf911ff444c813f6bf0463bcd979e754ec07",
+      "width": 1170,
+      "height": 2080
+    },
+    {
+      "path": "public/work/stills/f40-2026/f40-2026-01.jpg",
+      "format": "jpg",
+      "bytes": 125929,
+      "sha256": "3f8e2007b0b18a01c9c386b66281fbe0b992ea2e186ea42e354cea1245f415cf",
+      "width": 1080,
+      "height": 1349
+    },
+    {
+      "path": "public/work/stills/f40-2026/f40-2026-02.jpg",
+      "format": "jpg",
+      "bytes": 50040,
+      "sha256": "ac10bc52f4a0912e02af8bc883cb6116d12715e38b71a4777fbb25d0bbc2cfba",
+      "width": 1080,
+      "height": 1350
+    },
+    {
+      "path": "public/work/stills/f40-2026/f40-2026-03.jpg",
+      "format": "jpg",
+      "bytes": 98158,
+      "sha256": "6bd362b8187ebd730ee7c60cd591a0f266f9736b85a50a5ed1331b68965e35df",
+      "width": 1080,
+      "height": 1350
+    },
+    {
+      "path": "public/work/stills/f40-2026/f40-2026-04.jpg",
+      "format": "jpg",
+      "bytes": 92661,
+      "sha256": "bfe3bdc024c9cbcbcf9609202cf1db2fd716e22958826f6ae8197e1e531199e7",
+      "width": 1080,
+      "height": 1350
+    },
+    {
+      "path": "public/work/stills/f40-2026/f40-2026-05.jpg",
+      "format": "jpg",
+      "bytes": 72974,
+      "sha256": "e08703effd0ff32be330bc8baca12c1d80c5416d6851da0473d407caa9f3d70b",
+      "width": 1080,
+      "height": 1350
+    },
+    {
+      "path": "public/work/stills/f40-2026/f40-2026-06.jpg",
+      "format": "jpg",
+      "bytes": 150625,
+      "sha256": "a7cc03aea9aab359824a4723dc1305631e1d1b6fd4e7ee8093a122879d3baf12",
+      "width": 1080,
+      "height": 1349
+    },
+    {
+      "path": "public/work/stills/f40-2026/f40-2026-07.jpg",
+      "format": "jpg",
+      "bytes": 120867,
+      "sha256": "5f1c485b939b46d7fdfe46a073cbcbbe6af2f2450b9f8d4ded127e874089cc3a",
+      "width": 1080,
+      "height": 1350
+    },
+    {
+      "path": "public/work/stills/mercedes-benz-ultrace/mercedes-benz-ultrace-01.jpg",
+      "format": "jpg",
+      "bytes": 237375,
+      "sha256": "8774f4fbc6748d264d6ef1ef2f8a5e04547af95a2f8a0c86fe468d8910d56e22",
+      "width": 1206,
+      "height": 2144
+    },
+    {
+      "path": "public/work/stills/mercedes-benz-ultrace/mercedes-benz-ultrace-02.jpg",
+      "format": "jpg",
+      "bytes": 356310,
+      "sha256": "87622c936344b6fbcae0d92aa95a008295e72f8ea4d9b1e01311efe72cce30f3",
+      "width": 1206,
+      "height": 2144
+    },
+    {
+      "path": "public/work/stills/mercedes-benz-ultrace/mercedes-benz-ultrace-03.jpg",
+      "format": "jpg",
+      "bytes": 405599,
+      "sha256": "2e8dcecdc11c618c833c90c89935baad5d79b8725c143a58311e430857503e57",
+      "width": 1206,
+      "height": 2144
+    },
+    {
+      "path": "public/work/stills/mercedes-benz-ultrace/mercedes-benz-ultrace-04.jpg",
+      "format": "jpg",
+      "bytes": 209934,
+      "sha256": "3b9cf3525da691175a900de6635e271fc6378b53ff3d9a984421aa01f1ab6c0c",
+      "width": 1206,
+      "height": 2144
+    },
+    {
+      "path": "public/work/stills/sf90xx/sf90xx-01.jpg",
+      "format": "jpg",
+      "bytes": 517827,
+      "sha256": "0c29ac3a6f9fe9dd38003b4a8177a411d4afaa4e2df4ba4f46c5224883705663",
+      "width": 1440,
+      "height": 1800
+    },
+    {
+      "path": "public/work/stills/sf90xx/sf90xx-02.jpg",
+      "format": "jpg",
+      "bytes": 1197239,
+      "sha256": "068418c6a5dac2b5c0dc9e5238b15c6986c828dafa721bf81c23c7ac35d50200",
+      "width": 1440,
+      "height": 1800
+    },
+    {
+      "path": "public/work/stills/sf90xx/sf90xx-03.jpg",
+      "format": "jpg",
+      "bytes": 800715,
+      "sha256": "008f6ae99595f0da3b87e2bb556821be251bc6216acf8bc1458e0fc3ba8025fe",
+      "width": 1440,
+      "height": 1800
+    },
+    {
+      "path": "public/work/stills/sf90xx/sf90xx-04.jpg",
+      "format": "jpg",
+      "bytes": 986850,
+      "sha256": "67f018ac9b0aae43afeaa4b8ab049f26dafb20d1053e940c7092ce13f53866c2",
+      "width": 1440,
+      "height": 1800
+    },
+    {
+      "path": "public/work/stills/sf90xx/sf90xx-05.jpg",
+      "format": "jpg",
+      "bytes": 723660,
+      "sha256": "8985e1defc694928e12db2033f17bc0f5150911ed53f49c9bf411c06d53130dd",
+      "width": 1440,
+      "height": 1800
+    },
+    {
+      "path": "public/work/stills/sf90xx/sf90xx-06.jpg",
+      "format": "jpg",
+      "bytes": 749713,
+      "sha256": "207fc1885e0a2c84b116a184c332c5de7eac1f0256f7b613a9df9446eebaaa18",
+      "width": 1440,
+      "height": 1800
+    },
+    {
+      "path": "public/work/stills/sf90xx/sf90xx-07.jpg",
+      "format": "jpg",
+      "bytes": 668119,
+      "sha256": "3ebe323515c06b85e41028d3e9ff617c9530c0622b567259d78fd56d9471d39f",
+      "width": 1440,
+      "height": 1800
+    },
+    {
+      "path": "public/work/stills/sf90xx/sf90xx-08.jpg",
+      "format": "jpg",
+      "bytes": 631015,
+      "sha256": "ee780bd96407895bcb0ecb62cce818a18dc04b58d6d6b4cc3a77e80deca552bb",
+      "width": 1440,
+      "height": 1799
+    },
+    {
+      "path": "public/work/stills/tailshots/tailshots-01.jpg",
+      "format": "jpg",
+      "bytes": 807289,
+      "sha256": "2735950339b735ec78bcf042a3be0e9a7847fc55cea11dde23c38590f79799cf",
+      "width": 1440,
+      "height": 1799
+    },
+    {
+      "path": "public/work/stills/tailshots/tailshots-02.jpg",
+      "format": "jpg",
+      "bytes": 997992,
+      "sha256": "8f4d6b0ae669b72e4445d131b67824d1620ef5172374dc98e5827f4066c69ef1",
+      "width": 1440,
+      "height": 1800
+    },
+    {
+      "path": "public/work/stills/tailshots/tailshots-03.jpg",
+      "format": "jpg",
+      "bytes": 923719,
+      "sha256": "64ce8805e522767f14f37f884e7dc4efb86049e5308bb1085682cdd84c1c1e49",
+      "width": 1440,
+      "height": 1800
+    },
+    {
+      "path": "public/work/stills/tailshots/tailshots-04.jpg",
+      "format": "jpg",
+      "bytes": 937886,
+      "sha256": "a4c98e9be8daea31c20771428724cbb73312bfccf75138c59e63edc8d6b8ab08",
+      "width": 1440,
+      "height": 1800
+    },
+    {
+      "path": "public/work/stills/tailshots/tailshots-05.jpg",
+      "format": "jpg",
+      "bytes": 871235,
+      "sha256": "8f2499b669413bbb67988731fcdb521c52a3a7b8afc19b2eacfabcdc8f99adcb",
+      "width": 1440,
+      "height": 1799
+    },
+    {
+      "path": "public/work/stills/tailshots/tailshots-06.jpg",
+      "format": "jpg",
+      "bytes": 919680,
+      "sha256": "c918571627bac7f3fc7a364573ef33bd77a67cb4666e2e3e14e226f282f49002",
+      "width": 1440,
+      "height": 1799
+    },
+    {
+      "path": "public/work/stills/tailshots/tailshots-07.jpg",
+      "format": "jpg",
+      "bytes": 452627,
+      "sha256": "e4b990198e64500e1e9687427d47a7de5ee157b4b918a4c62e3a5805f9ee8a6b",
+      "width": 1440,
+      "height": 1800
+    },
+    {
+      "path": "public/work/stills/tailshots/tailshots-08.jpg",
+      "format": "jpg",
+      "bytes": 901013,
+      "sha256": "7d93d410bffdc917c84159719306c5699472ffa2cc38fc1dc84a7c963643d913",
+      "width": 1440,
+      "height": 1800
+    },
+    {
+      "path": "public/work/stills/tailshots/tailshots-09.jpg",
+      "format": "jpg",
+      "bytes": 866146,
+      "sha256": "b78f1d6279b2a9c7732d43098091e7ecb5f977b744e7f51a4cf4c29bb2bef567",
+      "width": 1440,
+      "height": 1800
+    },
+    {
+      "path": "public/work/stills/tailshots/tailshots-10.jpg",
+      "format": "jpg",
+      "bytes": 1030055,
+      "sha256": "c0a5c8454c855088fc56fb4a07e996cc0d82e1914aaee34d46a89be2fe208b1b",
+      "width": 1440,
+      "height": 1799
+    }
+  ]
+}

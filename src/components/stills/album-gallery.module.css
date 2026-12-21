@@ -1,0 +1,119 @@
+.rows {
+  display: grid;
+  gap: clamp(var(--s-3), 2vw, var(--s-5));
+}
+
+.row {
+  /* Every photograph fits within one viewport height; --ar is the row's width/height ratio. */
+  --fit-h: calc(100svh - var(--header-h) - var(--s-7));
+  display: grid;
+  gap: inherit;
+  align-items: start;
+  width: min(100%, calc(var(--fit-h) * var(--ar)));
+  margin-inline: auto;
+}
+
+@media (min-width: 700px) {
+  .row[data-kind="pair"] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: min(100%, calc(var(--fit-h) * var(--ar) * 2 + var(--s-5)));
+  }
+}
+
+.thumb {
+  position: relative;
+  display: block;
+  width: 100%;
+  overflow: hidden;
+  border-radius: var(--r-1);
+  background: var(--c-surface);
+  cursor: zoom-in;
+}
+
+.thumbImage {
+  object-fit: cover;
+}
+
+.thumb:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-offset);
+}
+
+/* --- Lightbox --------------------------------------------------------- */
+
+.lightbox {
+  width: 100vw;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: rgb(5 3 7 / 0.96);
+  color: var(--c-text);
+  overscroll-behavior: contain;
+}
+
+.lightbox[open] {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  animation: fade var(--d-base) var(--ease);
+}
+
+.lightbox::backdrop {
+  background: rgb(0 0 0 / 0.6);
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+
+.stage {
+  position: relative;
+  margin: max(var(--s-4), env(safe-area-inset-top)) var(--gutter) 0;
+  touch-action: pan-y;
+}
+
+.full {
+  object-fit: contain;
+}
+
+.bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--s-3) var(--gutter) max(var(--s-3), env(safe-area-inset-bottom));
+}
+
+.controls {
+  display: flex;
+  gap: var(--s-2);
+  padding: var(--s-1);
+  border: var(--m-hairline);
+  border-radius: var(--r-pill);
+  background: var(--m-glass);
+  -webkit-backdrop-filter: var(--m-blur);
+  backdrop-filter: var(--m-blur);
+}
+
+.control {
+  display: grid;
+  place-items: center;
+  width: var(--hit);
+  height: var(--hit);
+  border-radius: 50%;
+  transition:
+    background-color var(--d-fast) var(--ease),
+    transform var(--d-fast) var(--ease);
+}
+
+.control:hover {
+  background: rgb(255 255 255 / 0.08);
+}
+
+.control:active {
+  transform: scale(var(--press-scale));
+  transition-duration: var(--d-press);
+}

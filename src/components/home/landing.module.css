@@ -1,0 +1,151 @@
+/* Restored original landing page (home-entry, 4a0520c). Values are the ones the original rendered, read from the
+   running build; the destinations grew from two stacked lines to a 2 × 2 grid. */
+
+.entry {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  min-height: 100dvh;
+  background: var(--c-base);
+}
+
+.background {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+
+.photo {
+  object-fit: cover;
+  object-position: 58% 68%;
+}
+
+.background::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(90deg, rgb(5 3 7 / 0.9) 0%, rgb(5 3 7 / 0.58) 38%, rgb(5 3 7 / 0.78) 100%),
+    linear-gradient(180deg, rgb(5 3 7 / 0.42) 0%, rgb(5 3 7 / 0.12) 45%, rgb(5 3 7 / 0.86) 100%);
+}
+
+.content {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  width: min(100%, 96rem);
+  margin-inline: auto;
+  padding-inline: var(--gutter-landing);
+  padding-top: clamp(9.5rem, 18vh, 14rem);
+  container-type: inline-size;
+  padding-bottom: clamp(3rem, 7vh, 5rem);
+}
+
+/* 2 × 2 grid of equal columns, one type size for all four words. Each cell is its number column plus its word, and
+   VISUALIZATION is the longest word (5.77em in the display face at 0.01em tracking; 5.9em leaves a little slack), so
+   the size is the width one column has left after its number, divided by 5.9. The content width comes from cqi of
+   .content; a height cap keeps both rows on the first screen. Nothing here depends on measured text, so the web-font
+   swap cannot move the grid. */
+.destinations {
+  --col-gap: clamp(1.5rem, 4vw, 5.5rem);
+  --num: clamp(3rem, 5vw, 4.7rem);
+  --num-gap: clamp(0.65rem, 1.25vw, 1.15rem);
+  --longest: 5.9;
+  --column: calc((100cqi - var(--col-gap)) / 2);
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: var(--col-gap);
+  font-size: min((var(--column) - var(--num) - var(--num-gap)) / var(--longest), 21vh, 13rem);
+  margin-block: clamp(1.7rem, 4.4vh, 3.4rem);
+}
+
+.destinations a {
+  display: grid;
+  min-width: 0;
+  grid-template-columns: var(--num) minmax(0, 1fr);
+  gap: var(--num-gap);
+  align-items: baseline;
+  padding-block: 0.12em;
+  border-bottom: 1px solid rgb(255 255 255 / 0.09);
+  font-family: var(--f-display);
+  font-variation-settings: var(--display-axes);
+  font-weight: 900;
+  line-height: 0.98;
+  letter-spacing: 0.01em;
+  transition:
+    color var(--d-fast) var(--ease),
+    opacity var(--d-fast) var(--ease);
+}
+
+.destinations a:hover {
+  color: rgb(255 255 255 / 0.92);
+}
+
+.destinations a:active {
+  opacity: var(--press-dim);
+  transition-duration: var(--d-press);
+}
+
+.destinations a:focus-visible {
+  outline: 2px solid var(--c-soft);
+  outline-offset: 0.5rem;
+}
+
+.number {
+  font: 500 clamp(0.875rem, 0.86vw, 0.98rem) / 1.45 var(--f-ui);
+  letter-spacing: 0.105em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.name {
+  min-width: 0;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.caption {
+  max-width: 42rem;
+  font: 400 clamp(0.98rem, 1.25vw, 1.18rem) / 1.58 var(--f-prose);
+  color: var(--c-text-2);
+}
+
+@media (max-width: 767px) {
+  .content {
+    padding-inline: clamp(1.2rem, 6vw, 1.65rem);
+    padding-top: clamp(9rem, 21vh, 11rem);
+    padding-bottom: clamp(2rem, 7vh, 3rem);
+  }
+
+  /* Phones: the number sits above its word so the word gets the whole column; still 2 × 2. */
+  .destinations {
+    --col-gap: clamp(1rem, 5vw, 2rem);
+    margin-block: clamp(1.25rem, 4vh, 2rem);
+    row-gap: clamp(0.5rem, 2vh, 1rem);
+    font-size: min(var(--column) / var(--longest), 13vh);
+  }
+
+  .destinations a {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.15rem;
+  }
+
+  .caption {
+    font-size: 0.96rem;
+    line-height: 1.52;
+  }
+}
+
+/* Short landscape screens (phones on their side): tighter top clearance so both rows fit without scrolling. */
+@media (max-height: 520px) and (min-width: 568px) {
+  .content {
+    padding-top: calc(var(--header-h) + 0.75rem);
+    padding-bottom: 1.25rem;
+  }
+
+  .destinations {
+    margin-block: 0.75rem;
+    font-size: min((var(--column) - var(--num) - var(--num-gap)) / var(--longest), 19vh);
+  }
+}

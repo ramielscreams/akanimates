@@ -1,0 +1,36 @@
+.crumbs {
+  /* A 44px target that occupies only the eyebrow's line height. */
+  margin-block: calc((1.2 * var(--t-label) - var(--hit)) / 2);
+  margin-left: calc(var(--s-2) * -1);
+}
+
+.back {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-1);
+  min-height: var(--hit);
+  padding-inline: var(--s-2);
+  color: var(--c-text-2);
+  transition:
+    color var(--d-fast) var(--ease),
+    opacity var(--d-fast) var(--ease);
+}
+
+.back:hover {
+  color: var(--c-text);
+}
+
+.back svg {
+  width: 1rem;
+  height: 1rem;
+  transition: transform var(--d-fast) var(--ease-out);
+}
+
+.back:hover svg {
+  transform: translateX(calc(var(--nudge) * -1));
+}
+
+.back:active {
+  opacity: var(--press-dim);
+  transition-duration: var(--d-press);
+}

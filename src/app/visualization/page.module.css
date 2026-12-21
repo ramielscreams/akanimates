@@ -1,0 +1,4 @@
+/* Layout comes from the shared interior primitives (globals.css: .page, .page-header, .page-title). */
+.eyebrow {
+  color: var(--c-technical-text);
+}

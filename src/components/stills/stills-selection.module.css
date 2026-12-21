@@ -1,0 +1,117 @@
+/* Stills follows Visualization's grid and tiles (visualization-browser.module.css) in Signal Red. Six albums resolve to
+   1, 2 or 3 columns so no row is left with an orphan; photographs keep their 3:2 frame. */
+
+.page {
+  background: radial-gradient(ellipse 58rem 32rem at 86% 9%, rgb(209 45 76 / 0.07), transparent 72%);
+}
+
+.eyebrow {
+  color: var(--c-signal-text);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--s-6) var(--s-4);
+}
+
+@media (min-width: 640px) {
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1900px) {
+  .grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.tile {
+  display: grid;
+  gap: var(--s-3);
+}
+
+.media {
+  position: relative;
+  aspect-ratio: 3 / 2;
+  overflow: hidden;
+  border-radius: var(--r-2);
+  background: var(--c-surface);
+  border: 1px solid var(--c-structure);
+  transition:
+    border-color var(--d-base) var(--ease),
+    transform var(--d-fast) var(--ease);
+}
+
+.media img {
+  object-fit: cover;
+}
+
+.tile:active .media {
+  transform: scale(var(--press-scale-surface));
+  transition-duration: var(--d-press);
+}
+
+.hint {
+  position: absolute;
+  right: var(--s-3);
+  bottom: var(--s-3);
+  display: grid;
+  place-items: center;
+  width: var(--hit);
+  height: var(--hit);
+  border-radius: 50%;
+  background: var(--m-glass);
+  -webkit-backdrop-filter: var(--m-blur);
+  backdrop-filter: var(--m-blur);
+  border: var(--m-hairline);
+  opacity: 0;
+  transform: scale(0.9);
+  transition:
+    opacity var(--d-base) var(--ease),
+    transform var(--d-base) var(--ease);
+}
+
+.hint svg {
+  width: var(--icon);
+  height: var(--icon);
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform var(--d-fast) var(--ease-out);
+}
+
+.tile:hover .media {
+  border-color: rgb(209 45 76 / 0.6);
+}
+
+.tile:hover .hint,
+.tile:focus-visible .hint {
+  opacity: 1;
+  transform: none;
+}
+
+.tile:hover .hint svg {
+  transform: translate(var(--nudge), calc(var(--nudge) * -1));
+}
+
+.tile:focus-visible {
+  outline: none;
+}
+
+.tile:focus-visible .media {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-offset);
+}
+
+.caption {
+  display: flex;
+  align-items: baseline;
+  gap: var(--s-3);
+}
+
+.title {
+  font-weight: 600;
+}

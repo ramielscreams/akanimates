@@ -1,0 +1,211 @@
+.header {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 100;
+  padding-top: env(safe-area-inset-top);
+  background: var(--m-bar);
+  -webkit-backdrop-filter: var(--m-blur);
+  backdrop-filter: var(--m-blur);
+  border-bottom: var(--m-hairline);
+}
+
+.bar {
+  height: var(--header-h);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-4);
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--hit);
+  min-height: var(--hit);
+  margin-left: calc(var(--s-2) * -1);
+  padding-inline: var(--s-2);
+}
+
+/* The image box is square but the artwork fills only its middle half vertically: negative block margins let the
+   transparent top and bottom overhang, so the link (and its focus ring) hugs the visible mark. */
+.brand img {
+  width: var(--logo-interior);
+  height: auto;
+  margin-block: calc(var(--logo-interior) * -0.25);
+}
+
+.nav {
+  display: flex;
+  gap: clamp(0rem, 1vw, var(--s-2));
+  margin: 0 calc(var(--s-3) * -1) 0 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  overflow: visible;
+}
+
+/* Wide screens: the popover list is simply the inline nav. */
+@media (min-width: 640px) {
+  .nav[popover] {
+    position: static;
+    display: flex;
+    inset: auto;
+    width: auto;
+    height: auto;
+  }
+
+  .menuButton {
+    display: none;
+  }
+}
+
+.menuButton {
+  min-height: var(--hit);
+  padding-inline: var(--s-4);
+  border: 1px solid var(--c-structure);
+  border-radius: var(--r-2);
+  background: rgb(11 7 16 / 0.72);
+  font: 600 var(--t-label) / 1 var(--f-ui);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--c-text);
+  transition:
+    background-color var(--d-fast) var(--ease),
+    transform var(--d-fast) var(--ease);
+}
+
+.menuButton:hover,
+.menuButton:has(+ .nav:popover-open) {
+  background: var(--c-interface);
+}
+
+.menuButton:active {
+  transform: scale(var(--press-scale));
+  transition-duration: var(--d-press);
+}
+
+/* Narrow screens: the original Menu panel, anchored under the button at the top right. */
+@media (max-width: 639px) {
+  .nav:not(:popover-open) {
+    display: none;
+  }
+
+  .nav:popover-open {
+    position: fixed;
+    inset: calc(var(--header-h) + env(safe-area-inset-top)) max(var(--gutter), env(safe-area-inset-right)) auto auto;
+    display: grid;
+    gap: 0;
+    min-width: 12rem;
+    margin: 0;
+    padding: var(--s-2);
+    border: 1px solid var(--c-structure);
+    border-radius: var(--r-2);
+    background: rgb(11 7 16 / 0.96);
+    box-shadow: var(--shadow-panel);
+    transform-origin: top right;
+    transition:
+      opacity var(--d-fast) var(--ease),
+      transform var(--d-fast) var(--ease-out);
+  }
+
+  /* Opens from under the Menu button (entry only; closing is immediate so it never lags a tap). */
+  @starting-style {
+    .nav:popover-open {
+      opacity: 0;
+      transform: translateY(-0.25rem) scale(0.98);
+    }
+  }
+
+  .nav:popover-open .link {
+    padding-inline: var(--s-3);
+  }
+
+  .nav:popover-open .link::after {
+    inset-inline: var(--s-3) auto;
+    width: 1.25rem;
+  }
+}
+
+.link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--hit);
+  padding-inline: var(--s-3);
+  font: 600 var(--t-label) / 1 var(--f-ui);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--c-text-2);
+  transition:
+    color var(--d-fast) var(--ease),
+    opacity var(--d-fast) var(--ease);
+}
+
+/* Selection marker: a short soft-purple rule under the current item, no boxes or fills. Hover previews the same rule
+   at low strength, so pointing and selecting share one indicator that grows from the left. */
+.link::after {
+  content: "";
+  position: absolute;
+  inset: auto var(--s-3) 0.55rem;
+  height: 1.5px;
+  border-radius: 1px;
+  background: var(--c-soft);
+  opacity: 0.45;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition:
+    transform var(--d-base) var(--ease-out),
+    opacity var(--d-base) var(--ease);
+}
+
+.link:hover,
+.link[aria-current] {
+  color: var(--c-text);
+}
+
+.link:hover::after {
+  transform: scaleX(1);
+}
+
+.link[aria-current]::after {
+  opacity: 1;
+  transform: scaleX(1);
+}
+
+.link:active {
+  opacity: var(--press-dim);
+  transition-duration: var(--d-press);
+}
+
+/* Home: the restored landing page has no bar; the AK mark is shown at its original landing size. */
+.header[data-home] {
+  background: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  border-bottom-color: transparent;
+}
+
+.header[data-home] .bar {
+  height: auto;
+  min-height: var(--header-h);
+  padding-top: clamp(0.4rem, 2vh, 1.4rem);
+  padding-inline: var(--gutter-landing);
+  max-width: none;
+}
+
+.header[data-home] .brand img {
+  width: var(--logo-landing);
+  margin-block: 0;
+}
+
+@media (max-width: 559px) {
+  .link {
+    padding-inline: var(--s-2);
+  }
+
+  .link::after {
+    inset-inline: var(--s-2);
+  }
+}

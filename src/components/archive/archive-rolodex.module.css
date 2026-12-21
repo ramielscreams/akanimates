@@ -1,0 +1,400 @@
+/* The page header (archive/page.tsx) sits above, so the plain block needs no header clearance of its own. */
+.section {
+  padding-block: 0 var(--s-7);
+  /* No solid fill: in sticky mode the section overlaps the page header above it (see below). */
+  background: radial-gradient(70% 55% at 50% 45%, rgb(36 5 63 / 0.5), transparent 70%);
+  scroll-margin-top: var(--header-h);
+}
+
+/* Sticky mode (both queries must match STICKY_QUERY in archive-rolodex.tsx): the section is one screen plus a scroll stretch per
+   year; the frame stays pinned for that interval, then normal scrolling resumes. Short screens, reduced motion and
+   frames too tall to fit ([data-nofit], measured in the component) get the plain block. */
+@media (prefers-reduced-motion: no-preference) and (min-width: 640px) and (min-height: 600px),
+  (prefers-reduced-motion: no-preference) and (min-height: 740px) {
+  .section:not([data-nofit]) {
+    /* Scroll owned by each year; long enough to watch the drum turn and read the collections before the next. */
+    --per-year: 65svh;
+    view-timeline: --archive block;
+    height: calc(100svh + (var(--years) - 1) * var(--per-year) + var(--per-year) * 0.6);
+    padding-block: 0;
+    /* The frame pads itself clear of the fixed header for when it is pinned; before that, the page header above
+       already clears it, so the section moves up by that padding and the selector's top margin. The year
+       selector then starts the same distance below the page header as content does on every interior page. */
+    margin-top: calc(-1 * (var(--header-h) + env(safe-area-inset-top) + var(--s-4) + var(--s-6)));
+    /* The frame clears the fixed header itself, so #archive and scrollIntoView should land on the section's top. */
+    scroll-margin-top: 0;
+  }
+
+  .section:not([data-nofit]) .frame {
+    position: sticky;
+    top: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    min-height: 100svh;
+    padding-block: calc(var(--header-h) + env(safe-area-inset-top) + var(--s-4)) var(--s-5);
+  }
+
+  .section:not([data-nofit]) .lists {
+    margin-top: var(--s-5);
+  }
+
+  .section:not([data-nofit]) .entries {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+  }
+}
+
+/* Progress through the pinned interval, driven by the section's own view timeline (no JS). Browsers without
+   scroll-driven animations simply do not show it. */
+.progress {
+  display: none;
+}
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) and (min-width: 640px) and (min-height: 600px),
+  (prefers-reduced-motion: no-preference) and (min-height: 740px) {
+    .section:not([data-nofit]) .progress {
+      display: block;
+      height: 1px;
+      margin-top: var(--s-3);
+      background: rgb(142 105 174 / 0.7);
+      transform-origin: left;
+      animation: archive-progress linear both;
+      animation-timeline: --archive;
+      animation-range: contain 0% contain 100%;
+    }
+  }
+}
+
+@keyframes archive-progress {
+  from {
+    transform: scaleX(0);
+  }
+
+  to {
+    transform: scaleX(1);
+  }
+}
+
+/* The pinned section overlaps the page header above it (negative margin); keep the header painted and hit-tested
+   on top. Only the section's empty top padding is underneath, never its controls. */
+.pageHeader {
+  position: relative;
+  z-index: 1;
+}
+
+/* --- Year selector: the dominant active year, neighbours set back --------- */
+
+.selector {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--s-2);
+  margin-block: var(--s-6) var(--s-5);
+}
+
+.years {
+  display: flex;
+  justify-content: center;
+  align-items: baseline;
+  gap: clamp(var(--s-3), 3vw, var(--s-7));
+  min-width: 0;
+}
+
+.year {
+  /* Fixed width in em (a four-digit year is 1.91em in the display face): the web-font swap changes the glyphs but
+     cannot move the neighbouring years. */
+  width: max(var(--hit), calc(2.05em + 2 * var(--s-1)));
+  min-height: var(--hit);
+  padding-inline: var(--s-1);
+  font: 900 clamp(1.5rem, 1.1rem + 1.6vw, 2.5rem) / 1 var(--f-display);
+  font-variation-settings: var(--display-axes);
+  color: var(--c-muted);
+  transition: color var(--d-base) var(--ease);
+}
+
+/* Scale the label, not the button, so every year keeps a full 44px hit target. */
+.yearLabel {
+  display: inline-block;
+  transform: scale(0.72);
+  transform-origin: 50% 70%;
+  transition: transform var(--d-rotate) var(--ease-out);
+}
+
+.year:hover {
+  color: var(--c-text-2);
+}
+
+.year[aria-selected="true"] {
+  color: var(--c-text);
+}
+
+.year[aria-selected="true"] .yearLabel {
+  transform: scale(1.35);
+}
+
+.step {
+  display: grid;
+  place-items: center;
+  width: var(--hit);
+  height: var(--hit);
+  border: 1px solid var(--c-structure);
+  border-radius: 50%;
+  transition:
+    background-color var(--d-fast) var(--ease),
+    opacity var(--d-fast) var(--ease),
+    transform var(--d-fast) var(--ease);
+}
+
+.step:hover:not(:disabled) {
+  background: var(--c-interface);
+}
+
+.step:active:not(:disabled) {
+  transform: scale(var(--press-scale));
+  transition-duration: var(--d-press);
+}
+
+.year:active .yearLabel {
+  opacity: var(--press-dim);
+}
+
+.step:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+
+/* --- Drum: 3:2 year panels on a horizontal cylinder ---------------------- */
+
+.stage {
+  /* Panel width tracks both the viewport width and height so the drum never crowds the events below. */
+  /* Phones: a narrower panel leaves room to see the neighbouring years on the drum. */
+  --w: min(62vw, max(13rem, calc((100svh - 22rem) * 1.5)), 52rem);
+  --h: calc(var(--w) / 1.5);
+  /* radius·sin(step) − w/2·cos(step) ≈ 0.62w keeps a clear gap to each neighbour, and ~60% of it in view. */
+  --radius: calc(var(--w) * 2.1);
+  --step: 30deg;
+  position: relative;
+  height: calc(var(--h) + var(--s-6));
+  display: grid;
+  place-items: center;
+  perspective: calc(var(--w) * 3);
+  overflow: hidden;
+  touch-action: pan-y; /* vertical page scrolling stays native */
+  user-select: none;
+  mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
+}
+
+@media (min-width: 900px) {
+  .stage {
+    --w: min(40vw, max(15rem, calc((100svh - 22rem) * 1.5)), 52rem);
+    min-height: 14rem;
+  }
+}
+
+.panel {
+  grid-area: 1 / 1;
+  position: relative;
+  width: var(--w);
+  height: var(--h);
+  min-height: 9rem;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  grid-template-columns: minmax(0, 1fr); /* long collection lists truncate instead of widening the row */
+  padding: clamp(var(--s-3), 2.5vw, var(--s-6));
+  overflow: hidden;
+  border: 1px solid var(--c-structure);
+  border-radius: var(--r-2);
+  background:
+    radial-gradient(120% 90% at 85% 0%, rgb(72 32 106 / 0.45), transparent 60%),
+    linear-gradient(180deg, #120b19, var(--c-surface));
+  box-shadow: var(--shadow-panel);
+  backface-visibility: hidden;
+  transform: translateZ(calc(var(--radius) * -1)) rotateY(calc(var(--slot) * var(--step))) translateZ(var(--radius));
+  opacity: calc(1 - var(--distance) * 0.3);
+  /* Opacity shares the rotation's duration so a panel is seen travelling before it fades. CSS transitions retarget
+     from wherever they are, so rapid input never queues or locks. */
+  transition:
+    transform var(--d-drum) var(--ease-drum),
+    opacity var(--d-drum) var(--ease-drum);
+  cursor: pointer;
+}
+
+.panel[data-active] {
+  cursor: grab;
+  border-color: rgb(142 105 174 / 0.4);
+}
+
+.panel[data-far] {
+  opacity: 0.16;
+  pointer-events: none;
+}
+
+/* Dims receding panels without filters (cheap on 3D layers). */
+.panel::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--c-base);
+  opacity: min(calc(var(--distance) * 0.4), 0.7);
+  transition: opacity var(--d-drum) var(--ease-drum);
+  pointer-events: none;
+}
+
+.cover {
+  object-fit: cover;
+  opacity: 0.38;
+}
+
+.panelTop,
+.numeral,
+.panelMeta {
+  position: relative;
+  z-index: 1;
+}
+
+.panelTop {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--s-4);
+}
+
+.counter {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.panelEvents {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--c-text-2);
+}
+
+.numeral {
+  align-self: end;
+  font-size: calc(var(--h) * 0.42);
+  margin-left: -0.04em;
+}
+
+.panelMeta {
+  color: var(--c-text-2);
+  font-size: var(--t-small);
+}
+
+/* Reduced motion: no rotation; the active panel simply replaces the previous one. */
+.stage[data-reduced] .panel {
+  transform: none;
+  opacity: calc(1 - min(var(--distance), 1));
+}
+
+.stage[data-reduced] .panel:not([data-active]) {
+  pointer-events: none;
+}
+
+/* --- Selected year's collections ---------------------------------------- */
+
+.lists {
+  display: grid;
+  margin-top: var(--s-6);
+}
+
+/* All years' lists sit in one cell; the selected one fades and rises in as the drum turns, the others step aside.
+   Transitions retarget mid-flight, so fast year changes stay in sync with the drum. */
+.entries {
+  grid-area: 1 / 1;
+  align-self: start;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
+  gap: var(--s-5) var(--s-4);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(10px);
+  transition:
+    opacity var(--d-base) var(--ease),
+    transform var(--d-base) var(--ease),
+    visibility 0s linear var(--d-base);
+}
+
+.entries[data-active] {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition:
+    opacity var(--d-drum) var(--ease-drum) calc(var(--d-drum) * 0.25),
+    transform var(--d-drum) var(--ease-drum) calc(var(--d-drum) * 0.25),
+    visibility 0s;
+}
+
+.entry {
+  display: grid;
+  grid-template-columns: clamp(3.75rem, 14vw, 5.5rem) minmax(0, 1fr);
+  align-items: center;
+  gap: var(--s-4);
+  padding: var(--s-2);
+  border: 1px solid var(--c-structure);
+  border-radius: var(--r-2);
+  transition:
+    border-color var(--d-fast) var(--ease),
+    background-color var(--d-fast) var(--ease),
+    transform var(--d-fast) var(--ease);
+}
+
+a.entry:active {
+  transform: scale(var(--press-scale-surface));
+  transition-duration: var(--d-press);
+}
+
+a.entry:hover {
+  border-color: var(--c-interface);
+  background: rgb(36 5 63 / 0.35);
+}
+
+.thumb {
+  position: relative;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  border-radius: var(--r-1);
+  background: var(--c-surface);
+}
+
+.thumb img {
+  object-fit: cover;
+}
+
+.thumbEvent {
+  display: grid;
+  place-items: center;
+  padding: var(--s-1);
+  background:
+    radial-gradient(120% 90% at 85% 0%, rgb(72 32 106 / 0.5), transparent 60%),
+    var(--c-surface);
+  font-size: clamp(1.25rem, 5vw, 1.75rem);
+  text-align: center;
+  color: var(--c-text-2);
+}
+
+.entryText {
+  display: grid;
+  gap: var(--s-1);
+  min-width: 0;
+}
+
+.entryText .label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+}
+
+.entryTitle {
+  font-weight: 600;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .entries,
+  .entries[data-active] {
+    transform: none;
+    transition: none;
+  }
+}

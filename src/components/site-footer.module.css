@@ -1,0 +1,77 @@
+.footer {
+  border-top: 1px solid var(--c-structure);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+.inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-2) var(--s-5);
+  padding-block: var(--s-4);
+}
+
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--s-2);
+  margin-inline: calc(var(--s-3) * -1);
+}
+
+.links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--hit);
+  padding-inline: var(--s-3);
+  color: var(--c-text-2);
+  font-size: var(--t-small);
+  transition:
+    color var(--d-fast) var(--ease),
+    opacity var(--d-fast) var(--ease);
+}
+
+.links a:hover {
+  color: var(--c-text);
+}
+
+.links a:active {
+  opacity: var(--press-dim);
+  transition-duration: var(--d-press);
+}
+
+/* Landing page: the original fixed, bottom-left Privacy link (4a0520c). */
+.landing {
+  position: fixed;
+  inset-inline: 0;
+  bottom: 0;
+  z-index: 100;
+  pointer-events: none;
+}
+
+.landing a {
+  display: inline-flex;
+  align-items: center;
+  min-width: var(--hit);
+  min-height: var(--hit);
+  margin: 0 var(--gutter-landing) calc(0.85rem + env(safe-area-inset-bottom));
+  padding-inline: 0.72rem;
+  border-radius: var(--r-2);
+  font: 400 0.75rem / 1.45 var(--f-ui);
+  letter-spacing: 0.105em;
+  text-transform: uppercase;
+  color: rgb(180 174 183 / 0.78);
+  pointer-events: auto;
+  transition:
+    color var(--d-fast) var(--ease),
+    opacity var(--d-fast) var(--ease);
+}
+
+.landing a:hover {
+  color: var(--c-text);
+}
+
+.landing a:active {
+  opacity: var(--press-dim);
+  transition-duration: var(--d-press);
+}
