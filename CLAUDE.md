@@ -18,7 +18,7 @@ This Next version may differ from training data: check `node_modules/next/dist/d
   01 Stills · 02 Archive · 03 Visualization · 04 About) · `/stills` = the six curated albums
   (`components/stills/stills-selection`, Signal Red) + `/stills/[album]` · `/archive` = hierarchical year Rolodex
   (`components/archive`, `?year=`) · `/visualization` (`?project=` opens the player) · `/about`. Plus `/privacy`, 404.
-  Do not put the Rolodex or the Stills grid on `/`, and do not redesign Home: it was recovered from commit `18e82d9`
+  Do not put the Rolodex or the Stills grid on `/`, and do not redesign Home: it was recovered from commit `4a0520c`
   (see `docs/PRODUCTION.md` §1) and changes only when AK asks.
 - Interior pages (AK, 2026-12-21): Visualization is the reference. Every interior page uses the shared primitives in
   `globals.css` (`.page`, `.page-header`, `.eyebrow`, `.page-title`, `.page-next`), so the logo, eyebrow and title

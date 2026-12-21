@@ -3,7 +3,7 @@ import Link from "next/link";
 import { selection } from "@/data/stills";
 import styles from "./stills-selection.module.css";
 
-// The six curated albums, their thumbnails and crops, in AK's order (restored from commit 18e82d9). Tiles follow
+// The six curated albums, their thumbnails and crops, in AK's order (restored from commit 4a0520c). Tiles follow
 // Visualization's: rounded media with a hairline, a hint in the corner on hover, number and title underneath.
 export function StillsSelection() {
   return (

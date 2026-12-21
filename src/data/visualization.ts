@@ -27,7 +27,7 @@ const project = (file: string, title: string, previewStart: number, previewEnd: 
 /** Tiles crop the letterbox (capped so ultra-wide films are not over-cropped); the player never does. */
 export const tileZoom = (p: MotionProject) => Math.min(1 / (1 - 2 * p.letterbox), 1.35);
 
-// Starts recovered from 18e82d9 (cgi-projects.ts, fixed 5 s window) unless noted. Every window was checked frame by
+// Starts recovered from 4a0520c (cgi-projects.ts, fixed 5 s window) unless noted. Every window was checked frame by
 // frame (2026-12-20): moving footage, no title cards, black frames or credits.
 export const motionProjects: MotionProject[] = [
   project("3rslaststand", "The Last Stand", 15, 20, 0.125),

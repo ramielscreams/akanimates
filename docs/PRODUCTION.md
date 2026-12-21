@@ -1,21 +1,21 @@
 # AKANIMATES — production tracker and release report
 
-Branch `production/december-2026` (from `master` @ `2d82761`). Last updated 2026-12-21.
+Branch `production/december-2026` (from `master` @ `c8002ca`). Last updated 2026-12-21.
 Status: **implementation complete and verified locally; not pushed, not deployed** (see §9 "Needs AK").
 
 ## 1. Summary
 
 Two directives were delivered on this branch:
 
-1. **Rebuild** (`18e82d9`…`813ae0d`): seven experiences on one token-based design system, legacy redirects,
+1. **Rebuild** (`4a0520c`…`23a9792`): seven experiences on one token-based design system, legacy redirects,
    cross-browser test suite, media-integrity tooling, Next.js 16.5.3 security upgrade.
-2. **Remediation** (`1ef3a08`…`4e1f076`): the four review defects fixed with regression tests; the scroll Rolodex replaced
+2. **Remediation** (`13e3d27`…`a763d5f`): the four review defects fixed with regression tests; the scroll Rolodex replaced
    by the approved **hierarchical archive** (year drum → that year's events and albums); repository-wide Codex audit
    with confirmed findings fixed; security/cache headers, error boundary, documentation consolidated.
-3. **Archive-first homepage** (`3152f95`) — *reversed by AK's corrective directive*; see 4.
-4. **Five independent sections** (HEAD). The rebuild (`fc6b78e`) and step 3 had merged the landing page, Stills and
+3. **Archive-first homepage** (`da06b81`) — *reversed by AK's corrective directive*; see 4.
+4. **Five independent sections** (HEAD). The rebuild (`c302386`) and step 3 had merged the landing page, Stills and
    the Archive into `/`. That is undone without rolling anything back:
-   - **`/` Home** — the original landing page recovered from `18e82d9` (last buildable original `master`): the
+   - **`/` Home** — the original landing page recovered from `4a0520c` (last buildable original `master`): the
      F40/LaFerrari photograph at its original crop (58% 68%) under the same two gradients, the large AK mark, the
      numbered Barlow Condensed destinations with hairline rules, the Roboto Serif caption and the fixed bottom-left
      Privacy link. Values were read from the *running* original build (computed styles and winning CSS rules at
@@ -168,7 +168,7 @@ preview kept streaming the 11.7 MB file.
 
 ### 3a. Visualization hover previews
 
-Starts come from `18e82d9` (`src/data/cgi-projects.ts`, fixed 5 s window); there was never a `previewEnd`,
+Starts come from `4a0520c` (`src/data/cgi-projects.ts`, fixed 5 s window); there was never a `previewEnd`,
 `hoverPreview` or `previewDuration` in history. Each project now has `previewStart`/`previewEnd` in
 `src/data/visualization.ts`. Every window was checked frame by frame in Edge (H.264): brightness, frame-to-frame
 motion and a contact sheet.
@@ -235,7 +235,7 @@ stylesheet, error boundary retry, 404 links, redirect loops.
 
 Not adopted: Codex's suggestion to remove horizontal-wheel year turning — the directive asks for trackpad support,
 vertical scrolling is never captured, and tests prove it. Final independent Codex review (fresh context, HEAD
-`053b8ed`): **no verified defects; "release-ready from a code standpoint."**
+`5b2ed0a`): **no verified defects; "release-ready from a code standpoint."**
 
 ## 5. Files
 
@@ -254,7 +254,7 @@ vertical scrolling is never captured, and tests prove it. Final independent Code
 
 ## 6. Before / after
 
-| Measure | `master` 2d82761 | Rebuild 813ae0d | Now |
+| Measure | `master` c8002ca | Rebuild 23a9792 | Now |
 |---|---|---|---|
 | Tracked files (all / non-media) | 145 / 64 | 156 / 75 | 159 / 83 |
 | `src/` files · lines · KB | 46 · 12,727* · 381 | 38 · 3,120 · 90 | 41 · 3,428 · 100 |
@@ -308,7 +308,7 @@ Collected from every session transcript's failed commands, earlier test logs and
 
 | Task (command) | Failure | Root cause | Correction | Retest |
 |---|---|---|---|---|
-| Lint / config import (`node` importing `eslint.config.mjs`) | `ERR_MODULE_NOT_FOUND eslint-config-next/core-web-vitals` | the old `eslint-config-next` had no `exports` map, so plain Node ESM could not resolve the subpath | fixed by the Next 16.5.3 upgrade (`5accfb1`), which ships an `exports` map | direct `import()` loads 10 config blocks; `npm run lint` passes |
+| Lint / config import (`node` importing `eslint.config.mjs`) | `ERR_MODULE_NOT_FOUND eslint-config-next/core-web-vitals` | the old `eslint-config-next` had no `exports` map, so plain Node ESM could not resolve the subpath | fixed by the Next 16.5.3 upgrade (`83b6123`), which ships an `exports` map | direct `import()` loads 10 config blocks; `npm run lint` passes |
 | Lab metrics script in the scratch folder (`node …/lcp.mjs`) | `Cannot find package '@playwright/test'` | script outside the project cannot resolve project dependencies | measurement lives in `scripts/measure.mjs` | runs (see metrics above) |
 | `npx playwright test` (earlier runs: 2, 4, 3, 1, 8 failures) | archive/visualization timing failures | tests read state mid smooth-scroll or before hydration; strict-mode preview double effect; phone sticky/no-fit flip | fixed in code and tests in earlier passes (settle polls, `networkidle`, sticky hysteresis, AbortError handling) | see the Playwright row in §7 |
 | Firefox "years run newest first" | 1 failure in 280 | click before hydration | wait for `networkidle` | 54/54 repeat, then full suite |
@@ -380,34 +380,42 @@ promotional footers anywhere; human authors and licence text untouched).
   `origin/integration/hig-remediation` and `origin/claude/keen-rubin-fqrq4u` (merged feature branches). Pushing the
   new `master` does not change them; GitHub may also keep the old commit reachable by SHA until its own cleanup.
 
-Old → new (original hash → after both rewrites):
+**Author rewrite (2026-12-21, AK: "Make me the author").** The message-only rewrite had kept the commit's original
+author and committer, `Claude <noreply@anthropic.com>`. Commit `4e03293` (formerly `f75ad2e`, originally `202bfb7`)
+now carries `ak` as author and committer; its dates, message and files are unchanged. Verified: 29/29 commits paired;
+only that commit's name and email differ; every tree, date, message and parent count is identical; final trees equal
+the backups; 3/3 merges kept; production has no Claude author, committer or trailer; `git fsck` clean. Backups:
+`backup/master-before-author-rewrite` (2d82761), `backup/production-before-author-rewrite` (68fb6a5).
+Docs and code comments were updated to the new hashes.
+
+Old → new (original hash → current hash after all three rewrites):
 
 | Commit | Old | New |
 |---|---|---|
-| Fix P0 accessibility items from the HIG audit | 202bfb7 | f75ad2e |
-| Merge pull request #1 | e55deb5 | fe49f7c |
-| hig remediation | 35bbe82 | d7570d8 |
-| Merge pull request #3 | f60a150 | 2d7baac |
-| deletion of agentic .md files (`master` tip) | c2b71e6 | 2d82761 |
-| Resolve merge conflicts committed to master in 35bbe82 | 8a6d9a8 | 18e82d9 |
-| Rebuild portfolio on a simplified route map and token design system | a748a1f | fc6b78e |
-| Add cross-browser regression suite; fix loading landmark and Rolodex hit-testing | 3a4c36f | 2ef0bb1 |
-| Align all sections to one content edge; preload LCP images; record lab metrics | d30e933 | 46509b2 |
-| Upgrade Next.js to 16.5.3 (security); fix review findings | dc5d624 | 5accfb1 |
-| Add CLAUDE.md, developer README and production report | c9b7ced | 813ae0d |
-| Fix media check for paths with spaces; give Privacy its own styles | 37cfe88 | 1ef3a08 |
-| Hierarchical year/event archive; stop touch previews; fix keyboard after touch | 79df8e0 | 0375add |
-| Security and cache headers, error boundary, year-aware redirects; drop starter SVGs | e78ee43 | 5cf62ac |
-| README: architecture, data, new years, testing, media, deploy, rollback | 01b5988 | 27733f0 |
-| Fix audit findings: pause player when hidden, focus after deep-link close, lightbox swipe | 03b9e1f | 053b8ed |
-| Release report, fresh lab metrics and screenshots | ba673f9 | 4e1f076 |
-| Archive-first homepage | eb43224 | 3152f95 |
-| Refresh screenshots after panel grid fix | 18eca10 | 7717107 |
-| Report LCP range across runs | d091944 | 3593b0a |
-| Restore five independent sections | a9bc039 | 62e805a |
-| Landing 2x2 destinations, pinned Archive, verified Visualization previews | 9b55276 | c727880 |
-| Final engineering pass: motion tokens, landing loader, Codex audits, HIG fixes | b341988 | 99e2ee9 |
-| Update commit references after the message-only history cleanup | 6ca5832 | 56d3848 |
+| Fix P0 accessibility items from the HIG audit | 202bfb7 | 4e03293 |
+| Merge pull request #1 | e55deb5 | ee94f08 |
+| hig remediation | 35bbe82 | b2420ed |
+| Merge pull request #3 | f60a150 | 9ee3db6 |
+| deletion of agentic .md files (`master` tip) | c2b71e6 | c8002ca |
+| Resolve merge conflicts committed to master in 35bbe82 | 8a6d9a8 | 4a0520c |
+| Rebuild portfolio on a simplified route map and token design system | a748a1f | c302386 |
+| Add cross-browser regression suite; fix loading landmark and Rolodex hit-testing | 3a4c36f | d381ec5 |
+| Align all sections to one content edge; preload LCP images; record lab metrics | d30e933 | 8ffcff7 |
+| Upgrade Next.js to 16.5.3 (security); fix review findings | dc5d624 | 83b6123 |
+| Add CLAUDE.md, developer README and production report | c9b7ced | 23a9792 |
+| Fix media check for paths with spaces; give Privacy its own styles | 37cfe88 | 13e3d27 |
+| Hierarchical year/event archive; stop touch previews; fix keyboard after touch | 79df8e0 | 80a9002 |
+| Security and cache headers, error boundary, year-aware redirects; drop starter SVGs | e78ee43 | 0852664 |
+| README: architecture, data, new years, testing, media, deploy, rollback | 01b5988 | 460998f |
+| Fix audit findings: pause player when hidden, focus after deep-link close, lightbox swipe | 03b9e1f | 5b2ed0a |
+| Release report, fresh lab metrics and screenshots | ba673f9 | a763d5f |
+| Archive-first homepage | eb43224 | da06b81 |
+| Refresh screenshots after panel grid fix | 18eca10 | deb8b35 |
+| Report LCP range across runs | d091944 | abdbe93 |
+| Restore five independent sections | a9bc039 | ebe8277 |
+| Landing 2x2 destinations, pinned Archive, verified Visualization previews | 9b55276 | d5f4f12 |
+| Final engineering pass: motion tokens, landing loader, Codex audits, HIG fixes | b341988 | 865772a |
+| Update commit references after the message-only history cleanup | 6ca5832 | 759b20e |
 
 Docs and code comments cite the new hashes. `.claude/settings.json` disables commit and PR attribution.
 

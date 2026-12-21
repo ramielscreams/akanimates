@@ -4,7 +4,7 @@ import { landingDestinations } from "@/data/site";
 import { LandingLoader } from "./landing-loader";
 import styles from "./landing.module.css";
 
-// Restored from the original landing page (home-entry, commit 18e82d9), with the destinations set as a 2 × 2 grid
+// Restored from the original landing page (home-entry, commit 4a0520c), with the destinations set as a 2 × 2 grid
 // in AK's order (src/data/site.ts: landingDestinations).
 export function Landing() {
   return (
