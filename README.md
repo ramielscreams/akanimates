@@ -32,11 +32,12 @@ in the header, directional arrow nudges, colour/opacity fades. No animation libr
 scaling; transitions retarget, so nothing delays input or navigation. `prefers-reduced-motion` zeroes the durations,
 scales and nudges.
 
-**Typography**: one family, Google Sans Flex (SIL Open Font License; the official Google Fonts release, downloaded at
-build time and served from this site by `next/font`, so visitors make no third-party requests). Roles differ by
-axis, not family: display = weight 900 at `wdth` 25 (`--display-axes`, matched to the former Barlow Condensed Black's
-width and weight), labels and body = the default width. Only the `wght` and `wdth` axes are loaded: adding `opsz`
-grows the Latin file from ~120 KB to ~370 KB.
+**Typography**: three SIL Open Font License families, the official Google Fonts releases, downloaded at build time
+and served from this site by `next/font` (no third-party requests at runtime; licence texts in `public/licenses/fonts`).
+Google Sans Flex is the display face (weight 900 at `wdth` 25, `--display-axes`, matched to the former Barlow
+Condensed Black); Google Sans sets the interface (navigation, buttons, labels, metadata, media controls); Roboto Serif
+sets the biography and editorial paragraphs (not preloaded). Flex loads only `wght` and `wdth`: it has no `GRAD` axis,
+and `opsz` grows its Latin file from ~120 KB to ~370 KB.
 
 **Navigation order** lives in `src/data/site.ts`: one `sections` map, two independently ordered lists —
 `navigation` (header: Archive · Stills · Visualization · About) and `landingDestinations` (landing grid: Stills ·

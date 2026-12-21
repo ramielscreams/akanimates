@@ -187,24 +187,64 @@ test.describe("home", () => {
     await expect(page.getByRole("link", { name: /info@akanimates\.com/ })).toHaveAttribute("href", "mailto:info@akanimates.com");
   });
 
-  test("one typeface: Google Sans Flex on every route, no layout shift from font loading", async ({ page }) => {
+  test("type roles: Flex display, Google Sans interface, Roboto Serif prose; self-hosted only", async ({ page }) => {
+    const roles = { display: "Google Sans Flex", ui: "Google Sans", prose: "Roboto Serif" };
+    const family = (selector: string) =>
+      page.locator(selector).first().evaluate((el) => getComputedStyle(el).fontFamily.split(",")[0].replace(/["']/g, "").trim());
     for (const route of ["/", "/archive", "/stills", "/visualization", "/about", "/privacy", "/missing-page"]) {
       await page.goto(route);
       await page.evaluate(() => document.fonts.ready);
       const families = await page.evaluate(() =>
-        [...document.querySelectorAll("h1, h2, p, a, button, dt, dd, li")]
+        [...document.querySelectorAll("h1, h2, p, a, button, dt, dd, li, span")]
           .filter((el) => el.checkVisibility() && el.textContent?.trim())
           .map((el) => getComputedStyle(el).fontFamily.split(",")[0].replace(/["']/g, "").trim()),
       );
       expect(families.length, route).toBeGreaterThan(0);
-      expect(new Set(families), route).toEqual(new Set(["Google Sans Flex"]));
-      expect(await page.evaluate(() => document.fonts.check('900 16px "Google Sans Flex"')), route).toBe(true);
+      for (const f of families) expect(Object.values(roles), route).toContain(f);
     }
-    // Only the self-hosted family is requested; no third-party font hosts.
+    await page.goto("/");
+    await page.evaluate(() => document.fonts.ready);
+    expect(await family('nav[aria-label="Destinations"] a > span:last-child')).toBe(roles.display);
+    expect(await family('nav[aria-label="Destinations"] a > span:first-child')).toBe(roles.ui);
+    await page.goto("/about");
+    await page.evaluate(() => document.fonts.ready);
+    expect(await family("h1")).toBe(roles.display);
+    expect(await family('header a[href="/archive"]')).toBe(roles.ui);
+    expect(await family("main p:not(.label)")).toBe(roles.prose);
+    for (const css of ['900 16px "Google Sans Flex"', '600 16px "Google Sans"', '400 16px "Roboto Serif"']) {
+      expect(await page.evaluate((c) => document.fonts.check(c), css), css).toBe(true);
+    }
+    // Only self-hosted files are requested; no third-party font hosts.
     const fontHosts = await page.evaluate(() =>
       performance.getEntriesByType("resource").filter((e) => /\.woff2?($|\?)/.test(e.name)).map((e) => new URL(e.name).origin),
     );
     expect(fontHosts.filter((origin) => origin !== new URL(page.url()).origin)).toEqual([]);
+  });
+
+  test("no hydration or runtime errors on direct entry, in-app navigation and history", async ({ page }) => {
+    const errors: string[] = [];
+    page.on("console", (m) => m.type() === "error" && errors.push(`${page.url()}: ${m.text()}`));
+    page.on("pageerror", (e) => errors.push(`${page.url()}: ${e.message}`));
+    const routes = ["/", "/archive", "/stills", "/visualization", "/about", "/privacy", `/stills/${albums[0].slug}`];
+    for (const route of routes) {
+      await page.goto(route);
+      await page.waitForLoadState("networkidle");
+    }
+    await page.reload();
+    await page.goto("/");
+    for (const name of ["Archive", "Stills", "Visualization", "About"]) {
+      await (await primaryNav(page)).getByRole("link", { name }).click();
+      await expect(page).toHaveURL(new RegExp(`/${name.toLowerCase()}$`));
+    }
+    await page.getByRole("link", { name: "AKANIMATES home" }).click();
+    await expect(page).toHaveURL(/\/$/);
+    await page.goBack();
+    await expect(page).toHaveURL(/\/about$/);
+    await page.goForward();
+    await expect(page).toHaveURL(/\/$/);
+    await page.waitForLoadState("networkidle");
+    // Production React reports hydration mismatches as console errors (#418/#423/#425); any error fails here.
+    expect(errors).toEqual([]);
   });
 
   test("navigation marks the current section", async ({ page }) => {
@@ -286,6 +326,57 @@ test.describe("home", () => {
     await expect(page).toHaveURL(/\/stills$/);
     await page.goForward();
     await expect(page).toHaveURL(/\/archive$/);
+  });
+
+  test("landing headings: equal columns, one size, no overlap or clipping at every size and zoom", async ({ page }, info) => {
+    test.skip(isMobile(info.project.name), "covered by the desktop projects' sizes");
+    test.setTimeout(90_000);
+    // AK's checklist sizes, plus the CSS viewports that 1440 × 900 becomes at 125%, 150% and 200% browser zoom (zoom
+    // divides the CSS viewport; the higher pixel ratio only changes rasterising, not layout). Real-zoom screenshots
+    // were checked separately with deviceScaleFactor contexts.
+    const sizes = [
+      [320, 568], [375, 812], [390, 844], [430, 932], [768, 1024], [1024, 768], [1280, 720], [1366, 768], [1440, 900],
+      [1536, 864], [1680, 1050], [1920, 1080], [2560, 1440], [3440, 1440], [1152, 720], [960, 600], [720, 450],
+      [568, 320], [844, 390], [600, 900], [1100, 800],
+    ];
+    await page.goto("/");
+    await page.evaluate(() => document.fonts.ready);
+    for (const [width, height] of sizes) {
+      await page.setViewportSize({ width, height });
+      const m = await page.evaluate(() => {
+        // Width from the text itself, height from the element's line box: a text range's height includes the font's
+        // empty ascent above capitals, which on phones reaches into the number stacked above (no visible overlap).
+        const box = (n: Element) => {
+          const r = document.createRange();
+          r.selectNodeContents(n);
+          const text = r.getBoundingClientRect();
+          const line = n.getBoundingClientRect();
+          return { rect: new DOMRect(text.left, line.top, text.width, line.height), lines: r.getClientRects().length };
+        };
+        const links = [...document.querySelectorAll<HTMLElement>('nav[aria-label="Destinations"] a')];
+        return {
+          overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+          cells: links.map((a) => a.getBoundingClientRect().toJSON()),
+          sizes: links.map((a) => getComputedStyle(a.lastElementChild!).fontSize),
+          words: links.map((a) => ({ ...box(a.lastElementChild!), rect: box(a.lastElementChild!).rect.toJSON() })),
+          numbers: links.map((a) => box(a.firstElementChild!).rect.toJSON()),
+        };
+      });
+      const at = `${width}x${height}`;
+      expect(m.overflow, at).toBeLessThanOrEqual(0);
+      expect(new Set(m.sizes).size, at).toBe(1);
+      expect(Math.abs(m.cells[0].width - m.cells[1].width), at).toBeLessThanOrEqual(1);
+      const texts = [...m.words.map((w) => w.rect), ...m.numbers];
+      const hit = (a: DOMRect, b: DOMRect) =>
+        a.left < b.right - 0.5 && b.left < a.right - 0.5 && a.top < b.bottom - 0.5 && b.top < a.bottom - 0.5;
+      for (const [i, w] of m.words.entries()) {
+        expect(w.lines, `${at} word ${i} on one line`).toBe(1);
+        // The word stays inside its own cell, so it can never reach the neighbouring column.
+        expect(w.rect.right, `${at} word ${i} inside its cell`).toBeLessThanOrEqual(m.cells[i].right + 0.5);
+      }
+      for (let i = 0; i < texts.length; i++)
+        for (let j = i + 1; j < texts.length; j++) expect(hit(texts[i], texts[j]), `${at} text ${i} vs ${j}`).toBe(false);
+    }
   });
 
   test("layout survives live resizing", async ({ page }, info) => {
@@ -413,6 +504,9 @@ test.describe("production headers", () => {
     expect(headers["x-frame-options"]).toBe("DENY");
     expect(headers["content-security-policy"]).toContain("frame-ancestors 'none'");
     expect(headers["referrer-policy"]).toBe("strict-origin-when-cross-origin");
+    // The dev-only cache reset (next.config.ts) must never reach production.
+    const page = (await request.get("/", { headers: { "sec-fetch-dest": "document" } })).headers();
+    expect(page["clear-site-data"]).toBeUndefined();
   });
 
   test("videos support byte ranges and media is cacheable", async ({ request }) => {

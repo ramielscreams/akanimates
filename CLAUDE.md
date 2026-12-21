@@ -24,9 +24,12 @@ This Next version may differ from training data: check `node_modules/next/dist/d
   behind the original "Menu" button (native popover). Never turn the global nav into a Rolodex. The header and the
   landing grid use different orders on purpose (`navigation` / `landingDestinations` over one `sections` map): never
   derive one from the other. The header shows the AK logo only, no AKANIMATES wordmark.
-- Typography: Google Sans Flex (self-hosted via `next/font`, `wdth` axis only; `opsz` tripled the file) for every role.
-  Display = weight 900 + `--display-axes` (`wdth` 25, calibrated to the former Barlow Condensed Black). Alternative
-  typefaces need AK's approval.
+- Typography (AK, 2026-12-21; all SIL OFL 1.1, self-hosted via `next/font`, licences in `public/licenses/fonts`):
+  Google Sans Flex = display (landing words, headings, Rolodex years; weight 900 + `--display-axes`, `wdth` 25, `wdth`
+  axis only: `opsz` tripled the file, Flex has no `GRAD`) · Google Sans = interface (nav, buttons, labels, metadata,
+  media controls) · Roboto Serif = biography and editorial prose. Other typefaces need AK's approval.
+- Landing grid: `repeat(2, minmax(0, 1fr))`; one shared size fitted so VISUALIZATION fills one column after its number.
+  `tests/site.spec.ts` checks overlap, clipping and equal columns at 21 sizes; keep it passing.
 - Legacy URLs are permanent redirects in `next.config.ts` — keep redirect sources from matching `/public` asset paths.
 
 ## Conventions

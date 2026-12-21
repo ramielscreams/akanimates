@@ -25,17 +25,15 @@
   --m-hairline: 1px solid rgb(255 255 255 / 0.08);
 
   /* Typography */
-  /* Google Sans Flex for every role; the roles differ by width and weight, not family. */
-  --f-display: var(--font-sans), "Arial Narrow", sans-serif;
-  --f-ui: var(--font-sans), system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --f-prose: var(--font-sans), system-ui, sans-serif;
+  /* Display: Google Sans Flex. Interface: Google Sans. Editorial prose: Roboto Serif (layout.tsx). */
+  --f-display: var(--font-display), "Arial Narrow", sans-serif;
+  --f-ui: var(--font-ui), system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --f-prose: var(--font-prose), Georgia, serif;
   /* Display role: wdth 25 at weight 900 matches the former Barlow Condensed Black's occupied width (ARCHIVE 3.38em vs
      3.33em) and apparent weight (compared side by side, 2026-12-21). Set through font-variation-settings because CSS
      font-stretch cannot go below 50%. Without an optical-size axis a word keeps one proportion at every size, which
      the container-based landing sizing relies on. */
   --display-axes: "wdth" 25;
-  /* Condensed small labels (landing numbers). */
-  --label-axes: "wdth" 40;
   --t-label: 0.75rem;
   --t-small: 0.875rem;
   --t-body: clamp(1rem, 0.95rem + 0.2vw, 1.125rem);

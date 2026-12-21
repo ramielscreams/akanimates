@@ -48,6 +48,12 @@ const nextConfig: NextConfig = {
         source,
         headers: [{ key: "Cache-Control", value: "public, max-age=604800, stale-while-revalidate=86400" }],
       })),
+      // Dev only: from 2026-12-20 to 2026-12-21 this file marked /_next/static "immutable" for a year, and dev chunk URLs are
+      // not content-hashed, so browsers kept the old header script (hydration mismatch). Every full page load in dev now
+      // drops the HTTP cache. shortcut: remove after 2027-12-21, when those year-long entries have expired anyway.
+      ...(process.env.NODE_ENV === "development"
+        ? [{ source: "/:path*", has: [{ type: "header" as const, key: "sec-fetch-dest", value: "document" }], headers: [{ key: "Clear-Site-Data", value: '"cache"' }] }]
+        : []),
     ];
   },
 };

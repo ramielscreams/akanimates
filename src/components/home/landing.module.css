@@ -42,25 +42,27 @@
   padding-bottom: clamp(3rem, 7vh, 5rem);
 }
 
-/* 2 × 2 grid, one type size for all four words. The left column holds VISUALIZATION (5.77em in the display face),
-   the right column ARCHIVE (3.38em). The size comes from the sum of the two widest words (9.15em, plus 0.3em margin)
-   measured against the content width (cqi of .content); a height cap keeps both rows on the first screen
-   (1440 × 900 gives ~114px). Columns are set in em, not max-content, so the web-font swap cannot move them. */
+/* 2 × 2 grid of equal columns, one type size for all four words. Each cell is its number column plus its word, and
+   VISUALIZATION is the longest word (5.77em in the display face at 0.01em tracking; 5.9em leaves a little slack), so
+   the size is the width one column has left after its number, divided by 5.9. The content width comes from cqi of
+   .content; a height cap keeps both rows on the first screen. Nothing here depends on measured text, so the web-font
+   swap cannot move the grid. */
 .destinations {
   --col-gap: clamp(1.5rem, 4vw, 5.5rem);
   --num: clamp(3rem, 5vw, 4.7rem);
   --num-gap: clamp(0.65rem, 1.25vw, 1.15rem);
-  --words: 9.45;
-  --left-word: 5.9em;
+  --longest: 5.9;
+  --column: calc((100cqi - var(--col-gap)) / 2);
   display: grid;
-  grid-template-columns: calc(var(--num) + var(--num-gap) + var(--left-word)) minmax(0, 1fr);
-  font-size: min((100cqi - var(--col-gap) - 2 * (var(--num) + var(--num-gap))) / var(--words), 21vh, 13rem);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   column-gap: var(--col-gap);
+  font-size: min((var(--column) - var(--num) - var(--num-gap)) / var(--longest), 21vh, 13rem);
   margin-block: clamp(1.7rem, 4.4vh, 3.4rem);
 }
 
 .destinations a {
   display: grid;
+  min-width: 0;
   grid-template-columns: var(--num) minmax(0, 1fr);
   gap: var(--num-gap);
   align-items: baseline;
@@ -91,14 +93,14 @@
 }
 
 .number {
-  font: 500 clamp(0.875rem, 0.86vw, 0.98rem) / 1.45 var(--f-display);
-  font-variation-settings: var(--label-axes);
+  font: 500 clamp(0.875rem, 0.86vw, 0.98rem) / 1.45 var(--f-ui);
   letter-spacing: 0.105em;
   text-transform: uppercase;
   white-space: nowrap;
 }
 
 .name {
+  min-width: 0;
   text-transform: uppercase;
   white-space: nowrap;
 }
@@ -121,8 +123,7 @@
     --col-gap: clamp(1rem, 5vw, 2rem);
     margin-block: clamp(1.25rem, 4vh, 2rem);
     row-gap: clamp(0.5rem, 2vh, 1rem);
-    grid-template-columns: var(--left-word) minmax(0, 1fr);
-    font-size: min((100cqi - var(--col-gap)) / var(--words), 13vh);
+    font-size: min(var(--column) / var(--longest), 13vh);
   }
 
   .destinations a {
@@ -145,6 +146,6 @@
 
   .destinations {
     margin-block: 0.75rem;
-    font-size: min((100cqi - var(--col-gap) - 2 * (var(--num) + var(--num-gap))) / var(--words), 19vh);
+    font-size: min((var(--column) - var(--num) - var(--num-gap)) / var(--longest), 19vh);
   }
 }

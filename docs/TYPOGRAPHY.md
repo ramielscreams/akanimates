@@ -1,7 +1,8 @@
 # Typography
 
-Current direction (AK, 2026-12-21): **Google Sans Flex** for every role. Anything else below is a recommendation
-only and needs AK's approval before it is implemented.
+Current direction (AK, 2026-12-21, second directive): **Google Sans Flex** for display, **Google Sans** for the
+interface, **Roboto Serif** for biography and editorial prose. All three are SIL OFL 1.1; the official licence texts
+are in `public/licenses/fonts/`. Anything else below is a recommendation only and needs AK's approval.
 
 ## Implementation
 
@@ -15,10 +16,16 @@ only and needs AK's approval before it is implemented.
     against the former Barlow Condensed Black by measured occupied width (ARCHIVE 3.38em vs 3.33em) and by eye for
     apparent weight (800 looked light, 1000 too heavy). Applied through `font-variation-settings` because CSS
     `font-stretch` cannot go below 50%.
-  - **Labels** (landing numbers): weight 500, `--label-axes: "wdth" 40`.
-  - **Interface and prose**: default width, the weights the components already used (400/500/600).
-- Fallback: `next/font` adds a size-adjusted local fallback; the landing loader waits for `document.fonts.ready`, so
-  the landing grid only shows the fallback if the font takes longer than the loader's 4 s ceiling.
+  - **Interface** (`--f-ui`: navigation, buttons, labels, landing numbers, metadata, media controls): Google Sans,
+    variable weight 400–700, no extra axes. Its `GRAD` axis was not loaded: no measured need, and it adds file size.
+  - **Prose** (`--f-prose`: About biography, Privacy, 404 message, landing caption): Roboto Serif, weight axis only,
+    `preload: false` (it is never the first text on a page).
+  - Not used: Flex's `opsz` (see above; it also changes a word's width with its size, which would break the landing
+    fit) and `GRAD` (Google Sans Flex has no grade axis).
+- Fallback: `next/font` has no metric overrides for Google Sans or Google Sans Flex yet (build warning "Failed to
+  find font override values"), so their fallback is not size-adjusted; Roboto Serif's is. Layout does not depend on
+  the swap: the landing grid and archive years are sized in vw/cqi/em, not measured text, and the landing loader
+  waits for `document.fonts.ready` (4 s ceiling). Measured CLS stays ≤ 0.001 (`scripts/measure.mjs`).
 
 ## Before and after (measured 2026-12-21, Chromium, 1440 × 900 and 375 × 812)
 
@@ -28,14 +35,15 @@ Width change of the rendered text at the same font size; "lines" is the number o
 |---|---|---|---|---|
 | Page titles (`About`, `Privacy`, album, `Visualization`, 404) | Barlow Condensed 900, 153.6px | Google Sans Flex 900 wdth 25 | −1% to +3% | 1 → 1 |
 | Rolodex panel numeral / year tabs | Barlow Condensed 900 | same as display | +3% | 1 → 1 |
-| Uppercase labels (12px, 600, tracked) | system UI (Segoe UI here) | Google Sans Flex 600 | +2% to +7% | unchanged |
-| Entry and project titles (16–18px, 600) | system UI | Google Sans Flex 600 | +4% to +8% | 1 → 1 |
-| Landing caption | Roboto Serif 400 | Google Sans Flex 400 | −12% | 1 → 1 |
-| Landing words | Barlow Condensed 900, 156px | Google Sans Flex 900 wdth 25, 114px | — | 1 → 1 |
+| Uppercase labels (12px, 600, tracked) | system UI (Segoe UI here) | Google Sans 600 (second pass; widths not re-measured) | — | unchanged (sweep) |
+| Entry and project titles (16–18px, 600) | system UI | Google Sans 600 (second pass; widths not re-measured) | — | 1 → 1 (sweep) |
+| Landing caption | Roboto Serif 400 | Roboto Serif 400 (restored in the second pass) | 0% | 1 → 1 |
+| Landing words | Barlow Condensed 900, 156px | Google Sans Flex 900 wdth 25, 91px (equal columns) | — | 1 → 1 |
 
-The landing words are smaller by design, not by the font change: the grid now has to fit the full word
-VISUALIZATION (5.77em) beside ARCHIVE (3.38em) instead of VIZ, so one common size is fitted to the two widest
-words (`landing.module.css`, `--words`). Container sizes and wrapping are unchanged everywhere else.
+The landing words are smaller by design, not by the font change: the grid is now two equal columns that must fit
+the full word VISUALIZATION (5.77em) after its number, instead of VIZ, so one common size is fitted to one column
+(`landing.module.css`, `--longest`): ~91 px at 1440 × 900, 22.5 px at 320 px. Container sizes and wrapping are
+unchanged everywhere else.
 
 ## Recommendations (ranked)
 

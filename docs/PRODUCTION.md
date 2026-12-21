@@ -84,6 +84,18 @@ Two directives were delivered on this branch:
      before/after measurements and five ranked alternatives are in `docs/TYPOGRAPHY.md`.
    - **History:** the published commit `202bfb7` was rewritten locally, with AK's authorisation, to drop its two
      attribution trailers (§11).
+   - **Second pass (AK's corrective directive, same day):** the hydration error in AK's browser (a header `wordmark`
+     span) was a stale cached client script, not current code: from 2026-12-20 to 2026-12-21 `next.config.ts` sent
+     `Cache-Control: immutable` for `/_next/static`, and dev chunk URLs are not content-hashed, so browsers kept the
+     old header script while the server rendered the new header. The rule was already removed; dev now also sends
+     `Clear-Site-Data: "cache"` on page loads so affected browsers recover on a normal reload (remove after
+     2027-12-21). The landing grid became two equal columns (`repeat(2, minmax(0, 1fr))`), one size fitted so
+     VISUALIZATION fills its column (~91 px at 1440 × 900, 22.5 px at 320). Typography became three OFL families
+     (Flex display, Google Sans interface, Roboto Serif prose). New tests: heading overlap/clipping/equal columns at
+     21 sizes and zoom levels, type roles, and no console or hydration errors across direct entry, in-app navigation
+     and history. Verified: tsc, lint, unit 3/3, build, Playwright 294 passed / 0 failed / 41 skipped by design,
+     continuous landing sweep 2,343 sizes (320–3440 px, three heights) with no overlap, clipping, wrapping or
+     horizontal scroll, CLS ≤ 0.001, media 75/75 intact, npm audit 0, git fsck clean. Codex: no high findings.
    - **Audit (Codex, independent):** no high findings. Fixed: the footer's copyright year came from the visitor's
      clock while pages are prerendered, so after New Year the HTML and the browser would disagree (hydration
      error); it now comes from `SITE_LAST_MODIFIED`. In Windows High Contrast the 404 page's outline numeral became a
