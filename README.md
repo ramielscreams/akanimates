@@ -10,7 +10,7 @@ are only `next`, `react` and `react-dom`. No backend, database, cookies or analy
 
 | Route | What it is |
 |---|---|
-| `/` | **Home** — the original landing page (F40/LaFerrari photograph), restored from commit `8a6d9a8`; destinations in a 2 × 2 grid: 01 Archive · 02 Stills · 03 Viz · 04 About |
+| `/` | **Home** — the original landing page (F40/LaFerrari photograph), restored from commit `8a6d9a8`; destinations in a 2 × 2 grid: 01 Archive · 02 Stills · 03 Viz · 04 About. A brand-colour loading veil covers only the first load of `/` (not in-app navigation) |
 | `/stills` | **Stills** — the curated "Stills / Selection" grid of six albums (Signal Red), linking to each album |
 | `/stills/[album]` | One album with a keyboard/swipe lightbox |
 | `/archive` | **Archive** — the hierarchical Rolodex: year drum → that year's events and albums (`?year=` is shareable). On tall screens it stays pinned while the page scrolls through one stretch per year |
@@ -24,6 +24,17 @@ chronological record. They share data (`src/data/stills.ts`) but never an interf
 
 Client state lives in the URL (`?year=` for the archive, `?project=` for the player) through `src/lib/url-state.ts`,
 so links are shareable and Back/Forward stay consistent.
+
+**Motion** is native CSS only, from the tokens in `globals.css`: `--d-press` / `--d-fast` / `--d-base` / `--d-slow`,
+`--ease` / `--ease-out`, `--press-scale` (round controls), `--press-scale-surface` (tiles), `--press-dim` (text links),
+`--nudge` (arrows). Patterns: press-in on `:active` (fast in, normal release), a hover-preview of the selection rule
+in the header, directional arrow nudges, colour/opacity fades. No animation library; no springs, bounces or large
+scaling; transitions retarget, so nothing delays input or navigation. `prefers-reduced-motion` zeroes the durations,
+scales and nudges.
+
+**Landing loader**: `components/home/initial-load.ts` (when: only for the first document load of `/`, until the
+photograph and fonts are ready; 4 s ceiling, never a minimum) is separate from `landing-loader.tsx` +
+`.module.css` (how it looks — a placeholder; the final design is still open). It lifts by itself without JavaScript.
 
 ```
 src/app/          routes, layout, globals.css (design tokens), sitemap, robots, icon

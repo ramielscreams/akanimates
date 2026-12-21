@@ -1,6 +1,7 @@
 import { contactLinks } from "@/data/contact";
 
 export const SITE_URL = "https://akanimates.com";
+export const SITE_LAST_MODIFIED = "2026-12-21";
 
 /**
  * Primary navigation: five independent sections. Home is the logo link; Stills (curated portfolio) and Archive

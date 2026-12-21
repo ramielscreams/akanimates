@@ -74,8 +74,8 @@
 .media img {
   object-fit: cover;
   transition:
-    filter 0.28s var(--ease),
-    transform 0.34s var(--ease-out);
+    filter var(--d-base) var(--ease),
+    transform var(--d-slow) var(--ease-out);
 }
 
 .arrow {
@@ -136,6 +136,11 @@
     transform: translateY(-1px);
   }
 
+  /* Press keeps the hover lift and adds the press-in, so the two states compose. */
+  .tile:hover:active {
+    transform: translateY(-1px) scale(var(--press-scale-surface));
+  }
+
   .tile:hover::after,
   .tile:hover .caption {
     opacity: 1;
@@ -152,8 +157,13 @@
 
   .tile:hover .arrow {
     color: var(--c-signal-text);
-    transform: translate(0.12rem, -0.12rem);
+    transform: translate(var(--nudge), calc(var(--nudge) * -1));
   }
+}
+
+.tile:active {
+  transform: scale(var(--press-scale-surface));
+  transition-duration: var(--d-press);
 }
 
 .tile:focus-visible {
@@ -182,12 +192,18 @@
   color: var(--c-text-2);
   transition:
     color var(--d-base) var(--ease),
+    opacity var(--d-fast) var(--ease),
     transform var(--d-fast) var(--ease);
 }
 
 .cue:hover {
   color: var(--c-text);
-  transform: translateX(0.08rem);
+  transform: translateX(calc(var(--nudge) / 2));
+}
+
+.cue:active {
+  opacity: var(--press-dim);
+  transition-duration: var(--d-press);
 }
 
 .cueArrow {

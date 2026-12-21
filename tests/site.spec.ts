@@ -1,5 +1,6 @@
 import { expect, type Page, test } from "@playwright/test";
 import { readFileSync } from "node:fs";
+import { SITE_LAST_MODIFIED, SITE_URL } from "../src/data/site";
 import { albums } from "../src/data/stills";
 import { motionProjects } from "../src/data/visualization";
 
@@ -78,8 +79,39 @@ test.describe("legacy redirects", () => {
   }
 
   test("original media paths are not caught by redirects", async ({ request }) => {
-    const response = await request.get("/work/stills/clk-gtr/clk-gtr-01.jpg", { maxRedirects: 0 });
-    expect(response.status()).toBe(200);
+    for (const path of [
+      "/photos/stills-selection/f40-2026.jpg",
+      "/work/cgi/turbo.mp4",
+      "/work/cgi/posters/turbo.jpg",
+      "/work/stills/clk-gtr/clk-gtr-01.jpg",
+    ]) {
+      const response = await request.get(path, { maxRedirects: 0 });
+      expect(response.status(), path).toBe(200);
+      expect(response.headers().location, path).toBeUndefined();
+    }
+  });
+});
+
+test.describe("metadata and generated routes", () => {
+  test("canonical and social URLs stay route-specific", async ({ page }) => {
+    for (const [path, canonical] of [["/stills", "/stills"], ["/archive", "/archive"], ["/privacy", "/privacy"]]) {
+      await page.goto(path);
+      await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", new RegExp(`${canonical}$`));
+      await expect(page.locator('meta[property="og:url"]')).toHaveAttribute("content", new RegExp(`${canonical}$`));
+      await expect(page.locator('meta[name="twitter:image"]')).toHaveAttribute("content", /photos\/film-red\/f40laf_mc\.jpg/);
+    }
+  });
+
+  test("sitemap and robots expose only the public routes", async ({ request }) => {
+    const sitemap = await request.get("/sitemap.xml");
+    expect(sitemap.status()).toBe(200);
+    const sitemapText = await sitemap.text();
+    expect(sitemapText).toContain(`<lastmod>${SITE_LAST_MODIFIED}</lastmod>`);
+    const routes = ["", "/stills", "/archive", "/visualization", "/about", "/privacy", ...albums.map((a) => `/stills/${a.slug}`)];
+    const locs = [...sitemapText.matchAll(/<loc>(.*?)<\/loc>/g)].map((m) => m[1]);
+    expect(locs.sort()).toEqual(routes.map((route) => `${SITE_URL}${route}`).sort()); // exactly these, nothing else
+    const robots = await request.get("/robots.txt");
+    expect(await robots.text()).toContain("Sitemap: https://akanimates.com/sitemap.xml");
   });
 });
 
@@ -89,6 +121,48 @@ async function primaryNav(page: Page) {
   if (await menu.isVisible()) await menu.click();
   return page.getByRole("navigation", { name: "Primary" });
 }
+
+test.describe("landing loader", () => {
+  const veil = (page: Page) => page.locator("[data-landing-loader]");
+
+  test("covers only the first load of / and lifts when the photograph is ready", async ({ page }) => {
+    // Hold the photograph so the loading state is observable, then let it through.
+    let release = () => {};
+    const held = new Promise<void>((resolve) => (release = resolve));
+    await page.route("**/_next/image**", async (route) => {
+      await held;
+      await route.continue();
+    });
+    await page.goto("/", { waitUntil: "commit" });
+    await expect(veil(page)).toHaveAttribute("data-state", "loading");
+    release();
+    await expect(veil(page)).toHaveAttribute("data-state", "ready");
+    await expect(veil(page)).toHaveCSS("visibility", "hidden");
+    await expect(veil(page)).toHaveAttribute("aria-hidden", "true");
+  });
+
+  test("never replays on in-app navigation", async ({ page }) => {
+    await page.goto("/about");
+    await page.locator("header").getByRole("link").first().click(); // the logo: Home
+    await expect(page).toHaveURL(/\/$/);
+    await expect(veil(page)).toHaveAttribute("data-state", "ready");
+    await expect(veil(page)).toHaveCSS("visibility", "hidden");
+  });
+
+  test("a failed photograph still reveals the page", async ({ page }) => {
+    await page.route("**/_next/image**", (route) => route.abort());
+    await page.goto("/");
+    await expect(veil(page)).toHaveAttribute("data-state", "ready");
+  });
+
+  test("lifts on its own without JavaScript", async ({ browser }) => {
+    const context = await browser.newContext({ javaScriptEnabled: false });
+    const page = await context.newPage();
+    await page.goto("/");
+    await expect(veil(page)).toHaveCSS("visibility", "hidden", { timeout: 6000 });
+    await context.close();
+  });
+});
 
 test.describe("home", () => {
   test("navigation reaches every section", async ({ page }) => {

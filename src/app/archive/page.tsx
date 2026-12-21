@@ -6,6 +6,7 @@ export const metadata: Metadata = {
   title: "Archive",
   description: "AK's work by year and event: Goodwood, Formula One and Ultrace, 2024–2026.",
   alternates: { canonical: "/archive" },
+  openGraph: { url: "/archive" },
 };
 
 export default function ArchivePage() {

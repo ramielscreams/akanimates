@@ -36,12 +36,24 @@
 .links button {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   min-height: var(--hit);
+  min-width: var(--hit);
   color: var(--c-text-2);
+  transition:
+    color var(--d-fast) var(--ease),
+    background-color var(--d-fast) var(--ease),
+    transform var(--d-fast) var(--ease);
 }
 
 .links a:hover {
   color: var(--c-text);
+}
+
+.links a:active,
+.links button:active {
+  transform: scale(var(--press-scale));
+  transition-duration: var(--d-press);
 }
 
 .links .primary {

@@ -26,11 +26,18 @@
   padding-inline: var(--s-3);
   color: var(--c-text-2);
   font-size: var(--t-small);
-  transition: color var(--d-fast) var(--ease);
+  transition:
+    color var(--d-fast) var(--ease),
+    opacity var(--d-fast) var(--ease);
 }
 
 .links a:hover {
   color: var(--c-text);
+}
+
+.links a:active {
+  opacity: var(--press-dim);
+  transition-duration: var(--d-press);
 }
 
 /* Landing page: the original fixed, bottom-left Privacy link (8a6d9a8). */
@@ -55,9 +62,16 @@
   text-transform: uppercase;
   color: rgb(180 174 183 / 0.78);
   pointer-events: auto;
-  transition: color var(--d-fast) var(--ease);
+  transition:
+    color var(--d-fast) var(--ease),
+    opacity var(--d-fast) var(--ease);
 }
 
 .landing a:hover {
   color: var(--c-text);
+}
+
+.landing a:active {
+  opacity: var(--press-dim);
+  transition-duration: var(--d-press);
 }

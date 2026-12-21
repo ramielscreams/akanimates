@@ -70,12 +70,19 @@
   --focus-ring: 2px solid var(--c-soft);
   --focus-offset: 3px;
 
-  /* Motion */
-  --d-fast: 160ms;
-  --d-base: 280ms;
+  /* Motion: one vocabulary for every interaction. Native CSS transitions only; they retarget mid-flight, so no
+     state ever waits for an animation and navigation is never delayed. No springs, bounces or large scaling. */
+  --d-press: 90ms; /* press-in: immediate; release uses the element's normal (slower) transition */
+  --d-fast: 160ms; /* hover colour/opacity, arrows */
+  --d-base: 280ms; /* indicators, reveals */
+  --d-slow: 420ms; /* larger surfaces: image zoom, tile lift */
   --d-rotate: 740ms;
-  --ease: cubic-bezier(0.2, 0, 0, 1);
-  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease: cubic-bezier(0.2, 0, 0, 1); /* standard */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1); /* entering / settling */
+  --press-scale: 0.96; /* small controls (round buttons, Menu) */
+  --press-scale-surface: 0.985; /* large tappable surfaces (tiles) */
+  --press-dim: 0.7; /* text links while pressed */
+  --nudge: 0.18rem; /* directional arrow travel on hover */
   /* Archive drum: long enough to watch the panels travel, decelerating like a heavy wheel. */
   --d-drum: 860ms;
   --ease-drum: cubic-bezier(0.25, 0.9, 0.3, 1);
@@ -83,9 +90,14 @@
 
 @media (prefers-reduced-motion: reduce) {
   :root {
+    --d-press: 1ms;
     --d-fast: 1ms;
     --d-base: 1ms;
+    --d-slow: 1ms;
     --d-rotate: 120ms;
+    --press-scale: 1;
+    --press-scale-surface: 1;
+    --nudge: 0;
     --d-drum: 1ms;
   }
 }

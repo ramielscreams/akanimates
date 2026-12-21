@@ -1,6 +1,6 @@
 # AKANIMATES — production tracker and release report
 
-Branch `production/december-2026` (from `master` @ `c2b71e6`). Last updated 2026-12-20.
+Branch `production/december-2026` (from `master` @ `c2b71e6`). Last updated 2026-12-21.
 Status: **implementation complete and verified locally; not pushed, not deployed** (see §9 "Needs AK").
 
 ## 1. Summary
@@ -42,6 +42,32 @@ Two directives were delivered on this branch:
      landscape: no scrolling, no overflow.
    - **Archive persistence** (see §3): the archive pins while the visitor scrolls through one stretch per year.
    - **Visualization previews** (see §3a): per-project segments, recovered where they were good, re-chosen where not.
+6. **Final engineering, HIG and production pass** (2026-12-21):
+   - **Codex as main engineer for audits:** four focused passes (A lifecycle/media, B routes/SEO/config,
+     C album lightbox/URL state, D independent final review) plus Claude's integration, visual and HIG work.
+     Their findings and fixes are listed in §4.
+   - **Motion system:** reusable tokens in `globals.css` (`--d-press`, `--d-fast`, `--d-base`, `--d-slow`, `--ease`,
+     `--ease-out`, `--press-scale`, `--press-scale-surface`, `--press-dim`, `--nudge`). The patterns come from
+     Radix, React Aria, Motion and Codrops, but each one is written in native CSS. Press-in on `:active` (fast in,
+     normal release). A hover preview of the header's selection rule, which then grows to full strength on the
+     current page. Directional arrow nudges, colour/opacity fades, and the phone Menu panel opening from its button
+     (`@starting-style`). No animation dependency was added: every pattern is a few lines of CSS, and Motion or
+     React Aria would add client JS to every page. Rejected: springs, bounces, magnetic effects, text scrambling,
+     large scaling. Reduced motion zeroes durations, press scales and nudges.
+   - **Landing loader** (functional placeholder; final design open):
+     - **Timing:** `initial-load.ts` keeps the loader up only on the first document load of `/`, until the
+       photograph decodes and fonts are ready. There is no minimum duration and a 4 s ceiling.
+     - **Look:** `landing-loader.tsx` and its stylesheet: a brand-colour veil with a thin soft-purple progress line,
+       fading out over the photograph.
+     - **Never replays:** in-app navigation to `/` never shows it.
+     - **Failure-safe:** a failed photo still reveals the page, and without JavaScript the veil lifts by itself.
+     - **Accessibility:** it is aria-hidden and never takes pointer input.
+     - **Measured:** lifts ~0.8 s after a local production load; mobile LCP of `/` unchanged (0.96 s).
+   - **HIG / WCAG pass:** every route checked at 375 and 1440 px for targets < 44 px, focus visibility and axe
+     (WCAG 2.2 AA + best practice): 0 axe violations. Short links (About's "Stills", 404 links) and the album's
+     next-album link (39 px tall on phones) now meet 44 px. The Menu button shows its open state.
+   - **History:** AI attribution trailers removed from this branch's unpublished commits; disabled for the project in
+     `.claude/settings.json` (see §11).
 
 Information architecture: `/` Home · `/stills` (+ `/stills/[album]`) · `/archive` · `/visualization` · `/about` ·
 `/privacy` · custom 404, loading and error states.
@@ -138,6 +164,28 @@ Current content: 2026 — Goodwood, Formula One, F40 album · 2025 — Ultrace, 
 | P2 | Legacy event URLs landed on the archive without the year | redirects now go to `/?year=:year#archive` |
 | P3 | Archive cards wrapped at ultrawide; oversized mobile thumbs (visual review) | wider card minimum, fluid thumb width |
 
+Final pass (2026-12-21):
+
+| Sev | Finding (source) | Resolution |
+|---|---|---|
+| High | Video player read `document` during server prerender (Codex A) | server-safe guard |
+| Medium | Off-screen hover tile could still start its preview after the intent delay (Codex A) | pending intent tracked per tile and cancelled by the IntersectionObserver |
+| Medium | Sitemap without `lastModified`; inconsistent OG URLs, no Twitter image (Codex B) | fixed in `sitemap.ts`, route metadata, `layout.tsx` |
+| Medium | CSP covered only framing; `X-Powered-By` sent (Codex B) | full static CSP (`'unsafe-eval'` only in development), `poweredByHeader: false` |
+| Low | `/_next/static` not marked immutable (Codex B) | one-year immutable cache |
+| Low | Space/K on a focused seek or volume slider triggered player shortcuts (Codex A) | ignored while a slider has focus |
+| Low | Player "Try again" reloaded but never played (Codex A) | reload, then play |
+| P2 | Album pages preloaded the whole first row (Codex C) | only the first photo |
+| P2 | Lightbox focus target depended on browser heuristics (Codex C) | dialog focused after `showModal()` |
+| P3 | Lightbox arrow keys also scrolled the page (Codex C) | `preventDefault` |
+| P3 | Targets under 44 px: About/404 short links, album next link on phones (HIG scan) | `min-width`/`min-height: var(--hit)` |
+| P3 | `typedRoutes` (added by Codex B) broke type checking of string links | removed (not needed) |
+| — | Two flaky tests: sitemap URL format, scroll read during a smooth scroll | tests corrected |
+
+Reviewed with no defect found (Codex C): album page params/metadata/preload, `url-state.ts` (hydration-safe; `replace`
+keeps Next's `history.state`, so Back/Forward scroll restoration works), `stills.ts` derivations, Privacy's own
+stylesheet, error boundary retry, 404 links, redirect loops.
+
 Not adopted: Codex's suggestion to remove horizontal-wheel year turning — the directive asks for trackpad support,
 vertical scrolling is never captured, and tests prove it. Final independent Codex review (fresh context, HEAD
 `03b9e1f`): **no verified defects; "release-ready from a code standpoint."**
@@ -170,7 +218,7 @@ vertical scrolling is never captured, and tests prove it. Final independent Code
 \* includes committed merge-conflict duplicates. Non-media growth since the rebuild is tests (+4 files) and the
 archive/error/url-state modules.
 
-## 7. Verification (measured 2026-12-20, fresh production build)
+## 7. Verification (measured 2026-12-21, fresh production build)
 
 | Check | Result |
 |---|---|
@@ -178,8 +226,10 @@ archive/error/url-state modules.
 | `npm run lint` (src, tests, scripts) | pass |
 | `npm run build` | pass — all routes static/SSG |
 | `npm run test:unit` | 3/3 pass |
-| `npx playwright test` — desktop Chromium, Firefox, WebKit; Pixel 7, iPhone 14 emulation | **239 passed, 36 skipped** (touch-only, hover-only, or H.264 in Playwright's Windows WebKit), 0 failed |
+| `npx playwright test` — desktop Chromium, Firefox, WebKit; Pixel 7, iPhone 14 emulation | **261 passed, 39 skipped** (touch-only, hover-only, or H.264 in Playwright's Windows WebKit), 0 failed |
 | axe-core WCAG 2.0/2.1/2.2 A+AA on `/`, `/visualization`, `/about`, `/privacy`, an album | 0 violations, all 5 projects |
+| axe + best practice, 44 px targets, focus rings: every route at 375 and 1440 px | 0 violations; targets fixed (see §4) |
+| Production console on every route (CSP) | no errors |
 | Horizontal overflow, live resize 320–2560 px | none |
 | Security headers, 206 byte ranges, media cache header | tested |
 | `npm audit` | 0 vulnerabilities |
@@ -190,12 +240,12 @@ Lab metrics (`docs/lab-metrics.json`; local `next start`, Chromium; mobile = Pix
 
 | Route | Mobile LCP | Desktop LCP | CLS | Transfer (mobile) |
 |---|---|---|---|---|
-| `/` Home | 0.91 s | 0.17 s | 0 | 398 KB |
-| `/stills` | 1.54 s (1.5–2.0 across runs) | 0.20 s | 0 | 537 KB |
-| `/archive` | 1.10 s | 0.17 s | 0 | 483 KB (all years' thumbnails now load with the page) |
-| `/visualization` | 1.36 s | 0.17 s | 0 | 340 KB |
-| `/stills/clk-gtr` | 1.92 s | 0.14 s | 0 | 584 KB |
-| `/about` | 0.91 s | 0.10 s | 0 | 274 KB |
+| `/` Home | 0.96 s | 0.16 s | 0 | 406 KB |
+| `/stills` | 1.61 s (1.5–2.0 across runs) | 0.19 s | 0 | 544 KB |
+| `/archive` | 1.10 s | 0.16 s | 0 | 489 KB (all years' thumbnails load with the page) |
+| `/visualization` | 1.35 s | 0.18 s | 0 | 346 KB |
+| `/stills/clk-gtr` | 1.88 s | 0.13 s | 0 | 589 KB |
+| `/about` | 1.07 s | 0.11 s | 0 | 280 KB |
 
 The archive's year cover is served at quality 50 (`images.qualities: [50, 75]`; it is shown dimmed behind the
 numeral). On `/stills` the first row of tiles is preloaded and phones receive the 828w variant (~2.2× density),
@@ -217,7 +267,9 @@ reviewed visually. Lighthouse and INP were not measured (no Lighthouse tooling i
   (the home page stays fully static).
 - Event entries are typographic (no event photography exists); album alt text is generic per photo.
 - First uncached request per image triggers AVIF encoding; hosting with a persistent image cache avoids repeats.
-- No CSP for scripts (Next's inline bootstrap would need per-request nonces, which would make every page dynamic).
+- The CSP allows inline scripts (`'unsafe-inline'`): Next's inline bootstrap would otherwise need per-request nonces,
+  which would make every page dynamic.
+- The landing loader's look is a placeholder by request; its final design is still open.
 
 ## 9. Needs AK (authorisation / input)
 
@@ -227,7 +279,19 @@ reviewed visually. Lighthouse and INP were not measured (no Lighthouse tooling i
 4. Optional: upright derived video copies for iPhone fullscreen; descriptive alt text per photograph.
 5. Confirm the brand kit — only the directive's palette was available (accessible tints `#6E9BEB` / `#E8667F` applied).
 
-## 10. Verdict
+## 10. Verdict (see also §11)
 
 **Ready to ship from a code, test and media-integrity standpoint.** Remaining steps are AK's: push/PR review,
 hosting choice and deployment.
+
+## 11. Git history (2026-12-21)
+
+All 17 earlier commits on this branch carried an automatic `Co-Authored-By: Claude …` trailer. This branch was never
+pushed: no remote branch contains these commits. So the trailers were removed with a message-only rewrite
+(`git filter-branch --msg-filter`) over `c2b71e6..HEAD`.
+- **Unchanged:** every commit's tree, author, author date, committer and committer date were verified identical
+  before and after.
+- **Backup:** the previous history is kept in the local branch `backup/production-before-attribution-cleanup`.
+- **Left alone:** `202bfb7` on `origin/master` also carries such a trailer. It is published history, so it was not
+  touched; rewriting it would need a force-push.
+- **Settings:** `.claude/settings.json` now disables commit and PR attribution for this project.

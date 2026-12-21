@@ -72,11 +72,19 @@
   letter-spacing: var(--tracking-label);
   text-transform: uppercase;
   color: var(--c-text);
-  transition: background-color var(--d-fast) var(--ease);
+  transition:
+    background-color var(--d-fast) var(--ease),
+    transform var(--d-fast) var(--ease);
 }
 
-.menuButton:hover {
+.menuButton:hover,
+.menuButton:has(+ .nav:popover-open) {
   background: var(--c-interface);
+}
+
+.menuButton:active {
+  transform: scale(var(--press-scale));
+  transition-duration: var(--d-press);
 }
 
 /* Narrow screens: the original Menu panel, anchored under the button at the top right. */
@@ -97,6 +105,18 @@
     border-radius: var(--r-2);
     background: rgb(11 7 16 / 0.96);
     box-shadow: var(--shadow-panel);
+    transform-origin: top right;
+    transition:
+      opacity var(--d-fast) var(--ease),
+      transform var(--d-fast) var(--ease-out);
+  }
+
+  /* Opens from under the Menu button (entry only; closing is immediate so it never lags a tap). */
+  @starting-style {
+    .nav:popover-open {
+      opacity: 0;
+      transform: translateY(-0.25rem) scale(0.98);
+    }
   }
 
   .nav:popover-open .link {
@@ -119,10 +139,13 @@
   letter-spacing: var(--tracking-label);
   text-transform: uppercase;
   color: var(--c-text-2);
-  transition: color var(--d-fast) var(--ease);
+  transition:
+    color var(--d-fast) var(--ease),
+    opacity var(--d-fast) var(--ease);
 }
 
-/* Selection marker: a short soft-purple rule under the current item, no boxes or fills. */
+/* Selection marker: a short soft-purple rule under the current item, no boxes or fills. Hover previews the same rule
+   at low strength, so pointing and selecting share one indicator that grows from the left. */
 .link::after {
   content: "";
   position: absolute;
@@ -130,9 +153,12 @@
   height: 1.5px;
   border-radius: 1px;
   background: var(--c-soft);
+  opacity: 0.45;
   transform: scaleX(0);
   transform-origin: left;
-  transition: transform var(--d-base) var(--ease-out);
+  transition:
+    transform var(--d-base) var(--ease-out),
+    opacity var(--d-base) var(--ease);
 }
 
 .link:hover,
@@ -140,8 +166,18 @@
   color: var(--c-text);
 }
 
-.link[aria-current]::after {
+.link:hover::after {
   transform: scaleX(1);
+}
+
+.link[aria-current]::after {
+  opacity: 1;
+  transform: scaleX(1);
+}
+
+.link:active {
+  opacity: var(--press-dim);
+  transition-duration: var(--d-press);
 }
 
 /* Home: the restored landing page has no bar; the AK mark is shown at its original landing size. */

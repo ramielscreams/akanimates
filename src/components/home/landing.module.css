@@ -67,11 +67,18 @@
   font-size: min((50cqi - var(--col-gap) / 2 - var(--num) - var(--num-gap)) / 3.45, 21vh, 13rem);
   line-height: 0.98;
   letter-spacing: 0.02em;
-  transition: color var(--d-fast) var(--ease);
+  transition:
+    color var(--d-fast) var(--ease),
+    opacity var(--d-fast) var(--ease);
 }
 
 .destinations a:hover {
   color: rgb(255 255 255 / 0.92);
+}
+
+.destinations a:active {
+  opacity: var(--press-dim);
+  transition-duration: var(--d-press);
 }
 
 .destinations a:focus-visible {

@@ -145,11 +145,21 @@
   border-radius: 50%;
   transition:
     background-color var(--d-fast) var(--ease),
-    opacity var(--d-fast) var(--ease);
+    opacity var(--d-fast) var(--ease),
+    transform var(--d-fast) var(--ease);
 }
 
 .step:hover:not(:disabled) {
   background: var(--c-interface);
+}
+
+.step:active:not(:disabled) {
+  transform: scale(var(--press-scale));
+  transition-duration: var(--d-press);
+}
+
+.year:active .yearLabel {
+  opacity: var(--press-dim);
 }
 
 .step:disabled {
@@ -330,7 +340,13 @@
   border-radius: var(--r-2);
   transition:
     border-color var(--d-fast) var(--ease),
-    background-color var(--d-fast) var(--ease);
+    background-color var(--d-fast) var(--ease),
+    transform var(--d-fast) var(--ease);
+}
+
+a.entry:active {
+  transform: scale(var(--press-scale-surface));
+  transition-duration: var(--d-press);
 }
 
 a.entry:hover {

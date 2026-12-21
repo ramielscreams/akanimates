@@ -15,10 +15,26 @@
   padding-inline: var(--s-2);
   color: var(--c-text-2);
   font-size: var(--t-small);
+  transition:
+    color var(--d-fast) var(--ease),
+    opacity var(--d-fast) var(--ease);
 }
 
 .back:hover {
   color: var(--c-text);
+}
+
+.back:hover svg {
+  transform: translateX(calc(var(--nudge) * -1));
+}
+
+.back svg {
+  transition: transform var(--d-fast) var(--ease-out);
+}
+
+.back:active {
+  opacity: var(--press-dim);
+  transition-duration: var(--d-press);
 }
 
 .back svg,
@@ -56,8 +72,11 @@
   align-items: center;
   gap: var(--s-3);
   width: fit-content;
+  min-height: var(--hit); /* the display face's tight line-height would leave a ~39px target on phones */
   font-size: var(--t-headline);
-  transition: color var(--d-fast) var(--ease);
+  transition:
+    color var(--d-fast) var(--ease),
+    opacity var(--d-fast) var(--ease);
 }
 
 .nextLink svg {
@@ -71,5 +90,10 @@
 }
 
 .nextLink:hover svg {
-  transform: translateX(0.12em);
+  transform: translateX(var(--nudge));
+}
+
+.nextLink:active {
+  opacity: var(--press-dim);
+  transition-duration: var(--d-press);
 }

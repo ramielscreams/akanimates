@@ -6,6 +6,7 @@ export const metadata: Metadata = {
   title: "Privacy",
   description: "Privacy information for the AKANIMATES portfolio website.",
   alternates: { canonical: "/privacy" },
+  openGraph: { url: "/privacy" },
 };
 
 // Keep in step with the code: update this notice if analytics, cookies, forms or embeds are ever added.

@@ -24,7 +24,8 @@ test.describe("chronological archive", () => {
   });
 
   test("years run newest first and each shows only its own collections", async ({ page }) => {
-    await page.goto("/archive");
+    // Clicks before hydration do nothing (server HTML); under a loaded test run that can take a moment.
+    await page.goto("/archive", { waitUntil: "networkidle" });
     await expect(tabs(page)).toHaveText(archiveYears.map((y) => y.year));
     await expectYear(page, newest);
     for (const year of archiveYears) {
@@ -105,6 +106,14 @@ test.describe("chronological archive", () => {
     await expectYear(page, newest);
 
     if (!isMobile(info.project.name)) {
+      // Let the smooth scroll started by the last swipe settle before measuring.
+      let last = -1;
+      await expect.poll(async () => {
+        const now = await page.evaluate(() => window.scrollY);
+        const settled = now === last;
+        last = now;
+        return settled;
+      }, { intervals: [150] }).toBe(true);
       const before = await page.evaluate(() => window.scrollY);
       await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
       // Vertical wheel input always scrolls the page (never captured). In the pinned layout the year then follows the

@@ -19,7 +19,10 @@ export const metadata: Metadata = {
     url: "/",
     images: [{ url: "/photos/film-red/f40laf_mc.jpg", width: 1080, height: 1440, alt: "Ferrari F40 and LaFerrari in red." }],
   },
-  twitter: { card: "summary_large_image" },
+  twitter: {
+    card: "summary_large_image",
+    images: [{ url: "/photos/film-red/f40laf_mc.jpg", alt: "Ferrari F40 and LaFerrari in red." }],
+  },
 };
 
 export const viewport: Viewport = { themeColor: "#050307", colorScheme: "dark" };

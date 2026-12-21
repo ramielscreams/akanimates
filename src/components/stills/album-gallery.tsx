@@ -19,7 +19,13 @@ export function AlbumGallery({ album }: { album: Album }) {
   const open = (i: number, trigger: HTMLElement) => {
     triggerRef.current = trigger;
     setIndex(i);
-    dialogRef.current?.showModal();
+    const dialog = dialogRef.current;
+    if (dialog && !dialog.open) {
+      dialog.showModal();
+      // Make the focus destination deterministic across browsers. The native dialog
+      // focus algorithm otherwise varies when the image has not rendered yet.
+      dialog.focus();
+    }
   };
   const step = (delta: number) => setIndex((i) => (i === null ? i : (i + delta + photos.length) % photos.length));
   const close = () => dialogRef.current?.close();
@@ -56,7 +62,7 @@ export function AlbumGallery({ album }: { album: Album }) {
                   aria-label={`View photograph ${i + 1} of ${photos.length} full screen`}
                   onClick={(e) => open(i, e.currentTarget)}
                 >
-                  <Image src={p.src} alt={p.alt} fill sizes={SIZES[row.kind]} preload={r === 0} className={styles.thumbImage} />
+                  <Image src={p.src} alt={p.alt} fill sizes={SIZES[row.kind]} preload={i === 0} className={styles.thumbImage} />
                 </button>
               );
             })}
@@ -67,6 +73,7 @@ export function AlbumGallery({ album }: { album: Album }) {
       <dialog
         ref={dialogRef}
         className={styles.lightbox}
+        tabIndex={-1}
         aria-label={`${albumLabel(album)} viewer`}
         onClose={() => {
           setIndex(null);
@@ -76,8 +83,14 @@ export function AlbumGallery({ album }: { album: Album }) {
           if (e.target === e.currentTarget) close();
         }}
         onKeyDown={(e) => {
-          if (e.key === "ArrowRight") step(1);
-          if (e.key === "ArrowLeft") step(-1);
+          if (e.key === "ArrowRight") {
+            e.preventDefault();
+            step(1);
+          }
+          if (e.key === "ArrowLeft") {
+            e.preventDefault();
+            step(-1);
+          }
         }}
       >
         <div

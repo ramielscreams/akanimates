@@ -90,6 +90,7 @@ export function VisualizationBrowser() {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const triggerRef = useRef<HTMLElement | null>(null);
   const intentRef = useRef<number>(0);
+  const intentSlugRef = useRef<string | null>(null);
   const pointerTypeRef = useRef("mouse");
   const previewTokenRef = useRef(0);
   const previewRef = useRef<PreviewState | null>(null);
@@ -107,6 +108,7 @@ export function VisualizationBrowser() {
 
   const stopPreview = useCallback(() => {
     window.clearTimeout(intentRef.current);
+    intentSlugRef.current = null;
     previewTokenRef.current += 1;
     previewRef.current = null;
     setPreview(null);
@@ -151,6 +153,7 @@ export function VisualizationBrowser() {
     stopPreview();
     if (reduceMotion) return;
     const begin = () => {
+      intentSlugRef.current = null;
       const token = previewTokenRef.current + 1;
       previewTokenRef.current = token;
       const next = { slug, token, mode };
@@ -158,11 +161,14 @@ export function VisualizationBrowser() {
       setPreview(next);
     };
     if (mode === "once") begin();
-    else intentRef.current = window.setTimeout(begin, HOVER_INTENT_MS);
+    else {
+      intentSlugRef.current = slug;
+      intentRef.current = window.setTimeout(begin, HOVER_INTENT_MS);
+    }
   };
 
   const stopPreviewIf = useCallback((slug: string) => {
-    if (previewRef.current?.slug === slug) stopPreview();
+    if (previewRef.current?.slug === slug || intentSlugRef.current === slug) stopPreview();
   }, [stopPreview]);
 
   useEffect(() => {

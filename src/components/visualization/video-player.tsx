@@ -70,8 +70,10 @@ export function VideoPlayer({ project }: { project: MotionProject }) {
     else (videoRef.current as WebkitVideo | null)?.webkitEnterFullscreen?.();
   };
 
-  // Client-only: the player mounts after hydration, inside the opened theater.
-  const canFullscreen = document.fullscreenEnabled || "webkitEnterFullscreen" in HTMLVideoElement.prototype;
+  // Client Components are prerendered by App Router, so browser globals need a server-safe guard.
+  const canFullscreen =
+    typeof document !== "undefined" &&
+    (document.fullscreenEnabled || "webkitEnterFullscreen" in HTMLVideoElement.prototype);
 
   // Backgrounding the tab pauses playback (resuming is left to the viewer).
   useEffect(() => {
@@ -87,6 +89,7 @@ export function VideoPlayer({ project }: { project: MotionProject }) {
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.metaKey || e.ctrlKey || e.altKey) return;
       const onSlider = e.target instanceof HTMLInputElement;
+      if (onSlider) return;
       const k = e.key.toLowerCase();
       if (k === " " || k === "k") {
         if (e.target instanceof HTMLButtonElement && k === " ") return; // let the focused button act
@@ -167,7 +170,9 @@ export function VideoPlayer({ project }: { project: MotionProject }) {
             onClick={() => {
               setFailed(false);
               setWaiting(true);
-              videoRef.current?.load();
+              const video = videoRef.current;
+              video?.load();
+              void video?.play().catch(() => setWaiting(false));
             }}
           >
             Try again

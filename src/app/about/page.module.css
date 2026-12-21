@@ -65,14 +65,22 @@
   display: inline-flex;
   align-items: center;
   min-height: var(--hit);
+  min-width: var(--hit); /* short words ("Stills") still get a full target */
   text-decoration: underline;
   text-decoration-color: var(--c-structure);
   text-underline-offset: 0.3em;
-  transition: text-decoration-color var(--d-fast) var(--ease);
+  transition:
+    text-decoration-color var(--d-fast) var(--ease),
+    opacity var(--d-fast) var(--ease);
 }
 
 .inline:hover {
   text-decoration-color: var(--c-soft);
+}
+
+.inline:active {
+  opacity: var(--press-dim);
+  transition-duration: var(--d-press);
 }
 
 .contact {

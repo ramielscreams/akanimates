@@ -104,9 +104,16 @@
   width: var(--hit);
   height: var(--hit);
   border-radius: 50%;
-  transition: background-color var(--d-fast) var(--ease);
+  transition:
+    background-color var(--d-fast) var(--ease),
+    transform var(--d-fast) var(--ease);
 }
 
 .control:hover {
   background: rgb(255 255 255 / 0.08);
+}
+
+.control:active {
+  transform: scale(var(--press-scale));
+  transition-duration: var(--d-press);
 }

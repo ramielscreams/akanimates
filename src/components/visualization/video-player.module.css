@@ -116,11 +116,18 @@
   width: var(--hit);
   height: var(--hit);
   border-radius: 50%;
-  transition: background-color var(--d-fast) var(--ease);
+  transition:
+    background-color var(--d-fast) var(--ease),
+    transform var(--d-fast) var(--ease);
 }
 
 .button:hover {
   background: rgb(255 255 255 / 0.1);
+}
+
+.button:active {
+  transform: scale(var(--press-scale));
+  transition-duration: var(--d-press);
 }
 
 .time {

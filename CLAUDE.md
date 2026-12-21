@@ -35,6 +35,11 @@ This Next version may differ from training data: check `node_modules/next/dist/d
 - Visualization previews: per-project `previewStart`/`previewEnd` live only in `src/data/visualization.ts` (3–5 s,
   chosen by inspecting frames; Turbo 41.8 s is AK's collision shot). One preview at a time; release media on stop.
 - Interactive targets ≥ 44px (`--hit`), visible focus (`--focus-ring`), respect `prefers-reduced-motion` via tokens.
+- Motion: native CSS with the motion tokens in `globals.css` (`--d-press…--d-slow`, `--press-*`, `--nudge`); no
+  animation dependencies, springs, bounces, magnetic/scramble effects or large scaling. Never delay navigation.
+- Landing loader: timing in `components/home/initial-load.ts`, look in `landing-loader.*` (placeholder design, keep
+  them separate). It must never replay on in-app navigation or impose a minimum duration.
+- Commits and PRs carry no AI attribution trailers or promotional footers (`.claude/settings.json` disables them).
 
 ## Checks
 `npx tsc --noEmit` · `npm run lint` · `npm run test:unit` · `npm run build` · `npx playwright test` (stop anything on
