@@ -354,7 +354,7 @@ hosting choice and deployment.
 
 ## 11. Git history (2026-12-21)
 
-Two message-only rewrites removed automated attribution (`Co-Authored-By: Claude …`, `Claude-Session: …`). Both used
+Two message-only rewrites removed automated co-author and session trailers. Both used
 `git filter-branch --msg-filter`; no file content changed.
 
 **Rewrite 1 (unpublished branch commits).** The 17 earlier commits of this branch carried the trailer. Backup:
