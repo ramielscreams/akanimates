@@ -357,7 +357,10 @@ export function ArchiveRolodex({ years, initialYear }: { years: ArchiveYear[]; i
                         />
                       </span>
                       <span className={styles.entryText}>
-                        <span className={styles.entryTitle}>{entry.title}</span>
+                        <span className={styles.entryTitle}>
+                          {entry.title}{" "}
+                          {entry.kind === "event" && <span className={styles.albumName}>{entry.album.title}</span>}
+                        </span>
                         <span className="label">
                           {y.year} · {albumPhotos(entry.album).length} photos
                         </span>

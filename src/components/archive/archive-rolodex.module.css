@@ -192,6 +192,13 @@
   }
 }
 
+/* Landscape tablets show three collections per row, so a year of four needs two rows: a smaller drum keeps it pinned. */
+@media (min-width: 900px) and (max-width: 1099px) and (max-height: 900px) {
+  .stage {
+    --w: min(32vw, max(15rem, calc((100svh - 25rem) * 1.5)));
+  }
+}
+
 .panel {
   grid-area: 1 / 1;
   position: relative;
@@ -389,6 +396,29 @@ a.entry:hover {
 
 .entryTitle {
   font-weight: 600;
+}
+
+/* An event's album, beside the event name where it fits and below it where it does not. */
+.albumName {
+  display: inline-block;
+  font-weight: 400;
+  font-size: var(--t-small);
+  color: var(--c-text-2);
+}
+
+/* Pinned phones stack every collection: compact rows keep four of them (and the drum) on one screen. */
+@media (max-width: 639px) {
+  .section:not([data-nofit]) .entries {
+    row-gap: var(--s-2);
+  }
+
+  .section:not([data-nofit]) .entry {
+    grid-template-columns: 3.5rem minmax(0, 1fr);
+  }
+
+  .section:not([data-nofit]) .thumb {
+    aspect-ratio: 1;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

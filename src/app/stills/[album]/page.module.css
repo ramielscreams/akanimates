@@ -1,5 +1,8 @@
 .crumbs {
   /* A 44px target that occupies only the eyebrow's line height. */
+  /* Above the title, whose tall line box would otherwise cover the link and take its clicks on wide screens. */
+  position: relative;
+  z-index: 1;
   margin-block: calc((1.2 * var(--t-label) - var(--hit)) / 2);
   margin-left: calc(var(--s-2) * -1);
 }

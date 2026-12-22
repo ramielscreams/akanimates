@@ -39,6 +39,15 @@ test.describe("pages", () => {
     });
   }
 
+  test("every page is readable in its first HTML, before any script", async ({ browser }) => {
+    const page = await (await browser.newContext({ javaScriptEnabled: false })).newPage();
+    for (const path of ["/stills", "/archive", "/visualization", "/about", "/privacy", ...albums.map((a) => `/stills/${a.slug}`)]) {
+      await page.goto(path, { waitUntil: "domcontentloaded" });
+      await expect(page.getByRole("heading", { level: 1 }), path).toBeVisible();
+    }
+    await page.context().close();
+  });
+
   test("unknown route returns a branded 404", async ({ page }) => {
     const response = await page.goto("/no-such-page");
     expect(response?.status()).toBe(404);
@@ -145,10 +154,40 @@ test.describe("landing loader", () => {
     });
     await page.goto("/", { waitUntil: "commit" });
     await expect(veil(page)).toHaveAttribute("data-state", "loading");
+    // Trace and marker share one path and one offset, so the dot always sits on the leading edge.
+    const layers = await veil(page).evaluate((el) =>
+      [...el.querySelectorAll("use")].slice(1).map((use) => {
+        const { animationName, animationDuration, strokeDashoffset } = getComputedStyle(use);
+        return { path: use.getAttribute("href"), animationName, animationDuration, strokeDashoffset };
+      }),
+    );
+    expect(layers).toHaveLength(2);
+    expect(layers[0]).toEqual(layers[1]);
+    expect(layers[0].animationDuration).toBe("4.4s"); // two 2.2 s laps: one draws, one clears
+    await expect(veil(page).locator(`path${layers[0].path}`)).toHaveAttribute("pathLength", "1");
+    // Only a fade that runs to its end reports transitionend; a veil that just vanishes does not.
+    await veil(page).evaluate((el) =>
+      el.addEventListener("transitionend", (e) => (e as TransitionEvent).propertyName === "opacity" && document.documentElement.setAttribute("data-faded", "")),
+    );
     release();
     await expect(veil(page)).toHaveAttribute("data-state", "ready");
+    await expect(page.locator("html")).toHaveAttribute("data-faded");
     await expect(veil(page)).toHaveCSS("visibility", "hidden");
     await expect(veil(page)).toHaveAttribute("aria-hidden", "true");
+  });
+
+  test("reduced motion shows a static outline", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.route(/f40laf_mc/, () => {}); // never answered: the loader stays up
+    await page.goto("/", { waitUntil: "commit" });
+    const layers = veil(page).locator("use");
+    await expect(layers.first()).toBeVisible();
+    for (const i of [1, 2]) await expect(layers.nth(i)).toHaveCSS("display", "none");
+    expect(await veil(page).evaluate((el) => el.querySelector("svg")!.getAnimations({ subtree: true }).length)).toBe(0);
+  });
+
+  test("the development preview is not part of a production build", async ({ page }) => {
+    expect((await page.goto("/loader-preview"))?.status()).toBe(404);
   });
 
   test("never replays on in-app navigation", async ({ page }) => {

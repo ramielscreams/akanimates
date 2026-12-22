@@ -17,7 +17,7 @@ are only `next`, `react` and `react-dom`. No backend, database, cookies or analy
 | `/visualization` | CGI films: hover/tap previews, `?project=<slug>` opens the player (shareable) |
 | `/about` | Biography and contact |
 | `/privacy` | Privacy notice |
-| 404, loading, error | Branded `not-found.tsx`, `loading.tsx`, `error.tsx` |
+| 404, error | Branded `not-found.tsx`, `error.tsx` |
 
 Home, Stills and Archive are **separate destinations** by design: Stills is the curated portfolio, Archive the
 chronological record. They share data (`src/data/stills.ts`) but never an interface — keep them apart.
@@ -44,8 +44,9 @@ and `opsz` grows its Latin file from ~120 KB to ~370 KB.
 Archive · Visualization · About). The header shows the AK logo only.
 
 **Landing loader**: `components/home/initial-load.ts` (when: only for the first document load of `/`, until the
-photograph and fonts are ready; 4 s ceiling, never a minimum) is separate from `landing-loader.tsx` +
-`.module.css` (how it looks — a placeholder; the final design is still open). It lifts by itself without JavaScript.
+photograph and fonts are ready; 4 s ceiling, never a minimum) is separate from `landing-loader.tsx`
+(the veil and its fade) and `monza-circuit.tsx` (the artwork: a lap of Monza, a prototype). To watch, pause or scrub a whole lap, run
+`npm run dev` and open `/loader-preview`; production builds do not contain that page. It lifts by itself without JavaScript.
 
 ```
 src/app/          routes, layout, globals.css (design tokens), sitemap, robots, icon
@@ -112,7 +113,7 @@ Work directly on `master`: one branch, one folder, focused local commits after t
 
 ## Deployment
 
-Not deployed yet. The step-by-step checklist (Vercel, GoDaddy DNS, the Google Workspace records to leave alone, checks
+Not deployed yet, and `vercel.json` keeps pushes from deploying. The step-by-step checklist (Vercel, GoDaddy DNS, the Google Workspace records to leave alone, checks
 after launch) is in `docs/PRODUCTION.md` §4. Security and cache headers come from `next.config.ts`; no environment
 variables are needed.
 

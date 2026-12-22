@@ -128,7 +128,8 @@ export const albums: Album[] = [
   },
   {
     slug: "mercedes-benz-ultrace",
-    title: "Mercedes-Benz Ultrace",
+    title: "Mercedes-Benz",
+    year: "2026",
     cover: { src: "/photos/stills-selection/mercedes-benz-ultrace.jpg", width: 1206, height: 2144, alt: "Mercedes-Benz race car windscreen and bodywork detail.", position: "65% 32%" },
     rows: [pair(ultrace[0], ultrace[1]), pair(ultrace[2], ultrace[3])],
   },
@@ -145,10 +146,11 @@ export const albumLabel = (album: Album) => [album.title, album.year].filter(Boo
 
 export type ArchiveEvent = { year: string; event: string; album?: string };
 
-/** Event archive (newest first). Groupings confirmed by AK; add `album` once event photography is published. */
+/** Event archive (newest first). Groupings confirmed by AK; `album` links an event to its photographs. */
 export const archive: ArchiveEvent[] = [
   { year: "2026", event: "Goodwood" },
   { year: "2026", event: "Formula One" },
+  { year: "2026", event: "Ultrace", album: "mercedes-benz-ultrace" },
   { year: "2025", event: "Ultrace" },
   { year: "2025", event: "Formula One" },
   { year: "2024", event: "Goodwood" },
@@ -173,5 +175,6 @@ export const archiveYears: ArchiveYear[] = [...new Set([...archive.map((e) => e.
       .filter((a) => a.year === year && !linked.has(a.slug))
       .map((a) => ({ title: a.title, kind: "album", album: a }));
     const entries = [...events, ...dated];
-    return { year, entries, cover: entries.find((e) => e.album)?.album?.cover };
+    // An album dated on its own represents the year before an event's album does.
+    return { year, entries, cover: [...dated, ...events].find((e) => e.album)?.album?.cover };
   });

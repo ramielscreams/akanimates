@@ -11,6 +11,7 @@ This Next version may differ from training data: check `node_modules/next/dist/d
 ## Git workflow (AK, 2026-12-22)
 - Develop directly on local `master`, in this one folder. No other branches or worktrees unless AK authorises them.
 - Commit locally in focused commits with descriptive messages, after the relevant checks pass. AK is the author.
+- Never deploy: no `vercel`, `vercel deploy` or `--prod`. `vercel.json` keeps Git deployments off until AK approves launch.
 - Never push, force-push or change anything on GitHub (branches, PRs, settings) without AK's explicit authorisation.
 - No AI attribution in commits or PRs: no trailers, no footers (`.claude/settings.json` disables them).
 
@@ -45,6 +46,8 @@ This Next version may differ from training data: check `node_modules/next/dist/d
 
 ## Conventions
 - Every photograph has its own alt text in `src/data/stills.ts`, describing only what is visible (tested).
+- No root `loading.tsx`: every route is static, and its Suspense boundary makes React ship any page over 12.8 KB hidden until
+  scripts run (tested in `tests/site.spec.ts`).
 - Page metadata spreads `openGraph` from `src/data/site.ts`; Next replaces a parent's `openGraph`, it does not merge it.
 - CGI masters are horizontal footage stored rotated in 720x1280 frames: display by rotating -90deg inside a
   `container-type: size` box (see `video-player.module.css`). Never re-encode to "fix" orientation.
@@ -59,8 +62,8 @@ This Next version may differ from training data: check `node_modules/next/dist/d
 - Interactive targets ≥ 44px (`--hit`), visible focus (`--focus-ring`), respect `prefers-reduced-motion` via tokens.
 - Motion: native CSS with the motion tokens in `globals.css` (`--d-press…--d-slow`, `--press-*`, `--nudge`); no
   animation dependencies, springs, bounces, magnetic/scramble effects or large scaling. Never delay navigation.
-- Landing loader: timing in `components/home/initial-load.ts`, look in `landing-loader.*` (placeholder design, keep
-  them separate). It must never replay on in-app navigation or impose a minimum duration.
+- Landing loader: timing in `components/home/initial-load.ts`, veil in `landing-loader.*`, artwork in
+  `monza-circuit.*` (prototype; keep the three separate). Dev-only preview: `/loader-preview` (`page.dev.tsx`). It must never replay on in-app navigation or impose a minimum duration.
 
 ## Checks
 `npx tsc --noEmit` · `npm run lint` · `npm run test:unit` · `npm run build` · `npx playwright test` (stop anything on

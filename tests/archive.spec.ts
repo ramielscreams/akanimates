@@ -1,5 +1,5 @@
 import { expect, type Page, test } from "@playwright/test";
-import { archiveYears } from "../src/data/stills";
+import { archive as archiveEvents, archiveYears } from "../src/data/stills";
 
 const isMobile = (name: string) => name.startsWith("mobile");
 const newest = archiveYears[0];
@@ -33,6 +33,33 @@ test.describe("chronological archive", () => {
       await expectYear(page, year);
       if (year !== newest) await expect(page).toHaveURL(new RegExp(`[?&]year=${year.year}`));
     }
+  });
+
+  test("Ultrace 2026 links to Mercedes-Benz once and the album links back", async ({ page }) => {
+    await page.goto("/archive?year=2026");
+    const link = archive(page).locator('a[href="/stills/mercedes-benz-ultrace"]');
+    await expect(link).toHaveCount(1);
+    await expect(link).toHaveAccessibleName(/Ultrace\s*Mercedes-Benz\s*2026 · 4 photos/i);
+    await link.click();
+    await expect(page).toHaveURL(/\/stills\/mercedes-benz-ultrace$/);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Mercedes-Benz");
+    const back = page.getByRole("navigation", { name: "Breadcrumb" }).getByRole("link");
+    await expect(back).toHaveText("Ultrace 2026");
+    await expect(back).toHaveAttribute("href", "/archive?year=2026");
+    await back.click();
+    await expect(page).toHaveURL(/\/archive\?year=2026$/);
+    await expectYear(page, newest);
+  });
+
+  test("no year lists an entry twice, and every event album exists and carries its event's year", () => {
+    for (const { year, entries } of archiveYears) {
+      const keys = entries.map((e) => `${e.kind} ${e.title}`);
+      expect(new Set(keys).size).toBe(keys.length);
+      for (const { album } of entries) if (album) expect(album.year).toBe(year);
+    }
+    const linked = archiveYears.flatMap((y) => y.entries.flatMap((e) => (e.album ? [e.album.slug] : [])));
+    expect(new Set(linked).size).toBe(linked.length);
+    for (const e of archiveEvents) if (e.album) expect(linked).toContain(e.album);
   });
 
   test("album entries link to their album; the drum exposes nothing to assistive tech", async ({ page }) => {
@@ -122,7 +149,7 @@ test.describe("chronological archive", () => {
   });
 
   test("previous/next controls clamp and survive rapid input", async ({ page }) => {
-    await page.goto("/archive");
+    await page.goto("/archive", { waitUntil: "networkidle" }); // clicks before hydration do nothing
     const older = archive(page).getByRole("button", { name: "Older year" });
     const newer = archive(page).getByRole("button", { name: "Newer year" });
     await expect(newer).toBeDisabled();
@@ -202,6 +229,18 @@ test.describe("chronological archive", () => {
       for (let i = 0; i < 12; i++) list.append(list.children[0].cloneNode(true));
     });
     await expect.poll(cutOff, { message: "12 more events" }).toBeLessThanOrEqual(1);
+  });
+
+  test("phones and tablets in the usual sizes keep the pinned archive", async ({ page }, info) => {
+    test.skip(isMobile(info.project.name), "resizes the desktop window through every size");
+    for (const [width, height] of [[360, 740], [390, 844], [412, 785], [430, 932], [820, 1180], [1024, 768]]) {
+      await page.setViewportSize({ width, height });
+      await page.goto("/archive", { waitUntil: "networkidle" });
+      const section = archive(page);
+      // Pinned, and the whole year still fits: the frame is no taller than the screen.
+      await expect(section, `${width}x${height}`).not.toHaveAttribute("data-nofit");
+      expect(await section.evaluate((el) => el.firstElementChild!.scrollHeight - window.innerHeight), `${width}x${height}`).toBeLessThanOrEqual(1);
+    }
   });
 
   test("every year tab is a full-size touch target", async ({ page }) => {

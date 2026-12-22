@@ -1,0 +1,57 @@
+.circuit {
+  width: min(30rem, 72vw, 110svh);
+  height: auto;
+  stroke-width: 3;
+  stroke-linejoin: round;
+}
+
+.outline {
+  stroke: var(--c-interface);
+}
+
+.startLine {
+  stroke: var(--c-text-2);
+  stroke-width: 2;
+}
+
+/* Dashes on a path of length 1: the trace is a dash one lap long, the marker a zero-length dash with a round cap (a dot).
+   Moving both by the same offset keeps the dot exactly on the leading edge. */
+.trace {
+  stroke: var(--c-text);
+  stroke-dasharray: 1;
+}
+
+.marker {
+  stroke: var(--c-signal);
+  stroke-width: 12;
+  stroke-linecap: round;
+  stroke-dasharray: 0 1;
+}
+
+/* Two laps per cycle: the first draws the trace, the second clears it from the start line on, so nothing ever jumps. */
+.trace,
+.marker {
+  animation: lap calc(2 * var(--d-lap)) linear infinite;
+}
+
+@keyframes lap {
+  from {
+    stroke-dashoffset: 1;
+  }
+
+  to {
+    stroke-dashoffset: -1;
+  }
+}
+
+/* Reduced motion: the static outline alone, so it is drawn a step brighter. */
+@media (prefers-reduced-motion: reduce) {
+  .outline {
+    stroke: var(--c-soft);
+  }
+
+  .trace,
+  .marker {
+    display: none;
+  }
+}

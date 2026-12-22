@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { AlbumGallery } from "@/components/stills/album-gallery";
 import { openGraph } from "@/data/site";
-import { albumLabel, albumPhotos, albums, getAlbum } from "@/data/stills";
+import { albumLabel, albumPhotos, albums, archive, getAlbum } from "@/data/stills";
 import styles from "./page.module.css";
 
 type Props = { params: Promise<{ album: string }> };
@@ -32,17 +32,18 @@ export default async function AlbumPage({ params }: Props) {
   const index = albums.indexOf(album);
   const next = albums[(index + 1) % albums.length];
   const count = albumPhotos(album).length;
+  const event = archive.find((item) => item.album === album.slug);
 
   return (
     <main id="main" tabIndex={-1} className="wrap page">
       <header className="page-header">
         {/* The breadcrumb takes the eyebrow's place, so the title sits where every interior page's title sits. */}
         <nav aria-label="Breadcrumb" className={styles.crumbs}>
-          <Link href="/stills" className={`label ${styles.back}`}>
+          <Link href={event ? `/archive?year=${event.year}` : "/stills"} className={`label ${styles.back}`}>
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" strokeWidth="1.75" />
             </svg>
-            Stills
+            {event ? `${event.event} ${event.year}` : "Stills"}
           </Link>
         </nav>
         <h1 className="display page-title">{album.title}</h1>

@@ -10,24 +10,21 @@ the earlier 43.25 only loosely.
 
 | Area | Score | Not yet at 1 |
 |---|---|---|
-| Creative and visual (8) | 7 | Loading-screen design: awaiting AK (0) |
+| Creative and visual (8) | 7 | Loading-screen design: Monza prototype built, awaiting AK's review (0) |
 | Portfolio content (8) | 6 | Event photography: missing (0) · album dates and placement (0.5) · film descriptions (0.5) |
 | Engineering (10) | 9.5 | Real Safari (0.75) · iPhone full screen on a real iPhone (0.75) |
 | Accessibility and performance (8) | 7.5 | Screen-reader pass (0.75) · field Core Web Vitals (0.75, need visitors) |
 | Production infrastructure (11) | 6.25 | Hosting, domain, HTTPS, monitoring: awaiting deployment (0 each) · caching, video ranges and rollback on the live host (0.75 each) |
 | SEO (9) | 8.75 | Structured data not checked in Google's Rich Results test (0.75) |
 
-**Launch blockers:** a hosting account; the domain switch.
+**Launch blockers:** a Vercel project (none exists, see §4); the domain switch.
 
 ## 2. Needs AK
 
 1. ~~Permission~~ Confirmed by AK on 2026-12-22: every photograph and film on the site may be public. Ask again for new media.
-2. **`mercedes-benz-ultrace`** (4 photographs): which year, and should it appear in Archive, Stills or both? Nothing in the
-   files or pictures gives a date. Today it is reachable only through "Next album" and the sitemap.
-3. **CLK GTR:** passes under its wiper read "Ultrace 2026" (`clk-gtr-02`), but the confirmed events have no Ultrace 2026.
-   Should that event be added and the album linked to it?
-4. **Loading screen:** the current one works and is a placeholder.
-5. **Hosting:** approve the plan in §4.
+2. **Loading screen:** review the Monza lap (§7, Loader). Run `npm run dev` and open `/loader-preview` to watch, pause or scrub it.
+3. **CLK GTR** stays in Stills only (AK, 2026-12-22), although `clk-gtr-02` shows passes printed "Ultrace 2026".
+4. **Vercel:** approve creating the project and choose the plan (§4).
 
 ## 3. Content audit
 
@@ -35,8 +32,9 @@ the earlier 43.25 only loosely.
 |---|---|
 | Albums | 7, with 48 photographs. Every file is used, every reference resolves, every cover exists |
 | Descriptions (alt text) | All 48 written from the pictures on 2026-12-22, one each (tested). AK should check the car names |
+| Events with photographs | 2026 Ultrace → Mercedes-Benz (4). The slug and folder stay `mercedes-benz-ultrace` |
 | Events without photographs | 2026 Goodwood, 2026 Formula One, 2025 Ultrace, 2025 Formula One, 2024 Goodwood, 2024 Ultrace |
-| Albums without a year | SF90XX, CLK GTR, 993, Tailshots, Mercedes-Benz Ultrace (not in Archive for that reason) |
+| Albums without a year | SF90XX, CLK GTR, 993, Tailshots (not in Archive for that reason) |
 | Event dates | Year only; no days or places are recorded |
 | Films | 10, each with poster, title and checked preview. No year, role, software or description |
 | Unused original | `photos/film-red/mc12_mc.jpg` (protected, kept) |
@@ -47,41 +45,53 @@ Year and event links are one line each in `src/data/stills.ts` once AK confirms 
 ## 4. Deployment checklist
 
 **Today:** the domain is registered at GoDaddy until 2027-06-21, with GoDaddy nameservers. `@` points to GoDaddy's website builder
-(`13.248.243.5`, `76.223.105.230`) and `www` is a CNAME to `@`. Two Vercel projects from July 2026 (`akanimates`,
-`akanimates-qgcc`, team `ak-animates`) have only inactive deployments.
+(`13.248.243.5`, `76.223.105.230`) and `www` is a CNAME to `@`. The Vercel team `ak-animates` (Hobby) has **no projects**: AK deleted
+`akanimates` and `akanimates-qgcc` on 2026-07-23. `akanimates.com` was added to the team on 2026-12-22 but is not assigned to a
+project, and DNS is unchanged. The local folder is not linked (`vercel link` would have created a project).
 
 **Hosting: Vercel** (runs this Next.js version without an adapter; image optimisation, CDN, video ranges and HTTPS included).
 - Hobby is free, for non-commercial personal use only: 100 GB transfer and 5,000 image transformations a month. A portfolio
   that wins paid work may count as commercial; Pro is $20 a month with 1 TB. Check current terms before choosing.
 - Size: 90 MB of media, 72 MB of it film (4–12 MB each). A visit without films is about 2 MB; 100 GB is roughly 14,000 film plays.
-- Alternatives: Cloudflare Workers needs an adapter and paid image resizing; a VPS needs Node 20.9+, an HTTPS proxy
+- Alternatives: Cloudflare Workers needs an adapter and paid image resizing; a VPS needs Node 22+, an HTTPS proxy
   that passes `Range`, and a persistent `.next/cache`.
 
 **Before**
 1. [x] Publishing permission confirmed (§2 item 1).
 2. [ ] In GoDaddy, export or photograph every DNS record. Keep the two addresses above: they are the way back.
-3. [ ] Import the repository in Vercel (or reuse `akanimates` and delete the duplicate). Preset Next.js, branch `master`,
-   Node 20 or newer. **No environment variables are needed.**
-4. [ ] Test the `*.vercel.app` address with the list under "After".
+3. [ ] Push `master` first, so that `vercel.json` (`git.deploymentEnabled: false`) is on GitHub before Vercel is connected to it.
+   Pushes then never deploy, on any branch.
+4. [ ] Create and link the project **without deploying**. Do not use "Import project" in the dashboard: it deploys at once.
+   1. `vercel project add akanimates --scope ak-animates`
+   2. `vercel link --yes --project akanimates --scope ak-animates` (writes `.vercel/`, which Git ignores)
+   3. `vercel git connect` (`ramielscreams/akanimates`)
+   4. In Settings check: framework Next.js (`vercel.json` sets it), root directory `./`, production branch `master`, Node 22 or newer (Vercel no longer
+      builds on Node 20). **No environment variables are needed.**
+
+**Launch (only when AK says so)**
+5. [ ] `vercel deploy` makes a preview from this folder. Test it with the list under "After". (Vercel may label a
+   project's very first deployment production; that is harmless while no domain is assigned.)
+6. [ ] `vercel deploy --prod` publishes it. To deploy on every push to `master` instead, set `deploymentEnabled` to
+   `{ "*": false, "master": true }` in `vercel.json` and push.
 
 **Domain** (stay on GoDaddy's nameservers)
-5. [ ] In Vercel, add `akanimates.com` and `www.akanimates.com` (redirecting to the first). Use the exact values Vercel shows.
-6. [ ] In GoDaddy, disconnect the domain from the website builder, then change only the `A` record of `@` and the `CNAME` of `www`.
-7. [ ] **Do not touch the Google Workspace records:** `MX` `smtp.google.com`, `TXT` `google-site-verification=…`,
+7. [ ] In Vercel, add `akanimates.com` and `www.akanimates.com` (redirecting to the first). Use the exact values Vercel shows.
+8. [ ] In GoDaddy, disconnect the domain from the website builder, then change only the `A` record of `@` and the `CNAME` of `www`.
+9. [ ] **Do not touch the Google Workspace records:** `MX` `smtp.google.com`, `TXT` `google-site-verification=…`,
    `TXT` `google._domainkey` (DKIM), `TXT` `_dmarc`. Do not move the nameservers.
-8. [ ] Send and receive one email afterwards.
+10. [ ] Send and receive one email afterwards.
 
 Separate email issue: the domain has **no SPF record** while DMARC is set to quarantine. Mail passes through DKIM alone.
 Google's documented value is `v=spf1 include:_spf.google.com ~all` (add `include:` entries for any other sender first).
 
 **After**
-9. [ ] `/`, `/stills`, `/archive?year=2024`, `/visualization?project=turbo`, `/stills/clk-gtr`, `/work?mode=cgi` (redirect),
+11. [ ] `/`, `/stills`, `/archive?year=2024`, `/visualization?project=turbo`, `/stills/clk-gtr`, `/work?mode=cgi` (redirect),
    `/does-not-exist` (404), `/sitemap.xml`, `/robots.txt`; `http://` and `www` redirect to `https://akanimates.com`.
-10. [ ] Films seek (`206` responses); the second image request is a cache hit; security headers are present.
-11. [ ] On a real iPhone and in Safari: previews, player, full screen in both orientations, Archive scrolling, VoiceOver.
-12. [ ] Google Search Console (the domain already has a verification record): submit the sitemap. Rich Results test. Link
+12. [ ] Films seek (`206` responses); the second image request is a cache hit; security headers are present.
+13. [ ] On a real iPhone and in Safari: previews, player, full screen in both orientations, Archive scrolling, VoiceOver.
+14. [ ] Google Search Console (the domain already has a verification record): submit the sitemap. Rich Results test. Link
     previews in WhatsApp and LinkedIn.
-13. [ ] Monitoring: a free uptime check on `/` and Vercel's usage alerts. Field Core Web Vitals appear in Search Console after
+15. [ ] Monitoring: a free uptime check on `/` and Vercel's usage alerts. Field Core Web Vitals appear in Search Console after
     enough visits. Adding analytics would require changing the privacy page and the CSP.
 
 **Rollback:** promote the previous Vercel deployment (instant). For the domain, restore the two GoDaddy addresses (TTL one hour).
@@ -92,11 +102,12 @@ Google's documented value is `v=spf1 include:_spf.google.com ~all` (add `include
 |---|---|
 | `npx tsc --noEmit`, `npm run lint`, `npm run build` | pass; every page static |
 | `npm run test:unit` | 3 of 3 |
-| Playwright, 5 browser projects | 330 passed, 0 failed, 45 skipped by design (touch, keyboard or hover cases on the other kind of device; H.264 in Windows WebKit) |
+| Playwright, 5 browser projects | 358 passed, 0 failed, 47 skipped by design (touch, keyboard or hover cases on the other kind of device; H.264 in Windows WebKit) |
 | axe-core, WCAG 2.2 A and AA (in the suite) | 0 violations |
 | `npm run verify:media` | 75 originals, 0 problems |
+| Internal links | 16 pages, 200 links: none broken, no console or hydration errors |
 | `npm audit` | 0 vulnerabilities |
-| Codex, independent review of the changes | 3 medium findings, all fixed and tested |
+| Codex, independent reviews | 3 findings on the archive and player changes, 3 on the loader; all fixed and tested |
 
 Lighthouse 13.9 (lab; local server, simulated phone; these are not field data):
 
@@ -104,7 +115,7 @@ Lighthouse 13.9 (lab; local server, simulated phone; these are not field data):
 |---|---|---|---|---|
 | `/` | 100 | 0.9 s | 60 ms | 0 |
 | `/stills` | 99–100 (three runs) | 1.5 s | 80–140 ms | 0 |
-| `/archive` | 99 | 1.1 s | 130 ms | 0 |
+| `/archive` | 100 | 1.1 s | 60 ms | 0 |
 | `/visualization` | 100 | 1.1 s | 60 ms | 0 |
 | `/stills/clk-gtr` | 98 | 2.0 s | 120 ms | 0 |
 | `/about` | 98 | 0.9 s | 180 ms | 0 |
@@ -122,6 +133,8 @@ React and Next.js. Films: H.264 High, 0.4–1.9 Mbps, index at the start of the 
   so the practical risk is low.
 - The archive unpins, and scrolls normally, when a year's events do not fit the window: from about 5 events on a phone or
   8 on a 1440 × 900 screen (measured with up to 14).
+- Playwright can miss its 5 s limit when all browsers run at once on a fresh build. Rerun the affected browser on its own before
+  suspecting the site.
 - First request of each image size is slower while it is encoded; the host's image cache covers later ones.
 
 ## 7. Design decisions
@@ -132,7 +145,9 @@ React and Next.js. Films: H.264 High, 0.4–1.9 Mbps, index at the start of the 
 - **Stills** holds the six curated albums; Visualization is the reference layout for every interior page.
 - **iPhone full screen:** Apple's player would show the rotated masters sideways, so the site's own player fills the page
   instead. No upright copies of the films are needed.
-- **Loader:** `initial-load.ts` decides when (first load of `/` only, no minimum, 4 s ceiling); `landing-loader.*` decides the look.
+- **Loader:** `initial-load.ts` decides when (first load of `/` only, no minimum, 4 s ceiling); `landing-loader.*` is the veil
+  and its fade; `monza-circuit.*` is the artwork, an experiment to replace freely. One clockwise lap of Monza takes 2.2 s: the first
+  lap draws the white trace, the second clears it. The outline follows surveyed coordinates (MIT, `public/licenses`).
 - **Motion** is native CSS from tokens. Rejected: animation libraries, springs, bounces, magnetic and scramble effects.
 - **Typography:** `docs/TYPOGRAPHY.md`.
 
