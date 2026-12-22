@@ -2,7 +2,7 @@
 
 Last updated 2026-12-22. Work happens directly on `master`. **Not deployed:** akanimates.com still shows a GoDaddy site.
 
-## 1. Readiness: 44 of 54 (81%)
+## 1. Readiness: 45 of 54 (83%)
 
 1 = complete and verified · 0.75 = implemented, not verified where it matters (real devices, live host) · 0.5 = partly
 complete · 0 = missing, blocked or awaiting a decision. The items were regrouped on 2026-12-22, so compare the total with
@@ -11,19 +11,17 @@ the earlier 43.25 only loosely.
 | Area | Score | Not yet at 1 |
 |---|---|---|
 | Creative and visual (8) | 7 | Loading-screen design: awaiting AK (0) |
-| Portfolio content (8) | 5 | Event photography: missing (0) · publication permission: awaiting AK (0) · album dates and placement (0.5) · film descriptions (0.5) |
+| Portfolio content (8) | 6 | Event photography: missing (0) · album dates and placement (0.5) · film descriptions (0.5) |
 | Engineering (10) | 9.5 | Real Safari (0.75) · iPhone full screen on a real iPhone (0.75) |
 | Accessibility and performance (8) | 7.5 | Screen-reader pass (0.75) · field Core Web Vitals (0.75, need visitors) |
 | Production infrastructure (11) | 6.25 | Hosting, domain, HTTPS, monitoring: awaiting deployment (0 each) · caching, video ranges and rollback on the live host (0.75 each) |
 | SEO (9) | 8.75 | Structured data not checked in Google's Rich Results test (0.75) |
 
-**Launch blockers:** AK's confirmation that every photograph and film may be published; a hosting account; the domain switch.
+**Launch blockers:** a hosting account; the domain switch.
 
 ## 2. Needs AK
 
-1. **Permission.** Confirm everything on the site may be public. Check in particular: the ten films (their titles refer to
-   other people's work and brands: Evangelion, MF Ghost, Formula One), licence plates readable in `sf90xx-01`, `sf90xx-02`,
-   `f40-2025-03` and `f40-2025-04`, and sponsor liveries on the CLK GTR.
+1. ~~Permission~~ Confirmed by AK on 2026-12-22: every photograph and film on the site may be public. Ask again for new media.
 2. **`mercedes-benz-ultrace`** (4 photographs): which year, and should it appear in Archive, Stills or both? Nothing in the
    files or pictures gives a date. Today it is reachable only through "Next album" and the sitemap.
 3. **CLK GTR:** passes under its wiper read "Ultrace 2026" (`clk-gtr-02`), but the confirmed events have no Ultrace 2026.
@@ -60,7 +58,7 @@ Year and event links are one line each in `src/data/stills.ts` once AK confirms 
   that passes `Range`, and a persistent `.next/cache`.
 
 **Before**
-1. [ ] §2 item 1 confirmed.
+1. [x] Publishing permission confirmed (§2 item 1).
 2. [ ] In GoDaddy, export or photograph every DNS record. Keep the two addresses above: they are the way back.
 3. [ ] Import the repository in Vercel (or reuse `akanimates` and delete the duplicate). Preset Next.js, branch `master`,
    Node 20 or newer. **No environment variables are needed.**
