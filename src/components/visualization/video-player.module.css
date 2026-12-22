@@ -16,6 +16,16 @@
   border-radius: 0;
 }
 
+/* Full screen inside the page, for iPhone (no element fullscreen). Turning the phone fills the screen. */
+.stage[data-expanded] {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  aspect-ratio: auto;
+  height: 100dvh;
+  border-radius: 0;
+}
+
 .stage[data-idle] {
   cursor: none;
 }

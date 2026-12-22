@@ -143,6 +143,29 @@ test("closing a deep-linked player returns focus to that project's tile", async 
   await expect(page.getByRole("button", { name: "Play Turbo" })).toBeFocused();
 });
 
+test("without element fullscreen (iPhone) the player fills the page upright and collapses again", async ({ page }) => {
+  await page.addInitScript(() => Object.defineProperty(Document.prototype, "fullscreenEnabled", { configurable: true, get: () => false }));
+  await page.goto("/visualization?project=turbo");
+  const stage = page.getByRole("dialog").locator("div:has(> div > video)");
+  const toggle = page.getByRole("button", { name: "Toggle full screen" });
+  // Let the dialog's opening animation finish before measuring.
+  await page.getByRole("dialog").evaluate((d) => Promise.all(d.getAnimations().map((a) => a.finished)));
+  const before = (await stage.boundingBox())!;
+  await toggle.click();
+  const { width, height } = page.viewportSize()!;
+  await expect.poll(async () => stage.boundingBox()).toEqual({ x: 0, y: 0, width, height });
+  await expect(stage.locator("> div:has(video)")).toHaveCSS("transform", /^matrix\((-?0|-?\d\.\d+e-\d+), -1, 1,/); // still rotated -90deg
+  await expect(page.getByRole("button", { name: "Close player" })).toHaveCount(0); // covered controls take no focus
+  await toggle.click();
+  await expect.poll(async () => (await stage.boundingBox())!.height).toBeCloseTo(before.height, 0);
+  await toggle.click();
+  await page.keyboard.press("Escape"); // leaves full screen first, the player second
+  await expect.poll(async () => (await stage.boundingBox())!.height).toBeCloseTo(before.height, 0);
+  await expect(page.getByRole("button", { name: "Close player" })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("dialog")).toBeHidden();
+});
+
 test("the player pauses when the page is hidden", async ({ page }) => {
   await page.goto("/visualization?project=turbo");
   const video = page.getByRole("dialog").locator("video");

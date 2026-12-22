@@ -7,8 +7,6 @@ import styles from "./video-player.module.css";
 
 const HIDE_CONTROLS_MS = 2500;
 
-type WebkitVideo = HTMLVideoElement & { webkitEnterFullscreen?: () => void };
-
 const clock = (s: number) => {
   if (!Number.isFinite(s) || s < 0) return "0:00";
   return `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
@@ -28,6 +26,7 @@ export function VideoPlayer({ project }: { project: MotionProject }) {
   const [waiting, setWaiting] = useState(true);
   const [failed, setFailed] = useState(false);
   const [idle, setIdle] = useState(false);
+  const [expanded, setExpanded] = useState(false);
 
   useEffect(() => {
     // Opened by a click, so playback with sound is permitted; fall back to muted if a browser refuses.
@@ -66,14 +65,10 @@ export function VideoPlayer({ project }: { project: MotionProject }) {
   const toggleFullscreen = () => {
     if (document.fullscreenElement) void document.exitFullscreen();
     else if (document.fullscreenEnabled) void stageRef.current?.requestFullscreen().catch(() => undefined);
-    // iPhone has no element fullscreen: use the native player (shows the master as encoded).
-    else (videoRef.current as WebkitVideo | null)?.webkitEnterFullscreen?.();
+    // iPhone has no element fullscreen, and its native player would show the rotated master sideways: fill the page.
+    else setExpanded((e) => !e);
+    wake();
   };
-
-  // Client Components are prerendered by App Router, so browser globals need a server-safe guard.
-  const canFullscreen =
-    typeof document !== "undefined" &&
-    (document.fullscreenEnabled || "webkitEnterFullscreen" in HTMLVideoElement.prototype);
 
   // Backgrounding the tab pauses playback (resuming is left to the viewer).
   useEffect(() => {
@@ -88,18 +83,22 @@ export function VideoPlayer({ project }: { project: MotionProject }) {
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.metaKey || e.ctrlKey || e.altKey) return;
-      const onSlider = e.target instanceof HTMLInputElement;
-      if (onSlider) return;
       const k = e.key.toLowerCase();
+      if (k === "escape" && expanded) {
+        e.preventDefault(); // like real full screen: Escape leaves it first, and closes the player only after that
+        setExpanded(false);
+        return;
+      }
+      if (e.target instanceof HTMLInputElement) return; // sliders keep their own keys
       if (k === " " || k === "k") {
         if (e.target instanceof HTMLButtonElement && k === " ") return; // let the focused button act
         e.preventDefault();
         toggle();
-      } else if (!onSlider && (k === "arrowright" || k === "arrowleft")) {
+      } else if (k === "arrowright" || k === "arrowleft") {
         e.preventDefault();
         seek((videoRef.current?.currentTime ?? 0) + (k === "arrowright" ? 5 : -5));
       } else if (k === "m") toggleMute();
-      else if (k === "f" && canFullscreen) toggleFullscreen();
+      else if (k === "f") toggleFullscreen();
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
@@ -114,6 +113,7 @@ export function VideoPlayer({ project }: { project: MotionProject }) {
       ref={stageRef}
       className={styles.stage}
       data-idle={controlsHidden || undefined}
+      data-expanded={expanded || undefined}
       onPointerMove={wake}
       onFocusCapture={wake}
     >
@@ -221,11 +221,9 @@ export function VideoPlayer({ project }: { project: MotionProject }) {
           aria-label="Volume"
           style={{ "--progress": `${(muted ? 0 : volume) * 100}%`, "--loaded": "0%" } as CSSProperties}
         />
-        {canFullscreen ? (
-          <button type="button" className={styles.button} onClick={toggleFullscreen} aria-label="Toggle full screen">
-            <Icon name="fullscreen" />
-          </button>
-        ) : null}
+        <button type="button" className={styles.button} onClick={toggleFullscreen} aria-label="Toggle full screen">
+          <Icon name="fullscreen" />
+        </button>
       </div>
     </div>
   );

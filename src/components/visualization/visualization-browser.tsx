@@ -246,7 +246,7 @@ export function VisualizationBrowser() {
             >
               <span className={styles.media}>
                 <span className={styles.rotate} style={{ "--zoom": tileZoom(project) } as CSSProperties}>
-                  <Image src={project.poster} alt="" fill sizes="(min-width: 1900px) 20vw, (min-width: 640px) 50vw, 100vw" className={styles.poster} />
+                  <Image src={project.poster} alt="" fill preload={i < 2} sizes="(min-width: 1900px) 20vw, (min-width: 640px) 50vw, 100vw" className={styles.poster} />
                   {preview?.slug === project.slug && !reduceMotion ? (
                     <Preview project={project} mode={preview.mode} token={preview.token} onDone={finishPreview} />
                   ) : null}

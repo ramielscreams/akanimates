@@ -181,6 +181,11 @@
   color: var(--c-technical-text);
 }
 
+/* The player fills the page (iPhone): the controls it covers must not take focus behind it. */
+.theaterBar:has(+ [data-expanded]) {
+  visibility: hidden;
+}
+
 .theaterTitle {
   margin-top: var(--s-2);
   font-size: var(--t-title);
