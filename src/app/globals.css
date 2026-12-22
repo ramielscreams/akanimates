@@ -6,7 +6,6 @@
   /* Colour (brand kit) */
   --c-base: #050307;
   --c-surface: #0b0710;
-  --c-brand: #24053f;
   --c-interface: #48206a;
   --c-soft: #8e69ae;
   --c-technical: #386ed1;
@@ -71,7 +70,6 @@
   /* Shape */
   --r-1: 6px;
   --r-2: 12px;
-  --r-3: 20px;
   --r-pill: 999px;
   --shadow-panel: 0 30px 80px -20px rgb(0 0 0 / 0.7), 0 2px 8px rgb(0 0 0 / 0.4);
 

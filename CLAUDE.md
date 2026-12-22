@@ -7,7 +7,12 @@ This Next version may differ from training data: check `node_modules/next/dist/d
 - **Media originals are protected.** Never delete, rename, move, re-encode or overwrite anything in `public/photos` or
   `public/work`. Derived files go elsewhere. Run `node scripts/verify-media.mjs` before every release (must report 0 problems).
 - Never invent clients, awards, events, albums, locations or credentials. Archive events and bio facts come from AK.
-- Never push to `master` directly or force-push; work on a branch and open a PR.
+
+## Git workflow (AK, 2026-12-22)
+- Develop directly on local `master`, in this one folder. No other branches or worktrees unless AK authorises them.
+- Commit locally in focused commits with descriptive messages, after the relevant checks pass. AK is the author.
+- Never push, force-push or change anything on GitHub (branches, PRs, settings) without AK's explicit authorisation.
+- No AI attribution in commits or PRs: no trailers, no footers (`.claude/settings.json` disables them).
 
 ## Where things live
 - Content: `src/data/stills.ts` (albums, Stills selection, event archive), `src/data/visualization.ts` (CGI projects,
@@ -19,7 +24,7 @@ This Next version may differ from training data: check `node_modules/next/dist/d
   (`components/stills/stills-selection`, Signal Red) + `/stills/[album]` · `/archive` = hierarchical year Rolodex
   (`components/archive`, `?year=`) · `/visualization` (`?project=` opens the player) · `/about`. Plus `/privacy`, 404.
   Do not put the Rolodex or the Stills grid on `/`, and do not redesign Home: it was recovered from commit `4a0520c`
-  (see `docs/PRODUCTION.md` §1) and changes only when AK asks.
+  (see `docs/PRODUCTION.md` §7) and changes only when AK asks.
 - Interior pages (AK, 2026-12-21): Visualization is the reference. Every interior page uses the shared primitives in
   `globals.css` (`.page`, `.page-header`, `.eyebrow`, `.page-title`, `.page-next`), so the logo, eyebrow and title
   sit at the same position and size everywhere (tested in `tests/site.spec.ts`). Stills uses Visualization's grid
@@ -39,9 +44,12 @@ This Next version may differ from training data: check `node_modules/next/dist/d
 - Legacy URLs are permanent redirects in `next.config.ts` — keep redirect sources from matching `/public` asset paths.
 
 ## Conventions
+- Every photograph has its own alt text in `src/data/stills.ts`, describing only what is visible (tested).
+- Page metadata spreads `openGraph` from `src/data/site.ts`; Next replaces a parent's `openGraph`, it does not merge it.
 - CGI masters are horizontal footage stored rotated in 720x1280 frames: display by rotating -90deg inside a
   `container-type: size` box (see `video-player.module.css`). Never re-encode to "fix" orientation.
 - Archive: one year drum controls the selected year's entries; the year lives in `?year=` (`src/lib/url-state.ts`).
+  Each year is prerendered (`archive/[[...year]]`, via a rewrite in `next.config.ts`): keep it so, or shared links flash.
   Years and entries are derived from `src/data/stills.ts` (`archiveYears`) — never hard-code a year in a component.
   Only horizontal swipes/trackpad gestures turn the drum; never capture vertical wheel or touch scrolling.
   On tall screens the archive is pinned (`position: sticky`) and the year follows native scroll progress; keep the
@@ -53,7 +61,6 @@ This Next version may differ from training data: check `node_modules/next/dist/d
   animation dependencies, springs, bounces, magnetic/scramble effects or large scaling. Never delay navigation.
 - Landing loader: timing in `components/home/initial-load.ts`, look in `landing-loader.*` (placeholder design, keep
   them separate). It must never replay on in-app navigation or impose a minimum duration.
-- Commits and PRs carry no AI attribution trailers or promotional footers (`.claude/settings.json` disables them).
 
 ## Checks
 `npx tsc --noEmit` · `npm run lint` · `npm run test:unit` · `npm run build` · `npx playwright test` (stop anything on

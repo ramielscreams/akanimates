@@ -72,7 +72,7 @@ npm run build && npm start        # production build on http://localhost:3000
 
 Everything visible is data in `src/data/`; components never hard-code years, events or titles.
 
-- **Album:** put the photographs in a new `public/work/stills/<slug>/` folder, add an entry to `albums` in
+- **Album:** describe each photograph (alt text, in file order), put the photographs in a new `public/work/stills/<slug>/` folder, add an entry to `albums` in
   `src/data/stills.ts` (give it a `year` to file it under that year in the archive), then add the new files' path,
   bytes and sha256 to `scripts/media-inventory.json` once approved — `verify:media` lists them as UNLISTED until then.
 - **Stills selection (`/stills`):** the `selection` slugs in `src/data/stills.ts`, in display order (3 per row on desktop).
@@ -106,20 +106,20 @@ and `docs/screenshots/`).
 `npm run verify:media` fails on any MISSING, CHANGED or UNLISTED file and works from any directory. Never edit the
 inventory to make a failure go away; derived files (previews, posters) go outside `public/photos` and `public/work`.
 
+## Git workflow
+
+Work directly on `master`: one branch, one folder, focused local commits after the checks pass. Pushing is AK's step.
+
 ## Deployment
 
-Nothing deploys automatically from this repository. Recommended: Vercel, framework preset Next.js, build
-`npm run build`, Node 20+, production domain akanimates.com, deploying `master` after review. Self-hosting:
-`npm ci && npm run build && npm start` behind an HTTPS reverse proxy that passes `Range` requests through and keeps
-`.next/cache` between deploys (image optimisation cache). Security and cache headers come from `next.config.ts`.
-
-After each deploy, check `/`, `/stills`, `/archive?year=2024`, `/visualization?project=turbo`, `/stills/clk-gtr`, `/work?mode=cgi`
-(redirects), `/does-not-exist` (404), `/sitemap.xml` and `/robots.txt`.
+Not deployed yet. The step-by-step checklist (Vercel, GoDaddy DNS, the Google Workspace records to leave alone, checks
+after launch) is in `docs/PRODUCTION.md` §4. Security and cache headers come from `next.config.ts`; no environment
+variables are needed.
 
 ## Rollback
 
 - Vercel: promote the previous production deployment (instant, no rebuild).
-- Git: `git revert` the merge commit on `master` and redeploy. Never force-push. The last buildable pre-redesign
+- Git: `git revert` the faulty commits on `master` and redeploy. Never force-push. The last buildable pre-redesign
   commit is `4a0520c`; `master` at `c8002ca` and earlier contains committed conflict markers and does not build.
 
 Status, decisions and open items: `docs/PRODUCTION.md`.

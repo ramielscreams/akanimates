@@ -37,6 +37,7 @@ async function measure(route, profile) {
 }
 
 const results = [];
+await measure("/about", "desktop"); // warm-up, not recorded: the first page in a cold browser can read seconds too slow
 for (const profile of ["mobile", "desktop"]) for (const route of routes) results.push(await measure(route, profile));
 console.table(results);
 
@@ -52,7 +53,7 @@ const shots = [
   ["privacy", "/privacy", 0],
   ["404", "/missing", 0],
 ];
-for (const [w, h, label] of [[375, 812, "mobile"], [1440, 900, "desktop"], [2560, 1440, "ultrawide"]]) {
+await Promise.all([[375, 812, "mobile"], [1440, 900, "desktop"], [2560, 1440, "ultrawide"]].map(async ([w, h, label]) => {
   const page = await browser.newPage({ viewport: { width: w, height: h } });
   for (const [name, route, anchor] of shots) {
     await page.goto(base + route, { waitUntil: "networkidle" });
@@ -61,6 +62,6 @@ for (const [w, h, label] of [[375, 812, "mobile"], [1440, 900, "desktop"], [2560
     await page.screenshot({ path: `docs/screenshots/${label}-${name}.jpg`, type: "jpeg", quality: 70 });
   }
   await page.close();
-}
+}));
 writeFileSync("docs/lab-metrics.json", JSON.stringify({ measuredAt: new Date().toISOString(), base, results }, null, 2));
 await browser.close();
