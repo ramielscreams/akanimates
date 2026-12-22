@@ -1,5 +1,39 @@
 /* AKANIMATES design tokens + base. Components use CSS Modules that read only these tokens. */
 
+/* Stand-ins while the two Google Sans files load, or if they never do: a system font resized to the same word widths and
+   line box, so the swap moves nothing. Measured in Chromium, 2026-12-22: display = VISUALIZATION at weight 900, wdth 25
+   (5.77em against 7.72em in Arial Bold); interface = labels and sentences at 400-500 and 600-700. Ascent and descent are
+   the fonts' own (0.966 / 0.286em) divided by size-adjust. Liberation Sans and Roboto stand in where Arial is missing. */
+@font-face {
+  font-family: "Google Sans Flex Fallback";
+  src: local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold"), local("Roboto Bold"), local("Roboto-Bold"), local("Arial");
+  font-weight: 700;
+  size-adjust: 74%;
+  ascent-override: 130.54%;
+  descent-override: 38.65%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: "Google Sans Fallback";
+  src: local("Arial"), local("ArialMT"), local("Liberation Sans"), local("Roboto"), local("Roboto-Regular");
+  font-weight: 400 500;
+  size-adjust: 102%;
+  ascent-override: 94.71%;
+  descent-override: 28.04%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: "Google Sans Fallback";
+  src: local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold"), local("Roboto Bold"), local("Roboto-Bold"), local("Arial");
+  font-weight: 600 700;
+  size-adjust: 97.5%;
+  ascent-override: 99.08%;
+  descent-override: 29.33%;
+  line-gap-override: 0%;
+}
+
 :root {
   color-scheme: dark;
 
@@ -25,8 +59,8 @@
 
   /* Typography */
   /* Display: Google Sans Flex. Interface: Google Sans. Editorial prose: Roboto Serif (layout.tsx). */
-  --f-display: var(--font-display), "Arial Narrow", sans-serif;
-  --f-ui: var(--font-ui), system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --f-display: var(--font-display), "Google Sans Flex Fallback", "Arial Narrow", sans-serif;
+  --f-ui: var(--font-ui), "Google Sans Fallback", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --f-prose: var(--font-prose), Georgia, serif;
   /* Display role: wdth 25 at weight 900 matches the former Barlow Condensed Black's occupied width (ARCHIVE 3.38em vs
      3.33em) and apparent weight (compared side by side, 2026-12-21). Set through font-variation-settings because CSS
@@ -84,9 +118,9 @@
   --d-press: 90ms; /* press-in: immediate; release uses the element's normal (slower) transition */
   --d-fast: 160ms; /* hover colour/opacity, arrows */
   --d-base: 280ms; /* indicators, reveals */
-  --d-slow: 420ms; /* larger surfaces: image zoom, tile lift */
   --d-rotate: 740ms;
-  --d-lap: 2200ms; /* one lap of the landing loader's circuit; decorative, never a wait */
+  --d-lap: 2200ms; /* one lap of the landing loader, its minimum duration; two laps are its ceiling */
+  --d-reveal: 360ms; /* the loader's last fade, after the line */
   --ease: cubic-bezier(0.2, 0, 0, 1); /* standard */
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1); /* entering / settling */
   --press-scale: 0.96; /* small controls (round buttons, Menu) */
@@ -103,7 +137,7 @@
     --d-press: 1ms;
     --d-fast: 1ms;
     --d-base: 1ms;
-    --d-slow: 1ms;
+    --d-reveal: 1ms;
     --d-rotate: 120ms;
     --press-scale: 1;
     --press-scale-surface: 1;
@@ -125,6 +159,12 @@ html {
   scrollbar-color: var(--c-structure) transparent;
 }
 
+/* The page stays where it is behind the photo viewer and the film player (Firefox and Safari scroll it otherwise). */
+html:has(dialog[open]) {
+  overflow: hidden;
+  scrollbar-gutter: stable; /* keeps the scrollbar's space, so nothing moves sideways */
+}
+
 body {
   margin: 0;
   min-height: 100dvh;
@@ -134,6 +174,7 @@ body {
   color: var(--c-text);
   font: 400 var(--t-body) / 1.5 var(--f-ui);
   -webkit-font-smoothing: antialiased;
+  font-synthesis: none; /* every weight is real; a synthesised bold would widen the fallback fonts */
   overflow-x: clip;
 }
 

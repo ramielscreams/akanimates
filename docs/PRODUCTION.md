@@ -1,30 +1,31 @@
 # AKANIMATES: production tracker
 
-Last updated 2026-12-22. Work happens directly on `master`. **Not deployed:** akanimates.com still shows a GoDaddy site.
+Last updated 2026-12-22. Work happens directly on `master`. **In development, not deployed:** akanimates.com still shows a GoDaddy site.
 
-## 1. Readiness: 45 of 54 (83%)
+## 1. Readiness: 44.75 of 51 (88%)
 
-1 = complete and verified · 0.75 = implemented, not verified where it matters (real devices, live host) · 0.5 = partly
-complete · 0 = missing, blocked or awaiting a decision. The items were regrouped on 2026-12-22, so compare the total with
-the earlier 43.25 only loosely.
+1 = complete and verified · 0.75 = implemented, awaiting AK's review or a live host · 0.5 = partly complete · 0 = missing or not
+started. **Scope change (AK, 2026-12-22):** testing on a physical iPhone, in physical Safari and with VoiceOver is out of scope. Those
+three items were removed from the total (54 → 51), not counted as passed; do not list them as tasks or blockers again. The
+automated accessibility and five-browser tests stay.
 
 | Area | Score | Not yet at 1 |
 |---|---|---|
-| Creative and visual (8) | 7 | Loading-screen design: Monza prototype built, awaiting AK's review (0) |
+| Creative and visual (8) | 8 | |
 | Portfolio content (8) | 6 | Event photography: missing (0) · album dates and placement (0.5) · film descriptions (0.5) |
-| Engineering (10) | 9.5 | Real Safari (0.75) · iPhone full screen on a real iPhone (0.75) |
-| Accessibility and performance (8) | 7.5 | Screen-reader pass (0.75) · field Core Web Vitals (0.75, need visitors) |
-| Production infrastructure (11) | 6.25 | Hosting, domain, HTTPS, monitoring: awaiting deployment (0 each) · caching, video ranges and rollback on the live host (0.75 each) |
+| Engineering (8) | 8 | |
+| Accessibility and performance (7) | 6.75 | Field Core Web Vitals (0.75, need visitors) |
+| Production infrastructure (11) | 7.25 | Hosting: project linked, nothing deployed (0.5) · domain: added to the project, DNS not switched (0.5) · HTTPS and monitoring (0 each) · caching, video ranges and rollback on the live host (0.75 each) |
 | SEO (9) | 8.75 | Structured data not checked in Google's Rich Results test (0.75) |
 
-**Launch blockers:** a Vercel project (none exists, see §4); the domain switch.
+**Launch blockers:** AK's approval to launch, a first deployment, the domain switch. No known code defect blocks a launch.
 
 ## 2. Needs AK
 
 1. ~~Permission~~ Confirmed by AK on 2026-12-22: every photograph and film on the site may be public. Ask again for new media.
-2. **Loading screen:** review the Monza lap (§7, Loader). Run `npm run dev` and open `/loader-preview` to watch, pause or scrub it.
+2. ~~Loading screen~~ Approved by AK on 2026-12-22 (§7, Loader). `npm run dev`, then `/loader-preview` to replay, pause or scrub it.
 3. **CLK GTR** stays in Stills only (AK, 2026-12-22), although `clk-gtr-02` shows passes printed "Ultrace 2026".
-4. **Vercel:** approve creating the project and choose the plan (§4).
+4. **Vercel plan:** Hobby or Pro (§4), before launch.
 
 ## 3. Content audit
 
@@ -44,10 +45,12 @@ Year and event links are one line each in `src/data/stills.ts` once AK confirms 
 
 ## 4. Deployment checklist
 
-**Today:** the domain is registered at GoDaddy until 2027-06-21, with GoDaddy nameservers. `@` points to GoDaddy's website builder
-(`13.248.243.5`, `76.223.105.230`) and `www` is a CNAME to `@`. The Vercel team `ak-animates` (Hobby) has **no projects**: AK deleted
-`akanimates` and `akanimates-qgcc` on 2026-07-23. `akanimates.com` was added to the team on 2026-12-22 but is not assigned to a
-project, and DNS is unchanged. The local folder is not linked (`vercel link` would have created a project).
+**Today (checked 2026-12-22):** this folder is linked to the Vercel project `akanimates` in the team `ak-animates` (Hobby), the team's only
+project. Framework Next.js, root directory `./`, Node 26, no environment variables, **no deployments**, Git not connected.
+`vercel.json` (`git.deploymentEnabled: false`) is on GitHub, so connecting Git later cannot deploy by itself. `akanimates.com` and
+`www.akanimates.com` are attached to the project, but DNS still points at GoDaddy's website builder: `@` →
+`13.248.243.5`, `76.223.105.230`, and `www` is a CNAME to `@`. The domain is registered at GoDaddy until 2027-06-21, with
+GoDaddy nameservers. The link lives in `.vercel/`, which Git ignores.
 
 **Hosting: Vercel** (runs this Next.js version without an adapter; image optimisation, CDN, video ranges and HTTPS included).
 - Hobby is free, for non-commercial personal use only: 100 GB transfer and 5,000 image transformations a month. A portfolio
@@ -58,40 +61,33 @@ project, and DNS is unchanged. The local folder is not linked (`vercel link` wou
 
 **Before**
 1. [x] Publishing permission confirmed (§2 item 1).
-2. [ ] In GoDaddy, export or photograph every DNS record. Keep the two addresses above: they are the way back.
-3. [ ] Push `master` first, so that `vercel.json` (`git.deploymentEnabled: false`) is on GitHub before Vercel is connected to it.
-   Pushes then never deploy, on any branch.
-4. [ ] Create and link the project **without deploying**. Do not use "Import project" in the dashboard: it deploys at once.
-   1. `vercel project add akanimates --scope ak-animates`
-   2. `vercel link --yes --project akanimates --scope ak-animates` (writes `.vercel/`, which Git ignores)
-   3. `vercel git connect` (`ramielscreams/akanimates`)
-   4. In Settings check: framework Next.js (`vercel.json` sets it), root directory `./`, production branch `master`, Node 22 or newer (Vercel no longer
-      builds on Node 20). **No environment variables are needed.**
+2. [x] Vercel project created and linked; automatic Git deployments off.
+3. [ ] In GoDaddy, export or photograph every DNS record. Keep the two addresses above: they are the way back.
 
 **Launch (only when AK says so)**
-5. [ ] `vercel deploy` makes a preview from this folder. Test it with the list under "After". (Vercel may label a
-   project's very first deployment production; that is harmless while no domain is assigned.)
-6. [ ] `vercel deploy --prod` publishes it. To deploy on every push to `master` instead, set `deploymentEnabled` to
-   `{ "*": false, "master": true }` in `vercel.json` and push.
+4. [ ] `vercel deploy` makes a preview from this folder. Test it with the list under "After". (Vercel may label a
+   project's very first deployment production; visitors do not see it while DNS still points at GoDaddy.)
+5. [ ] `vercel deploy --prod` publishes it. To deploy on every push to `master` instead, connect the repository
+   (`vercel git connect`), set `deploymentEnabled` to `{ "*": false, "master": true }` in `vercel.json` and push.
 
 **Domain** (stay on GoDaddy's nameservers)
-7. [ ] In Vercel, add `akanimates.com` and `www.akanimates.com` (redirecting to the first). Use the exact values Vercel shows.
-8. [ ] In GoDaddy, disconnect the domain from the website builder, then change only the `A` record of `@` and the `CNAME` of `www`.
-9. [ ] **Do not touch the Google Workspace records:** `MX` `smtp.google.com`, `TXT` `google-site-verification=…`,
+6. [ ] In Vercel → Domains, set `www.akanimates.com` to redirect to `akanimates.com` (both are attached, but `www` would serve a second
+   copy of the site). Note the exact DNS values Vercel shows.
+7. [ ] In GoDaddy, disconnect the domain from the website builder, then change only the `A` record of `@` and the `CNAME` of `www`.
+8. [ ] **Do not touch the Google Workspace records:** `MX` `smtp.google.com`, `TXT` `google-site-verification=…`,
    `TXT` `google._domainkey` (DKIM), `TXT` `_dmarc`. Do not move the nameservers.
-10. [ ] Send and receive one email afterwards.
+9. [ ] Send and receive one email afterwards.
 
 Separate email issue: the domain has **no SPF record** while DMARC is set to quarantine. Mail passes through DKIM alone.
 Google's documented value is `v=spf1 include:_spf.google.com ~all` (add `include:` entries for any other sender first).
 
 **After**
-11. [ ] `/`, `/stills`, `/archive?year=2024`, `/visualization?project=turbo`, `/stills/clk-gtr`, `/work?mode=cgi` (redirect),
+10. [ ] `/`, `/stills`, `/archive?year=2024`, `/visualization?project=turbo`, `/stills/clk-gtr`, `/work?mode=cgi` (redirect),
    `/does-not-exist` (404), `/sitemap.xml`, `/robots.txt`; `http://` and `www` redirect to `https://akanimates.com`.
-12. [ ] Films seek (`206` responses); the second image request is a cache hit; security headers are present.
-13. [ ] On a real iPhone and in Safari: previews, player, full screen in both orientations, Archive scrolling, VoiceOver.
-14. [ ] Google Search Console (the domain already has a verification record): submit the sitemap. Rich Results test. Link
+11. [ ] Films seek (`206` responses); the second image request is a cache hit; security headers are present.
+12. [ ] Google Search Console (the domain already has a verification record): submit the sitemap. Rich Results test. Link
     previews in WhatsApp and LinkedIn.
-15. [ ] Monitoring: a free uptime check on `/` and Vercel's usage alerts. Field Core Web Vitals appear in Search Console after
+13. [ ] Monitoring: a free uptime check on `/` and Vercel's usage alerts. Field Core Web Vitals appear in Search Console after
     enough visits. Adding analytics would require changing the privacy page and the CSP.
 
 **Rollback:** promote the previous Vercel deployment (instant). For the domain, restore the two GoDaddy addresses (TTL one hour).
@@ -100,25 +96,25 @@ Google's documented value is `v=spf1 include:_spf.google.com ~all` (add `include
 
 | Check | Result |
 |---|---|
-| `npx tsc --noEmit`, `npm run lint`, `npm run build` | pass; every page static |
-| `npm run test:unit` | 3 of 3 |
-| Playwright, 5 browser projects | 358 passed, 0 failed, 47 skipped by design (touch, keyboard or hover cases on the other kind of device; H.264 in Windows WebKit) |
+| `npx tsc --noEmit`, `npm run lint`, `npm run build` | pass, no warnings; every page static |
+| `npm run test:unit` | 5 of 5 |
+| Playwright, 5 browser projects | 401 passed, 0 failed, 54 skipped by design (touch, keyboard or hover cases on the other kind of device; H.264 in Windows WebKit) |
 | axe-core, WCAG 2.2 A and AA (in the suite) | 0 violations |
 | `npm run verify:media` | 75 originals, 0 problems |
 | Internal links | 16 pages, 200 links: none broken, no console or hydration errors |
 | `npm audit` | 0 vulnerabilities |
-| Codex, independent reviews | 3 findings on the archive and player changes, 3 on the loader; all fixed and tested |
+| Codex, independent reviews | 3 findings on the archive and player changes, 3 on the first loader; all fixed. Third review: 3 findings, none confirmed when tested |
 
 Lighthouse 13.9 (lab; local server, simulated phone; these are not field data):
 
 | Page | Performance | LCP | Blocking time | CLS |
 |---|---|---|---|---|
-| `/` | 100 | 0.9 s | 60 ms | 0 |
-| `/stills` | 99–100 (three runs) | 1.5 s | 80–140 ms | 0 |
-| `/archive` | 100 | 1.1 s | 60 ms | 0 |
-| `/visualization` | 100 | 1.1 s | 60 ms | 0 |
-| `/stills/clk-gtr` | 98 | 2.0 s | 120 ms | 0 |
-| `/about` | 98 | 0.9 s | 180 ms | 0 |
+| `/` | 99–100 (two runs) | 0.9 s | 80–110 ms | 0 |
+| `/stills` | 99 | 1.4 s | 110 ms | 0 |
+| `/archive` | 98–99 (two runs) | 1.1 s | 90–120 ms | 0 |
+| `/visualization` | 99 | 1.0 s | 110 ms | 0 |
+| `/stills/clk-gtr` | 99 | 1.7 s | 90–120 ms | 0 |
+| `/about` | 96–99 (two runs) | 0.9 s | 120–220 ms | 0 |
 
 Desktop: 100 on `/` and `/stills`. Accessibility, best practices and SEO: 100 on all nine addresses tested. One earlier
 `/stills` run scored 69 (4.8 s blocking time); it did not repeat. JavaScript is about 180 KB compressed per page, nearly all
@@ -126,13 +122,14 @@ React and Next.js. Films: H.264 High, 0.4–1.9 Mbps, index at the start of the 
 
 ## 6. Known limits
 
-- No real iPhone, Safari or screen reader was available. Playwright's WebKit is an approximation, and on Windows it cannot
-  decode H.264.
+- Playwright's WebKit stands in for Safari. On Windows it cannot decode H.264 or open "Arial Bold" by name, so three kinds of
+  checks (film playback, real preview frames, landing words with missing fonts) run in the other engines only.
 - **CSP keeps `script-src 'unsafe-inline'`.** Next.js puts about nine inline scripts in each page. Nonces would make every page
   dynamic; Next's experimental SRI covers script files, not inline scripts. The site takes no input and shows no user content,
   so the practical risk is low.
 - The archive unpins, and scrolls normally, when a year's events do not fit the window: from about 5 events on a phone or
   8 on a 1440 × 900 screen (measured with up to 14).
+- The landing page takes at least 2.6 s to become usable on every first visit or reload (AK's choice). Lighthouse does not count it.
 - Playwright can miss its 5 s limit when all browsers run at once on a fresh build. Rerun the affected browser on its own before
   suspecting the site.
 - First request of each image size is slower while it is encoded; the host's image cache covers later ones.
@@ -145,9 +142,13 @@ React and Next.js. Films: H.264 High, 0.4–1.9 Mbps, index at the start of the 
 - **Stills** holds the six curated albums; Visualization is the reference layout for every interior page.
 - **iPhone full screen:** Apple's player would show the rotated masters sideways, so the site's own player fills the page
   instead. No upright copies of the films are needed.
-- **Loader:** `initial-load.ts` decides when (first load of `/` only, no minimum, 4 s ceiling); `landing-loader.*` is the veil
-  and its fade; `monza-circuit.*` is the artwork, an experiment to replace freely. One clockwise lap of Monza takes 2.2 s: the first
-  lap draws the white trace, the second clears it. The outline follows surveyed coordinates (MIT, `public/licenses`).
+- **Loader** (AK, 2026-12-22): on the first load of `/` only, one full clockwise lap of Monza in 2.2 s, cached or not. The backdrop thins
+  out during the lap (100, 90, 75, 55, 30% at each quarter) over the landing photograph while the circuit stays opaque; after the
+  line everything fades in 360 ms. Late assets carry the car into a second lap; two laps (4.4 s) are the ceiling. Until the
+  reveal the header, words and footer are at 20% and cannot be pressed or focused. Reduced motion: a still outline, no lap to wait for.
+  `landing-loader.module.css` holds all timing as CSS animations on one timeline; `initial-load.ts` only reads them;
+  `monza-circuit.*` is the artwork: layout `monza-7` of julesr0y/f1-circuits-svg (CC BY 4.0, `public/licenses`). It matches
+  the outline used before, which came from surveyed coordinates, to within 0.5% of its width.
 - **Motion** is native CSS from tokens. Rejected: animation libraries, springs, bounces, magnetic and scramble effects.
 - **Typography:** `docs/TYPOGRAPHY.md`.
 

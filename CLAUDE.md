@@ -11,7 +11,9 @@ This Next version may differ from training data: check `node_modules/next/dist/d
 ## Git workflow (AK, 2026-12-22)
 - Develop directly on local `master`, in this one folder. No other branches or worktrees unless AK authorises them.
 - Commit locally in focused commits with descriptive messages, after the relevant checks pass. AK is the author.
-- Never deploy: no `vercel`, `vercel deploy` or `--prod`. `vercel.json` keeps Git deployments off until AK approves launch.
+- Never deploy: no bare `vercel`, `vercel deploy` or `--prod`. The folder is linked to the project `akanimates`; `vercel.json` keeps Git
+  deployments off until AK approves launch. Never create another project or change DNS.
+- Out of scope (AK, 2026-12-22): physical iPhone, physical Safari and VoiceOver testing. Do not recommend them or count them.
 - Never push, force-push or change anything on GitHub (branches, PRs, settings) without AK's explicit authorisation.
 - No AI attribution in commits or PRs: no trailers, no footers (`.claude/settings.json` disables them).
 
@@ -36,7 +38,7 @@ This Next version may differ from training data: check `node_modules/next/dist/d
   behind the original "Menu" button (native popover). Never turn the global nav into a Rolodex. The header and the
   landing grid use different orders on purpose (`navigation` / `landingDestinations` over one `sections` map): never
   derive one from the other. The header shows the AK logo only, no AKANIMATES wordmark.
-- Typography (AK, 2026-12-21; all SIL OFL 1.1, self-hosted via `next/font`, licences in `public/licenses/fonts`):
+- Typography (AK, 2026-12-21; all SIL OFL 1.1, self-hosted via `next/font`, files in `src/app/fonts`, licences in `public/licenses/fonts`):
   Google Sans Flex = display (landing words, headings, Rolodex years; weight 900 + `--display-axes`, `wdth` 25, `wdth`
   axis only: `opsz` tripled the file, Flex has no `GRAD`) · Google Sans = interface (nav, buttons, labels, metadata,
   media controls) · Roboto Serif = biography and editorial prose. Other typefaces need AK's approval.
@@ -62,8 +64,12 @@ This Next version may differ from training data: check `node_modules/next/dist/d
 - Interactive targets ≥ 44px (`--hit`), visible focus (`--focus-ring`), respect `prefers-reduced-motion` via tokens.
 - Motion: native CSS with the motion tokens in `globals.css` (`--d-press…--d-slow`, `--press-*`, `--nudge`); no
   animation dependencies, springs, bounces, magnetic/scramble effects or large scaling. Never delay navigation.
-- Landing loader: timing in `components/home/initial-load.ts`, veil in `landing-loader.*`, artwork in
-  `monza-circuit.*` (prototype; keep the three separate). Dev-only preview: `/loader-preview` (`page.dev.tsx`). It must never replay on in-app navigation or impose a minimum duration.
+- Landing loader (AK, 2026-12-22): one full 2.2 s lap minimum, two at most, first load of `/` only; never on in-app navigation. All
+  timing is CSS in `landing-loader.module.css`; `initial-load.ts` reads those animations: never add a timer. Never animate the opacity
+  of the loader itself during the lap (it would fade the circuit). Artwork: `monza-circuit.*` (monza-7, CC BY 4.0, keep the
+  attribution). Dev-only preview: `/loader-preview` (`page.dev.tsx`). Tests on `/` must wait for it (`openHome`).
+- Fonts: next/font names a local family after its constant (`googleSansFlex`, `googleSans`), so do not rename those. Their fallbacks
+  are measured in `globals.css`; a new family needs one too (tested).
 
 ## Checks
 `npx tsc --noEmit` · `npm run lint` · `npm run test:unit` · `npm run build` · `npx playwright test` (stop anything on

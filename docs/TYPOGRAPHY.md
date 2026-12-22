@@ -6,8 +6,9 @@ are in `public/licenses/fonts/`. Anything else below is a recommendation only an
 
 ## Implementation
 
-- Source: the official Google Fonts release (SIL Open Font License 1.1), downloaded at build time and served from
-  this site by `next/font/google` (`src/app/layout.tsx`). No request goes to Google at runtime.
+- Source: the official Google Fonts releases (SIL Open Font License 1.1), served from this site; no request goes to Google at
+  runtime. Google Sans and Google Sans Flex are the unmodified Latin WOFF2 files in `src/app/fonts`, loaded with
+  `next/font/local`; Roboto Serif comes through `next/font/google`, which downloads it at build time (`src/app/layout.tsx`).
 - Axes loaded: `wght` (1–1000) and `wdth` (25–151). `opsz` is left out on purpose: it grows the preloaded Latin file
   from ~120 KB to ~369 KB, and the display role needs one fixed proportion at every size. `GRAD`, `ROND` and `slnt`
   are not used (no measured benefit; each would add file size).
@@ -22,10 +23,22 @@ are in `public/licenses/fonts/`. Anything else below is a recommendation only an
     `preload: false` (it is never the first text on a page).
   - Not used: Flex's `opsz` (see above; it also changes a word's width with its size, which would break the landing
     fit) and `GRAD` (Google Sans Flex has no grade axis).
-- Fallback: `next/font` has no metric overrides for Google Sans or Google Sans Flex yet (build warning "Failed to
-  find font override values"), so their fallback is not size-adjusted; Roboto Serif's is. Layout does not depend on
-  the swap: the landing grid and archive years are sized in vw/cqi/em, not measured text, and the landing loader
-  waits for `document.fonts.ready` (4 s ceiling). Measured CLS stays ≤ 0.001 (`scripts/measure.mjs`).
+- Fallback (2026-12-22): `next/font/google` builds a size-adjusted fallback from a table inside Next.js
+  (`next/dist/server/capsize-font-metrics.json`). Next 16.5.3 has no `googleSans` or `googleSansFlex` entry there, so it logged
+  "Failed to find font override values" and shipped both without a fallback. `next/font/local` measures the file itself, but at its
+  default width and weight, which is wrong for the display role (`wdth` 25, weight 900). So the automatic fallback is off for these two
+  and `globals.css` declares measured ones: Arial Bold at 74% for display, Arial at 102% and Arial Bold at 97.5% for the interface,
+  with the fonts' own ascent and descent. `tests/structure.node.mjs` fails if a font without a fallback is added.
+
+  | Measured (fonts blocked against loaded) | Before | After |
+  |---|---|---|
+  | VISUALIZATION while fonts load | 8.9em, over its 5.9em column | 5.75em, fits at 21 sizes |
+  | Mercedes-Benz album: content moves by | 135 px (the title wrapped) | 0 px |
+  | Display words, width difference | 36–59% | 0–14% (words such as VISUALIZATION under 1%) |
+  | Render-blocking font CSS | 25.4 KB (6.5 KB compressed), 43 faces | 12.9 KB (3.9 KB), 11 faces |
+  | Font files preloaded | 118.5 + 35.7 KB | the same two files |
+
+  Safari ignores `ascent-override`, so there a line's text can sit a few pixels higher or lower until the font arrives.
 
 ## Before and after (measured 2026-12-21, Chromium, 1440 × 900 and 375 × 812)
 

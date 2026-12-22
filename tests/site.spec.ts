@@ -24,6 +24,17 @@ async function noHorizontalOverflow(page: Page) {
   expect(scroll).toBeLessThanOrEqual(client);
 }
 
+const loader = (page: Page) => page.locator("[data-landing-loader]");
+/** The landing page is covered, and inert, until its loader has finished (one lap, two at most). */
+const revealed = (page: Page) => expect(loader(page)).toHaveCSS("visibility", "hidden", { timeout: 10_000 });
+/** Renders the page as it looks while the two Google Sans files have not arrived (or never do). */
+const withoutWebFonts = (page: Page) =>
+  page.addStyleTag({ content: 'html { --font-display: "not there" !important; --font-ui: "not there" !important; }' });
+async function openHome(page: Page) {
+  await page.goto("/");
+  await revealed(page);
+}
+
 test.describe("pages", () => {
   for (const path of ["/", "/stills", "/archive", "/visualization", "/about", "/privacy", `/stills/${albums[0].slug}`]) {
     test(`${path} renders, has one h1, no axe violations, no overflow`, async ({ page }) => {
@@ -31,6 +42,7 @@ test.describe("pages", () => {
       page.on("pageerror", (e) => errors.push(e.message));
       const response = await page.goto(path);
       expect(response?.status()).toBe(200);
+      if (path === "/") await revealed(page);
       await expect(page.locator("h1")).toHaveCount(1);
       await expect(page.locator("main#main")).toBeVisible();
       expect(await axe(page)).toEqual([]);
@@ -142,80 +154,210 @@ async function primaryNav(page: Page) {
 }
 
 test.describe("landing loader", () => {
-  const veil = (page: Page) => page.locator("[data-landing-loader]");
-
-  test("covers only the first load of / and lifts when the photograph is ready", async ({ page }) => {
-    // Hold the photograph so the loading state is observable, then let it through.
+  /** Holds every request for the landing photograph until release() is called. */
+  async function holdPhoto(page: Page) {
     let release = () => {};
     const held = new Promise<void>((resolve) => (release = resolve));
-    await page.route("**/_next/image**", async (route) => {
+    await page.route(/f40laf_mc/, async (route) => {
       await held;
-      await route.continue();
+      await route.continue().catch(() => undefined);
     });
-    await page.goto("/", { waitUntil: "commit" });
-    await expect(veil(page)).toHaveAttribute("data-state", "loading");
-    // Trace and marker share one path and one offset, so the dot always sits on the leading edge.
-    const layers = await veil(page).evaluate((el) =>
-      [...el.querySelectorAll("use")].slice(1).map((use) => {
-        const { animationName, animationDuration, strokeDashoffset } = getComputedStyle(use);
-        return { path: use.getAttribute("href"), animationName, animationDuration, strokeDashoffset };
-      }),
-    );
-    expect(layers).toHaveLength(2);
-    expect(layers[0]).toEqual(layers[1]);
-    expect(layers[0].animationDuration).toBe("4.4s"); // two 2.2 s laps: one draws, one clears
-    await expect(veil(page).locator(`path${layers[0].path}`)).toHaveAttribute("pathLength", "1");
-    // Only a fade that runs to its end reports transitionend; a veil that just vanishes does not.
-    await veil(page).evaluate((el) =>
-      el.addEventListener("transitionend", (e) => (e as TransitionEvent).propertyName === "opacity" && document.documentElement.setAttribute("data-faded", "")),
-    );
-    release();
-    await expect(veil(page)).toHaveAttribute("data-state", "ready");
-    await expect(page.locator("html")).toHaveAttribute("data-faded");
-    await expect(veil(page)).toHaveCSS("visibility", "hidden");
-    await expect(veil(page)).toHaveAttribute("aria-hidden", "true");
+    return release;
+  }
+
+  /** Notes, on <html>, how far the lap was (ms) when the loader was let go, and whether its last fade ran to the end. */
+  const watch = (page: Page) =>
+    page.addInitScript(() => {
+      new MutationObserver((records) => {
+        for (const { target } of records) {
+          const loader = target as HTMLElement;
+          if (!loader.matches?.("[data-landing-loader][data-state=ready]")) continue;
+          const lap = loader.querySelector("[data-lap]")!.getAnimations()[0];
+          document.documentElement.dataset.lapAtReady = String(Math.round(Number(lap?.currentTime ?? -1)));
+          loader.addEventListener("transitionend", (e) => {
+            if (e.target === loader && e.propertyName === "opacity") document.documentElement.dataset.faded = e.elapsedTime.toFixed(2); // seconds
+          });
+        }
+      }).observe(document, { subtree: true, attributes: true, attributeFilter: ["data-state"] });
+    });
+  const html = (page: Page) => page.locator("html");
+  /** Every control of the page, and nothing else, is out of reach during the lap. */
+  const expectInert = (page: Page, inert: boolean) =>
+    expect.poll(() => page.evaluate(() => [...document.querySelectorAll("a, button")].map((el) => !!el.closest("[inert]"))).then((all) => [...new Set(all)])).toEqual([inert]);
+  /** The document can be parsed before its stylesheet has arrived; the lap exists from the first styled frame. */
+  const lapStarted = (page: Page) =>
+    expect.poll(() => loader(page).evaluate((el) => el.querySelector("[data-lap]")!.getAnimations().length)).toBe(1);
+  const lapDone = (page: Page) =>
+    expect.poll(() => loader(page).evaluate((el) => el.querySelector("[data-lap]")!.getAnimations()[0].playState), { intervals: [50] }).toBe("finished");
+
+  test("one full lap before the reveal, with a cold and with a warm cache", async ({ page }) => {
+    await watch(page);
+    for (const visit of ["cold", "cached"]) {
+      if (visit === "cold") await page.goto("/", { waitUntil: "commit" });
+      else await page.reload({ waitUntil: "commit" });
+      await expect(html(page), visit).toHaveAttribute("data-faded", "0.36", { timeout: 10_000 }); // a real fade, not a jump
+      await expect(html(page), visit).toHaveAttribute("data-lap-at-ready", "2200");
+      await expect(loader(page), visit).toHaveCSS("visibility", "hidden");
+    }
   });
 
-  test("reduced motion shows a static outline", async ({ page }) => {
-    await page.emulateMedia({ reducedMotion: "reduce" });
-    await page.route(/f40laf_mc/, () => {}); // never answered: the loader stays up
+  test("the backdrop thins to 90, 75, 55 and 30% while the circuit stays opaque and in step", async ({ page }) => {
+    await holdPhoto(page);
     await page.goto("/", { waitUntil: "commit" });
-    const layers = veil(page).locator("use");
+    await lapStarted(page);
+    await expect(loader(page)).toHaveAttribute("data-state", "loading");
+    const frames = await loader(page).evaluate((el) => {
+      const animations = el.getAnimations({ subtree: true });
+      return [0, 0.25, 0.5, 0.75, 1].map((lap) => {
+        for (const a of animations) {
+          a.pause();
+          a.currentTime = lap * 2200;
+        }
+        const css = (n: Element) => getComputedStyle(n);
+        const [outline, trace, marker] = el.querySelectorAll("use");
+        const solid = [el, el.querySelector("svg")!, outline, trace, marker].every((n) => css(n).opacity === "1");
+        return {
+          backdrop: Number(Number(css(el.querySelector("[data-lap]")!).opacity).toFixed(3)),
+          solid,
+          trace: Number(parseFloat(css(trace).strokeDashoffset).toFixed(3)),
+          inStep: css(trace).strokeDashoffset === css(marker).strokeDashoffset && trace.getAttribute("href") === marker.getAttribute("href"),
+        };
+      });
+    });
+    expect(frames).toEqual([
+      { backdrop: 1, solid: true, trace: 1, inStep: true },
+      { backdrop: 0.9, solid: true, trace: 0.75, inStep: true },
+      { backdrop: 0.75, solid: true, trace: 0.5, inStep: true },
+      { backdrop: 0.55, solid: true, trace: 0.25, inStep: true },
+      { backdrop: 0.3, solid: true, trace: 0, inStep: true },
+    ]);
+  });
+
+  test("a late photograph keeps the lap going, and is revealed when it arrives", async ({ page }) => {
+    const release = await holdPhoto(page);
+    await watch(page);
+    await page.goto("/", { waitUntil: "commit" });
+    await lapStarted(page);
+    // Past the line: still covered, backdrop at 30%, the second lap under way without a jump.
+    await lapDone(page);
+    await page.waitForTimeout(200);
+    const second = await loader(page).evaluate((el) => {
+      const trace = el.querySelectorAll("use")[1];
+      return { state: (el as HTMLElement).dataset.state, backdrop: Number(getComputedStyle(el.querySelector("[data-lap]")!).opacity).toFixed(2), offset: parseFloat(getComputedStyle(trace).strokeDashoffset) };
+    });
+    expect(second).toMatchObject({ state: "loading", backdrop: "0.30" });
+    expect(second.offset).toBeLessThan(0);
+    release();
+    await expect(html(page)).toHaveAttribute("data-faded");
+    await expect(loader(page)).toHaveCSS("visibility", "hidden");
+  });
+
+  test("a photograph that never arrives cannot hold the page longer than two laps", async ({ page }) => {
+    await holdPhoto(page);
+    await page.goto("/", { waitUntil: "commit" });
+    await lapStarted(page);
+    await lapDone(page);
+    await expect(loader(page)).toHaveAttribute("data-state", "loading");
+    await revealed(page);
+    await expect(loader(page)).toHaveAttribute("data-state", "ready");
+  });
+
+  test("a failed photograph still reveals the page, after the lap", async ({ page }) => {
+    await watch(page);
+    await page.route(/f40laf_mc/, (route) => route.abort());
+    await page.goto("/", { waitUntil: "commit" });
+    await expect(html(page)).toHaveAttribute("data-lap-at-ready", "2200");
+    await revealed(page);
+  });
+
+  test("nothing under the lap can be pressed or focused; afterwards everything can", async ({ page, browserName }, info) => {
+    await holdPhoto(page);
+    await page.goto("/", { waitUntil: "commit" });
+    await expectInert(page, true);
+    await expect(page.getByRole("main")).toHaveCount(1); // still there for a screen reader, with its heading
+    await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
+    for (const part of ["header", "main > :has(nav)", "footer"]) await expect(page.locator(part).first()).toHaveCSS("opacity", "0.2");
+    const box = (await page.locator('nav[aria-label="Destinations"] a').first().boundingBox())!;
+    await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+    if (!isMobile(info.project.name)) await page.keyboard.press("Tab");
+    expect(await page.evaluate(() => !!document.activeElement?.closest("a, button"))).toBe(false); // <main> itself may take focus
+    await revealed(page);
+    await expect(page).toHaveURL(/\/$/);
+    await expectInert(page, false);
+    for (const part of ["header", "main > :has(nav)", "footer"]) await expect(page.locator(part).first()).toHaveCSS("opacity", "1");
+    if (isMobile(info.project.name) || browserName === "webkit") return; // Safari tabs to links only with full keyboard access
+    await page.keyboard.press("Tab");
+    await expect(page.locator(":focus")).toHaveCount(1);
+  });
+
+  test("reduced motion: a still outline on an opaque backdrop, and no lap to wait for", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    const release = await holdPhoto(page);
+    await page.goto("/", { waitUntil: "commit" });
+    const layers = loader(page).locator("use");
     await expect(layers.first()).toBeVisible();
     for (const i of [1, 2]) await expect(layers.nth(i)).toHaveCSS("display", "none");
-    expect(await veil(page).evaluate((el) => el.querySelector("svg")!.getAnimations({ subtree: true }).length)).toBe(0);
+    await expect(loader(page).locator("[data-lap]")).toHaveCSS("opacity", "1");
+    // Only the ceiling is left: neither the backdrop nor the artwork is animated.
+    expect(await loader(page).evaluate((el) => el.getAnimations({ subtree: true }).length - el.getAnimations().length)).toBe(0);
+    release();
+    await revealed(page);
   });
 
   test("the development preview is not part of a production build", async ({ page }) => {
     expect((await page.goto("/loader-preview"))?.status()).toBe(404);
   });
 
-  test("never replays on in-app navigation", async ({ page }) => {
+  test("never replays on in-app navigation, whichever page was opened first", async ({ page }) => {
+    const states = () => page.evaluate(() => (window as unknown as { states: string[] }).states);
+    await page.addInitScript(() => {
+      const states: string[] = ((window as unknown as { states: string[] }).states = []);
+      new MutationObserver(() => {
+        const state = document.querySelector<HTMLElement>("[data-landing-loader]")?.dataset.state;
+        if (state && states.at(-1) !== state) states.push(state);
+      }).observe(document, { subtree: true, childList: true, attributes: true, attributeFilter: ["data-state"] });
+    });
+    for (const [first, expected] of [["/about", ["ready"]], ["/", ["loading", "ready"]]] as const) {
+      await page.goto(first);
+      if (first === "/") {
+        await revealed(page);
+        await page.locator("footer").getByRole("link", { name: "Privacy" }).click();
+        await expect(page).toHaveURL(/privacy$/);
+      }
+      await page.getByRole("link", { name: "AKANIMATES home" }).click();
+      await expect(page).toHaveURL(/\/$/);
+      await expect(loader(page)).toHaveCSS("visibility", "hidden");
+      expect(await states(), `first page ${first}`).toEqual(expected);
+    }
+  });
+
+  test("going Back during the lap leaves nothing inert, and Home does not cover itself again", async ({ page }) => {
     await page.goto("/about");
-    await page.locator("header").getByRole("link").first().click(); // the logo: Home
+    await page.getByRole("link", { name: "AKANIMATES home" }).click();
     await expect(page).toHaveURL(/\/$/);
-    await expect(veil(page)).toHaveAttribute("data-state", "ready");
-    await expect(veil(page)).toHaveCSS("visibility", "hidden");
+    await page.reload({ waitUntil: "commit" }); // a first load of / whose Back is an in-app navigation
+    await expectInert(page, true);
+    await page.goBack();
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(/about/i);
+    await expectInert(page, false);
+    await page.getByRole("link", { name: "AKANIMATES home" }).click();
+    await expect(loader(page)).toHaveCSS("visibility", "hidden");
+    await expectInert(page, false);
   });
 
-  test("a failed photograph still reveals the page", async ({ page }) => {
-    await page.route("**/_next/image**", (route) => route.abort());
-    await page.goto("/");
-    await expect(veil(page)).toHaveAttribute("data-state", "ready");
-  });
-
-  test("lifts on its own without JavaScript", async ({ browser }) => {
+  test("lifts on its own without JavaScript, header and footer included", async ({ browser }) => {
     const context = await browser.newContext({ javaScriptEnabled: false });
     const page = await context.newPage();
     await page.goto("/");
-    await expect(veil(page)).toHaveCSS("visibility", "hidden", { timeout: 6000 });
+    await expect(loader(page)).toHaveCSS("visibility", "hidden", { timeout: 8000 });
+    await expect(page.locator("header")).toHaveCSS("opacity", "1");
     await context.close();
   });
 });
 
 test.describe("home", () => {
   test("navigation reaches every section", async ({ page }) => {
-    await page.goto("/");
+    await openHome(page);
     const nav = await primaryNav(page);
     // Header order is AK's and intentionally differs from the landing grid.
     await expect(nav.getByRole("link")).toHaveText(["Archive", "Stills", "Visualization", "About"]);
@@ -237,7 +379,7 @@ test.describe("home", () => {
   });
 
   test("type roles: Flex display, Google Sans interface, Roboto Serif prose; self-hosted only", async ({ page }) => {
-    const roles = { display: "Google Sans Flex", ui: "Google Sans", prose: "Roboto Serif" };
+    const roles = { display: "googleSansFlex", ui: "googleSans", prose: "Roboto Serif" }; // family names: see layout.tsx
     const family = (selector: string) =>
       page.locator(selector).first().evaluate((el) => getComputedStyle(el).fontFamily.split(",")[0].replace(/["']/g, "").trim());
     for (const route of ["/", "/archive", "/stills", "/visualization", "/about", "/privacy", "/missing-page"]) {
@@ -260,7 +402,7 @@ test.describe("home", () => {
     expect(await family("h1")).toBe(roles.display);
     expect(await family('header a[href="/archive"]')).toBe(roles.ui);
     expect(await family("main p:not(.label)")).toBe(roles.prose);
-    for (const css of ['900 16px "Google Sans Flex"', '600 16px "Google Sans"', '400 16px "Roboto Serif"']) {
+    for (const css of ['900 16px "googleSansFlex"', '600 16px "googleSans"', '400 16px "Roboto Serif"']) {
       expect(await page.evaluate((c) => document.fonts.check(c), css), css).toBe(true);
     }
     // Only self-hosted files are requested; no third-party font hosts.
@@ -271,16 +413,37 @@ test.describe("home", () => {
   });
 
   test("no hydration or runtime errors on direct entry, in-app navigation and history", async ({ page }) => {
+    test.setTimeout(60_000); // eight full page loads, each left only once it is quiet
     const errors: string[] = [];
     page.on("console", (m) => m.type() === "error" && errors.push(`${page.url()}: ${m.text()}`));
     page.on("pageerror", (e) => errors.push(`${page.url()}: ${e.message}`));
+    // Leave a page only when its link prefetches (?_rsc=) are over: WebKit reports cancelled ones as errors. Next sends them
+    // in two waves, and "networkidle" can pass before the first or between them, so wait for a quiet second after they began.
+    let started = 0;
+    let last = 0;
+    const pending = new Set<unknown>();
+    page.on("request", (r) => {
+      pending.add(r);
+      last = Date.now();
+      if (r.url().includes("_rsc=")) started++;
+    });
+    for (const end of ["requestfinished", "requestfailed"] as const)
+      page.on(end as "requestfinished", (r) => {
+        pending.delete(r);
+        last = Date.now();
+      });
+    const settled = async () => {
+      await expect.poll(() => started > 0 && pending.size === 0 && Date.now() - last > 1000, { timeout: 15_000 }).toBe(true);
+      started = 0;
+    };
     const routes = ["/", "/archive", "/stills", "/visualization", "/about", "/privacy", `/stills/${albums[0].slug}`];
     for (const route of routes) {
       await page.goto(route);
-      await page.waitForLoadState("networkidle");
+      await settled();
     }
     await page.reload();
-    await page.goto("/");
+    await settled();
+    await openHome(page);
     for (const name of ["Archive", "Stills", "Visualization", "About"]) {
       await (await primaryNav(page)).getByRole("link", { name }).click();
       await expect(page).toHaveURL(new RegExp(`/${name.toLowerCase()}$`));
@@ -334,6 +497,7 @@ test.describe("home", () => {
 
     for (const [path, active, current] of cases) {
       await page.goto(path);
+      if (path === "/") await revealed(page);
       const nav = await primaryNav(page);
       for (const name of ["Stills", "Archive", "Visualization", "About"] as const) {
         const link = nav.getByRole("link", { name });
@@ -344,7 +508,7 @@ test.describe("home", () => {
   });
 
   test("home shows destinations and only the privacy footer link", async ({ page }) => {
-    await page.goto("/");
+    await openHome(page);
     const nav = page.getByRole("navigation", { name: "Destinations" });
     const links = nav.getByRole("link");
     // Visible order and labels are AK's: 01 Stills, 02 Archive, 03 Visualization, 04 About (DOM = reading order).
@@ -392,7 +556,7 @@ test.describe("home", () => {
   });
 
   test("destinations preserve back and forward navigation", async ({ page }) => {
-    await page.goto("/");
+    await openHome(page);
     await page.getByRole("navigation", { name: "Destinations" }).getByRole("link", { name: /Stills/ }).click();
     await expect(page).toHaveURL(/\/stills$/);
     await page.getByRole("link", { name: "Explore archive" }).click();
@@ -403,7 +567,10 @@ test.describe("home", () => {
     await expect(page).toHaveURL(/\/archive$/);
   });
 
-  test("landing headings: equal columns, one size, no overlap or clipping at every size and zoom", async ({ page }, info) => {
+  for (const fonts of ["loaded", "missing"])
+  test(`landing headings, web fonts ${fonts}: equal columns, one size, no overlap or clipping at every size and zoom`, async ({ page, browserName }, info) => {
+    // Playwright's WebKit on Windows cannot open "Arial Bold" by name and substitutes the much wider Arial Black.
+    test.skip(fonts === "missing" && browserName === "webkit", "no usable system font in this engine on Windows");
     test.skip(isMobile(info.project.name), "covered by the desktop projects' sizes");
     test.setTimeout(90_000);
     // AK's checklist sizes, plus the CSS viewports that 1440 × 900 becomes at 125%, 150% and 200% browser zoom (zoom
@@ -415,6 +582,7 @@ test.describe("home", () => {
       [568, 320], [844, 390], [600, 900], [1100, 800],
     ];
     await page.goto("/");
+    if (fonts === "missing") await withoutWebFonts(page); // what visitors see until they arrive
     await page.evaluate(() => document.fonts.ready);
     for (const [width, height] of sizes) {
       await page.setViewportSize({ width, height });
@@ -454,6 +622,49 @@ test.describe("home", () => {
     }
   });
 
+  test("fallback fonts hold every text in place until the web fonts arrive", async ({ page }) => {
+    // Position and size of each title and label; a visible change here is a layout shift while fonts load.
+    const boxes = () =>
+      page.evaluate(() =>
+        [...document.querySelectorAll("main h1, main h2, main .label")]
+          .filter((el) => el.checkVisibility())
+          .map((el) => ({ text: el.textContent!, top: el.getBoundingClientRect().top, height: el.getBoundingClientRect().height })),
+      );
+    for (const route of ["/stills", "/archive", "/about", "/stills/mercedes-benz-ultrace"]) {
+      await page.goto(route);
+      await page.evaluate(() => document.fonts.ready.then(() => undefined));
+      const loaded = await boxes();
+      const width = () => page.locator("main h1").evaluate((el) => {
+        const range = document.createRange();
+        range.selectNodeContents(el);
+        return range.getBoundingClientRect().width;
+      });
+      const before = await width();
+      await withoutWebFonts(page);
+      expect(await width(), `${route}: really another font`).not.toBe(before);
+      const fallback = await boxes();
+      expect(fallback.length, route).toBe(loaded.length);
+      for (const [i, b] of fallback.entries()) {
+        expect(Math.abs(b.top - loaded[i].top), `${route}: ${b.text}`).toBeLessThanOrEqual(1);
+        expect(Math.abs(b.height - loaded[i].height), `${route}: ${b.text}`).toBeLessThanOrEqual(1);
+      }
+    }
+  });
+
+  test("an open menu closes when the window becomes wide enough for the inline nav", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/stills");
+    await page.getByRole("button", { name: "Menu" }).click();
+    const menu = page.locator("#primary-menu");
+    expect(await menu.evaluate((el) => el.matches(":popover-open"))).toBe(true);
+    await page.setViewportSize({ width: 844, height: 390 });
+    await expect.poll(() => menu.evaluate((el) => el.matches(":popover-open"))).toBe(false);
+    await expect(menu).toBeVisible();
+    const [nav, bar] = [(await menu.boundingBox())!, (await page.getByRole("banner").boundingBox())!];
+    expect(nav.x).toBeGreaterThan(bar.width / 3); // back at the right of the bar
+    expect(nav.y).toBeGreaterThanOrEqual(0);
+  });
+
   test("layout survives live resizing", async ({ page }, info) => {
     test.skip(isMobile(info.project.name), "desktop resize");
     await page.goto("/");
@@ -482,6 +693,23 @@ test.describe("album", () => {
     await page.keyboard.press("Escape");
     await expect(dialog).toBeHidden();
     await expect(trigger).toBeFocused();
+  });
+
+  test("the page stays put behind the photo viewer and the film player", async ({ page }, info) => {
+    test.skip(isMobile(info.project.name), "mouse wheel");
+    for (const [route, open] of [["/stills/clk-gtr", /^View photograph 1 /], ["/visualization", /^Play Turbo/]] as const) {
+      await page.goto(route);
+      await page.getByRole("button", { name: open }).click();
+      await expect(page.getByRole("dialog")).toBeVisible();
+      const before = await page.evaluate(() => window.scrollY);
+      await page.mouse.move(700, 450);
+      await page.mouse.wheel(0, 900);
+      await page.waitForTimeout(400);
+      expect(Math.abs((await page.evaluate(() => window.scrollY)) - before), route).toBeLessThanOrEqual(1);
+      await page.keyboard.press("Escape");
+      await expect(page.getByRole("dialog")).toBeHidden();
+      expect(Math.abs((await page.evaluate(() => window.scrollY)) - before), route).toBeLessThanOrEqual(1);
+    }
   });
 
   test("lightbox swipes change photo only when mostly horizontal", async ({ page }) => {
@@ -538,12 +766,11 @@ test.describe("visualization", () => {
 
   test("player opens from a tile, is shareable and closes with Escape", async ({ page }) => {
     await page.goto("/visualization");
-    await page.getByRole("button", { name: `Play ${motionProjects[0].title}` }).click();
-    if (await page.getByRole("dialog").isHidden()) {
-      // Touch: the first tap previews, the second opens.
-      await page.getByRole("button", { name: `Play ${motionProjects[0].title}` }).click();
-    }
+    const tile = page.getByRole("button", { name: `Play ${motionProjects[0].title}` });
     const dialog = page.getByRole("dialog");
+    await tile.click();
+    // Touch: the first tap previews, the second opens. Give the first one time to open before deciding.
+    await dialog.waitFor({ timeout: 3000 }).catch(() => tile.click());
     await expect(dialog).toBeVisible();
     await expect(page).toHaveURL(new RegExp(`project=${motionProjects[0].slug}`));
     for (const name of ["Seek", "Volume"]) await expect(dialog.getByLabel(name)).toBeAttached();

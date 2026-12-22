@@ -19,7 +19,11 @@ export default defineConfig({
     timeout: 240_000,
   },
   projects: [
-    { name: "chromium", use: { ...devices["Desktop Chrome"], viewport: { width: 1440, height: 900 } } },
+    {
+      name: "chromium",
+      // Real scrollbars, as in Chrome on Windows (headless hides them, which also hides sideways shifts).
+      use: { ...devices["Desktop Chrome"], viewport: { width: 1440, height: 900 }, launchOptions: { ignoreDefaultArgs: ["--hide-scrollbars"] } },
+    },
     { name: "firefox", use: { ...devices["Desktop Firefox"], viewport: { width: 1440, height: 900 } } },
     { name: "webkit", use: { ...devices["Desktop Safari"], viewport: { width: 1440, height: 900 } } },
     { name: "mobile-chromium", use: { ...devices["Pixel 7"] } },

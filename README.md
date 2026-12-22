@@ -32,8 +32,9 @@ in the header, directional arrow nudges, colour/opacity fades. No animation libr
 scaling; transitions retarget, so nothing delays input or navigation. `prefers-reduced-motion` zeroes the durations,
 scales and nudges.
 
-**Typography**: three SIL Open Font License families, the official Google Fonts releases, downloaded at build time
-and served from this site by `next/font` (no third-party requests at runtime; licence texts in `public/licenses/fonts`).
+**Typography**: three SIL Open Font License families, the official Google Fonts releases,
+served from this site by `next/font` (Google Sans and Google Sans Flex from `src/app/fonts`, Roboto Serif
+downloaded at build time; no third-party requests at runtime; licence texts in `public/licenses/fonts`).
 Google Sans Flex is the display face (weight 900 at `wdth` 25, `--display-axes`, matched to the former Barlow
 Condensed Black); Google Sans sets the interface (navigation, buttons, labels, metadata, media controls); Roboto Serif
 sets the biography and editorial paragraphs (not preloaded). Flex loads only `wght` and `wdth`: it has no `GRAD` axis,
@@ -43,9 +44,9 @@ and `opsz` grows its Latin file from ~120 KB to ~370 KB.
 `navigation` (header: Archive · Stills · Visualization · About) and `landingDestinations` (landing grid: Stills ·
 Archive · Visualization · About). The header shows the AK logo only.
 
-**Landing loader**: `components/home/initial-load.ts` (when: only for the first document load of `/`, until the
-photograph and fonts are ready; 4 s ceiling, never a minimum) is separate from `landing-loader.tsx`
-(the veil and its fade) and `monza-circuit.tsx` (the artwork: a lap of Monza, a prototype). To watch, pause or scrub a whole lap, run
+**Landing loader**: on the first document load of `/` only, one full lap of Monza (2.2 s) while the backdrop thins over the
+photograph, then a short fade; slow assets get a second lap, never more. `landing-loader.module.css` holds the timing,
+`initial-load.ts` decides when to let go, `monza-circuit.tsx` is the artwork. To replay, pause or scrub it over the real page, run
 `npm run dev` and open `/loader-preview`; production builds do not contain that page. It lifts by itself without JavaScript.
 
 ```

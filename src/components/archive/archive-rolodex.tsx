@@ -81,14 +81,17 @@ export function ArchiveRolodex({ years, initialYear }: { years: ArchiveYear[]; i
     return () => observer.disconnect();
   }, [sticky, viewport]);
 
-  // If the pinned layout is abandoned while the visitor is part-way through it, the section shrinks under them: keep
-  // the archive in view instead of leaving them below it.
+  // If the pinned layout is abandoned while the visitor is part-way through it (it does not fit, or a phone was turned on
+  // its side), the section shrinks under them: keep the archive in view instead of leaving them below it.
+  const wasSticky = useRef(false);
   useEffect(() => {
     const section = sectionRef.current;
-    if (!noFit || !section) return;
-    targetRef.current = null;
-    if (section.getBoundingClientRect().top < 0) section.scrollIntoView({ block: "start", behavior: "instant" });
-  }, [noFit]);
+    if (wasSticky.current && !sticky && section) {
+      targetRef.current = null;
+      if (section.getBoundingClientRect().top < 0) section.scrollIntoView({ block: "start", behavior: "instant" });
+    }
+    wasSticky.current = sticky;
+  }, [sticky]);
 
   const writeYear = (index: number) => {
     const params = new URLSearchParams(window.location.search);

@@ -243,6 +243,16 @@ test.describe("chronological archive", () => {
     }
   });
 
+  test("turning a phone on its side keeps the year and the archive in view", async ({ page }, info) => {
+    test.skip(isMobile(info.project.name), "sets its own sizes");
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/archive?year=2024", { waitUntil: "networkidle" });
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(500); // pinned, at 2024's stretch
+    await page.setViewportSize({ width: 844, height: 390 }); // too low to pin
+    await expectYear(page, archiveYears.at(-1)!);
+    await expect(archive(page).getByRole("tablist")).toBeInViewport({ ratio: 1 });
+  });
+
   test("every year tab is a full-size touch target", async ({ page }) => {
     await page.goto("/archive");
     for (const tab of await tabs(page).all()) {

@@ -1,0 +1,11 @@
+The Monza circuit outline in the landing-page loader (src/components/home/monza-circuit.tsx) is adapted from
+
+  "f1-circuits-svg", layout monza-7 (circuits/minimal/black/monza-7.svg)
+  Copyright (c) 2026 f1-circuits-svg (Jules Roy, github.com/julesr0y)
+  Source:  https://github.com/julesr0y/f1-circuits-svg (commit 8bc9b046249926d738bc83078d5592ad8303b0ba)
+  Licence: Creative Commons Attribution 4.0 International (CC BY 4.0)
+           https://creativecommons.org/licenses/by/4.0/
+
+Changes made: rotated by -95 degrees (the Formula 1 orientation given in the source's circuits.json), scaled, rounded to one
+decimal, the start of the path moved to the start/finish line, and restyled. The shape itself is unchanged.
+The work is provided without warranties; the authors do not endorse this website.

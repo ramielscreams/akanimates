@@ -58,6 +58,11 @@ await Promise.all([[375, 812, "mobile"], [1440, 900, "desktop"], [2560, 1440, "u
   for (const [name, route, anchor] of shots) {
     await page.goto(base + route, { waitUntil: "networkidle" });
     if (anchor) await page.evaluate((a) => document.querySelector(a)?.scrollIntoView(), anchor);
+    // The landing page is covered by its loader for at least one lap.
+    await page.waitForFunction(() => {
+      const loader = document.querySelector("[data-landing-loader]");
+      return !loader || getComputedStyle(loader).visibility === "hidden";
+    });
     await page.waitForTimeout(1200);
     await page.screenshot({ path: `docs/screenshots/${label}-${name}.jpg`, type: "jpeg", quality: 70 });
   }

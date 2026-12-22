@@ -1,36 +1,80 @@
-/* The veil behind the loader artwork (monza-circuit.*). Fixed, so it never affects layout; painted from the
-   server HTML, so there is no flash of the page first. */
-.veil {
+/* Two independent layers over the landing page: the backdrop thins out during the first lap while the artwork
+   (monza-circuit.*) stays opaque; then the whole loader fades. Every animation starts in the same frame and is timed in laps
+   (--d-lap), and initial-load.ts waits on these animations instead of keeping its own clock. */
+.loader {
   position: fixed;
   inset: 0;
-  z-index: 200; /* above the header, so the whole first screen is revealed at once */
+  z-index: 200; /* above the header. It also catches the pointer until it is hidden, so nothing underneath can be pressed */
   display: grid;
   place-items: center;
-  background: var(--c-base);
-  pointer-events: none;
   transition:
-    opacity var(--d-slow) var(--ease),
-    visibility 0s linear var(--d-slow);
+    opacity var(--d-reveal) var(--ease),
+    visibility 0s linear var(--d-reveal);
 }
 
-/* Without JavaScript (or if it never runs) the veil lifts on its own: a ceiling, not a minimum wait. */
-.veil[data-state="loading"] {
-  animation: lift 0s linear 4s forwards;
+/* The ceiling: after two laps the loader leaves by itself, also when JavaScript never runs. */
+.loader[data-state="loading"] {
+  animation: leave var(--d-reveal) var(--ease) calc(2 * var(--d-lap)) forwards;
 }
 
-.veil[data-state="ready"] {
+.loader[data-state="ready"] {
   opacity: 0;
   visibility: hidden;
 }
 
-/* The artwork keeps moving through the fade, then stops at the end of its cycle instead of looping unseen. */
-.veil[data-state="ready"] * {
-  animation-iteration-count: 1;
+/* In every state, so the last fade starts from what is on screen. */
+.backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--c-base);
+  animation: thin var(--d-lap) linear forwards;
 }
 
-@keyframes lift {
+/* The header, landing text and footer are only a hint during the lap and come up with the last fade. */
+body:has(.loader) :is(header, main > :has(nav), footer) {
+  transition: opacity var(--d-reveal) var(--ease);
+}
+
+body:has(.loader[data-state="loading"]) :is(header, main > :has(nav), footer) {
+  opacity: 0.2;
+  animation: arrive var(--d-reveal) var(--ease) calc(2 * var(--d-lap)) forwards;
+}
+
+@keyframes thin {
+  25% {
+    opacity: 0.9;
+  }
+
+  50% {
+    opacity: 0.75;
+  }
+
+  75% {
+    opacity: 0.55;
+  }
+
+  100% {
+    opacity: 0.3;
+  }
+}
+
+@keyframes leave {
   to {
     opacity: 0;
     visibility: hidden;
+  }
+}
+
+@keyframes arrive {
+  to {
+    opacity: 1;
+  }
+}
+
+/* Reduced motion: nothing moves or thins; a still outline until the page is ready. */
+@media (prefers-reduced-motion: reduce) {
+  .backdrop {
+    animation: none;
   }
 }

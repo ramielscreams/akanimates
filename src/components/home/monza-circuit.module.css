@@ -28,10 +28,11 @@
   stroke-dasharray: 0 1;
 }
 
-/* Two laps per cycle: the first draws the trace, the second clears it from the start line on, so nothing ever jumps. */
+/* One cycle of two laps: the first draws the trace; the second, seen only while the page is still arriving, clears it from
+   the line on, so nothing ever jumps. It ends when the loader's ceiling is reached (landing-loader.module.css). */
 .trace,
 .marker {
-  animation: lap calc(2 * var(--d-lap)) linear infinite;
+  animation: lap calc(2 * var(--d-lap)) linear both;
 }
 
 @keyframes lap {

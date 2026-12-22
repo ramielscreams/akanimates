@@ -2,64 +2,81 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Landing } from "@/components/home/landing";
-import veil from "@/components/home/landing-loader.module.css";
-import { MonzaCircuit } from "@/components/home/monza-circuit";
+import type { LoadState } from "@/components/home/initial-load";
+import { LoaderLayers } from "@/components/home/landing-loader";
 import { useReducedMotion } from "@/lib/url-state";
 import styles from "./preview.module.css";
 
-/** Development only (see pageExtensions in next.config.ts): the real veil and artwork over the real landing page,
-    held open so a whole lap can be watched, paused or scrubbed. The site's own loading is not involved. */
+/** Development only (see pageExtensions in next.config.ts): the real loader over the real landing page and photograph,
+    behaving as if everything were cached (one lap, then the reveal), with replay, pause and scrubbing. */
 export default function LoaderPreview() {
-  const veilRef = useRef<HTMLDivElement>(null);
+  const loaderRef = useRef<HTMLDivElement>(null);
   const sliderRef = useRef<HTMLInputElement>(null);
+  const readoutRef = useRef<HTMLSpanElement>(null);
+  const [state, setState] = useState<LoadState>("loading");
   const [playing, setPlaying] = useState(true);
-  const [covered, setCovered] = useState(true);
   const reduced = useReducedMotion();
-  const laps = () => veilRef.current?.getAnimations({ subtree: true }).filter((a) => a instanceof CSSAnimation) ?? [];
 
-  const setPlay = (play: boolean) => {
-    laps().forEach((a) => (play ? a.play() : a.pause()));
+  const backdrop = () => loaderRef.current!.querySelector("[data-lap]")!;
+  const animations = () => loaderRef.current!.getAnimations({ subtree: true }).filter((a) => a instanceof CSSAnimation);
+  const lapMs = () => Number(backdrop().getAnimations()[0].effect!.getTiming().duration);
+
+  /** Every layer runs on one timeline, so one time in milliseconds positions all of them. */
+  const seek = (ms: number, play: boolean) => {
+    setState("loading");
     setPlaying(play);
-  };
-  const scrub = (cycle: number) => {
-    setPlay(false);
-    laps().forEach((a) => (a.currentTime = cycle * Number(a.effect!.getTiming().duration)));
+    animations().forEach((a) => {
+      if (play) a.play();
+      else a.pause();
+      a.currentTime = ms; // last: a pause takes effect a frame later
+    });
   };
 
-  // The slider follows the lap while it plays.
   useEffect(() => {
-    if (!playing || !covered || reduced) return;
+    if (reduced) return;
+    const lap = backdrop().getAnimations()[0];
+    const reveal = () => {
+      setState("ready");
+      setPlaying(false);
+    };
+    lap.addEventListener("finish", reveal);
+    // The slider and the readout follow what is on screen.
     let frame = requestAnimationFrame(function follow() {
-      const progress = laps()[0]?.effect?.getComputedTiming().progress;
-      if (sliderRef.current && progress != null) sliderRef.current.value = String(progress);
+      const progress = Math.min(1, Number(lap.currentTime) / Number(lap.effect!.getTiming().duration));
+      const opacity = Math.round(Number(getComputedStyle(backdrop()).opacity) * 100);
+      if (sliderRef.current) sliderRef.current.value = String(progress);
+      if (readoutRef.current) readoutRef.current.textContent = `Lap ${Math.round(progress * 100)}% · background ${opacity}%`;
       frame = requestAnimationFrame(follow);
     });
-    return () => cancelAnimationFrame(frame);
-  }, [playing, covered, reduced]);
+    return () => {
+      lap.removeEventListener("finish", reveal);
+      cancelAnimationFrame(frame);
+    };
+  }, [reduced]);
 
   return (
     <>
       <Landing />
-      <div ref={veilRef} className={veil.veil} data-state={covered ? "preview" : "ready"} aria-hidden="true">
-        <MonzaCircuit />
-      </div>
+      <LoaderLayers ref={loaderRef} state={state} />
       <section className={styles.controls} aria-label="Loader preview">
-        <button type="button" onClick={() => setPlay(!playing)} disabled={reduced || !covered}>
-          {playing ? "Pause" : "Play"}
-        </button>
+        {reduced ? (
+          <button type="button" onClick={() => setState(state === "ready" ? "loading" : "ready")}>
+            {state === "ready" ? "Show loader" : "Reveal page"}
+          </button>
+        ) : (
+          <>
+            <button type="button" onClick={() => seek(0, true)}>
+              Replay
+            </button>
+            <button type="button" disabled={state === "ready"} onClick={() => seek(Number(sliderRef.current!.value) * lapMs(), !playing)}>
+              {playing ? "Pause" : "Play"}
+            </button>
+          </>
+        )}
         <label>
-          {reduced ? "Reduced motion: static outline" : "Lap 1 draws, lap 2 clears"}
-          <input ref={sliderRef} type="range" min={0} max={0.999} step={0.001} defaultValue={0} disabled={reduced || !covered} onChange={(e) => scrub(Number(e.target.value))} />
+          <span ref={readoutRef}>Reduced motion: still outline</span>
+          <input ref={sliderRef} type="range" min={0} max={1} step={0.001} defaultValue={0} disabled={reduced} onChange={(e) => seek(Number(e.target.value) * lapMs(), false)} />
         </label>
-        <button
-          type="button"
-          onClick={() => {
-            setCovered(!covered);
-            setPlaying(true);
-          }}
-        >
-          {covered ? "Reveal page" : "Show loader"}
-        </button>
       </section>
     </>
   );

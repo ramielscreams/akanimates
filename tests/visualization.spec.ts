@@ -152,7 +152,9 @@ test("without element fullscreen (iPhone) the player fills the page upright and 
   await page.getByRole("dialog").evaluate((d) => Promise.all(d.getAnimations().map((a) => a.finished)));
   const before = (await stage.boundingBox())!;
   await toggle.click();
-  const { width, height } = page.viewportSize()!;
+  // The page's width: the space of a classic scrollbar stays reserved while the player is open (iPhone has none).
+  const { height } = page.viewportSize()!;
+  const width = await page.evaluate(() => document.documentElement.getBoundingClientRect().width);
   await expect.poll(async () => stage.boundingBox()).toEqual({ x: 0, y: 0, width, height });
   await expect(stage.locator("> div:has(video)")).toHaveCSS("transform", /^matrix\((-?0|-?\d\.\d+e-\d+), -1, 1,/); // still rotated -90deg
   await expect(page.getByRole("button", { name: "Close player" })).toHaveCount(0); // covered controls take no focus
