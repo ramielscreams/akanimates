@@ -10,26 +10,81 @@ export type Album = {
   rows: AlbumRow[];
 };
 
-const photos = (slug: string, title: string, sizes: Array<[number, number]>): Photo[] =>
-  sizes.map(([width, height], i) => ({
-    src: `/work/stills/${slug}/${slug}-${String(i + 1).padStart(2, "0")}.jpg`,
-    width,
-    height,
-    alt: `${title}, photograph ${i + 1} of ${sizes.length}.`,
-  }));
+type Size = [width: number, height: number];
+
+/** `alts` describe only what is visible in each photograph, in file order. */
+const photos = (slug: string, sizes: Size | Size[], alts: string[]): Photo[] =>
+  alts.map((alt, i) => {
+    const [width, height] = (Array.isArray(sizes[0]) ? sizes[i] : sizes) as Size;
+    return { src: `/work/stills/${slug}/${slug}-${String(i + 1).padStart(2, "0")}.jpg`, width, height, alt };
+  });
 
 const single = (p: Photo): AlbumRow => ({ kind: "single", photos: [p] });
 const pair = (a: Photo, b: Photo): AlbumRow => ({ kind: "pair", photos: [a, b] });
 const wide = (p: Photo): AlbumRow => ({ kind: "wide", photos: [p] });
-const repeat = (size: [number, number], n: number) => Array.from({ length: n }, () => size);
 
-const f40_2026 = photos("f40-2026", "Ferrari F40, 2026", [[1080, 1349], ...repeat([1080, 1350], 4), [1080, 1349], [1080, 1350]]);
-const sf90xx = photos("sf90xx", "Ferrari SF90XX", [...repeat([1440, 1800], 7), [1440, 1799]]);
-const clkGtr = photos("clk-gtr", "Mercedes-Benz CLK GTR", [...repeat([758, 1349], 4), [1080, 607], [1080, 1349], ...repeat([758, 1349], 3)]);
-const p993 = photos("993", "Porsche 993", [[1080, 1350], [1080, 1350], [1080, 1350], [1080, 1349], [1080, 1350]]);
-const f40_2025 = photos("f40-2025", "Ferrari F40, 2025", repeat([1170, 2080], 5));
-const tailshots = photos("tailshots", "Tailshots", [[1440, 1799], [1440, 1800], [1440, 1800], [1440, 1800], [1440, 1799], [1440, 1799], [1440, 1800], [1440, 1800], [1440, 1800], [1440, 1799]]);
-const ultrace = photos("mercedes-benz-ultrace", "Mercedes-Benz at Ultrace", repeat([1206, 2144], 4));
+const f40_2026 = photos("f40-2026", [[1080, 1349], [1080, 1350], [1080, 1350], [1080, 1350], [1080, 1350], [1080, 1349], [1080, 1350]], [
+  "Front half of a black Ferrari F40 in profile on a coastal road, with rocks and sea behind.",
+  "Ferrari shield on the front wing of a black F40, beside the door mirror and front wheel.",
+  "Black Ferrari F40 nose from above, with the Ferrari badge between the headlights.",
+  "Rear corner of a black Ferrari F40: louvred engine cover, F40 lettering in the wing support and a round tail light.",
+  "Rear half of a black Ferrari F40 in profile, with its fixed rear wing against the sea.",
+  "Close-up of the prancing horse on a Ferrari F40 steering wheel.",
+  "Black Ferrari F40 with its pop-up headlights raised, parked on a coastal road under a grey sky.",
+]);
+const sf90xx = photos("sf90xx", [[1440, 1800], [1440, 1800], [1440, 1800], [1440, 1800], [1440, 1800], [1440, 1800], [1440, 1800], [1440, 1799]], [
+  "Dark Ferrari SF90 XX from the rear on a hillside road at dusk, above a coastal town.",
+  "Rear wing and full-width red light bar of a dark Ferrari SF90 XX.",
+  "Dark Ferrari SF90 XX bonnet with twin white stripes, low sun flaring on the headlight.",
+  "Pentax film camera on the dashboard of a Ferrari SF90 XX, above the red XX badge.",
+  "Dark Ferrari SF90 XX with white stripes on a sloping road, the sea at sunset behind.",
+  "Dark Ferrari SF90 XX with white stripes parked by a beach, below a green hillside.",
+  "Front of a dark Ferrari SF90 XX with its headlights on, under a pink sunset sky.",
+  "Dark Ferrari SF90 XX head-on in a beach car park, with a rocky headland behind.",
+]);
+const clkGtr = photos("clk-gtr", [[758, 1349], [758, 1349], [758, 1349], [758, 1349], [1080, 607], [1080, 1349], [758, 1349], [758, 1349], [758, 1349]], [
+  "Front wheel and door of a Mercedes-Benz CLK GTR, partly under a black cover.",
+  "Paper passes printed Ultrace 2026 tucked under the wiper of a Mercedes-Benz CLK GTR.",
+  "Silver Mercedes-Benz CLK GTR race car head-on in a dark warehouse.",
+  "Silver Mercedes-Benz CLK GTR from above the front corner, with D2 Privat, Warsteiner and Mobil 1 livery.",
+  "Mercedes-Benz CLK GTR headlights with Bridgestone and Mobil 1 lettering.",
+  "Black-and-white view of a Mercedes-Benz CLK GTR windscreen, door mirror and number 2 panel.",
+  "Multi-spoke front wheel of a Mercedes-Benz CLK GTR on a concrete floor.",
+  "View along the silver bonnet of a Mercedes-Benz CLK GTR towards its windscreen and orange mirrors.",
+  "Silver Mercedes-Benz CLK GTR in a dark warehouse, its rear under a black cover.",
+]);
+const p993 = photos("993", [[1080, 1350], [1080, 1350], [1080, 1350], [1080, 1349], [1080, 1350]], [
+  "Red Porsche 993 with its door open, surrounded by pink, white and red flowers.",
+  "Porsche crest on red bodywork above red and white flowers.",
+  "White and pink flowers filling the open doorway of a red Porsche 993.",
+  "Gold BBS wheel of a Porsche 993 behind red flowers.",
+  "Red Porsche 993 headlight framed by pink and white flowers.",
+]);
+const f40_2025 = photos("f40-2025", [1170, 2080], [
+  "Red Ferrari F40 in profile beside a swimming pool, with trees and a dark garden house behind.",
+  "Red Ferrari F40 across a pool, seen past white blossom.",
+  "Red Ferrari F40 from the rear beside a pool, framed by green leaves.",
+  "Front of a red Ferrari F40 on the grass above swimming pool steps.",
+  "Red Ferrari F40 in profile across a pool, with a dark red tree in the foreground.",
+]);
+const tailshots = photos("tailshots", [[1440, 1799], [1440, 1800], [1440, 1800], [1440, 1800], [1440, 1799], [1440, 1799], [1440, 1800], [1440, 1800], [1440, 1800], [1440, 1799]], [
+  "Red Ferrari tail with horizontal slats, a prancing horse and two rectangular exhausts.",
+  "Pale blue Pagani Imola Roadster tail with three round lights and gold details.",
+  "Gold Lamborghini Miura SV tail with a 1971 SV plate.",
+  "Dark carbon-fibre Pagani Utopia tail with its script badge and round lights.",
+  "Blue Lamborghini Countach tail with red light clusters and paired exhausts.",
+  "Dark Pagani Utopia Roadster tail in warm light.",
+  "Black Pagani Zonda Arrivederci tail with red and blue stripes and a tall rear wing.",
+  "Silver Mercedes-Benz CLK GTR tail and rear wing from below.",
+  "Lit round tail lights on an orange and black car, beside a Pagani Huayra Roadster.",
+  "Blue Ferrari race car tail with round red and orange lights and Pirelli lettering.",
+]);
+const ultrace = photos("mercedes-benz-ultrace", [1206, 2144], [
+  "Two silver Mercedes-Benz prototype race cars on a brick floor under bright ceiling panels.",
+  "Twin headlights in the silver nose of a Mercedes-Benz prototype race car.",
+  "Curved windscreen and silver bodywork of a Mercedes-Benz prototype race car from above.",
+  "Silver Mercedes-Benz prototype race car nose, with a second car marked J. Mass and K. Wendlinger behind.",
+]);
 
 // Sequences and cover crops are carried over unchanged from the previous editorial layout.
 export const albums: Album[] = [
@@ -43,7 +98,7 @@ export const albums: Album[] = [
   {
     slug: "sf90xx",
     title: "SF90XX",
-    cover: { ...sf90xx[2], alt: "Ferrari SF90XX.", position: "50% 54%" },
+    cover: { ...sf90xx[2], position: "50% 54%" },
     rows: [single(sf90xx[0]), pair(sf90xx[1], sf90xx[2]), pair(sf90xx[3], sf90xx[4]), pair(sf90xx[5], sf90xx[6]), single(sf90xx[7])],
   },
   {
@@ -68,7 +123,7 @@ export const albums: Album[] = [
   {
     slug: "tailshots",
     title: "Tailshots",
-    cover: { ...tailshots[6], alt: "Tailshots collection.", position: "50% 58%" },
+    cover: { ...tailshots[6], alt: "Black Pagani Zonda tail with a tall rear wing.", position: "50% 58%" },
     rows: [single(tailshots[0]), pair(tailshots[1], tailshots[2]), pair(tailshots[3], tailshots[4]), pair(tailshots[5], tailshots[6]), pair(tailshots[7], tailshots[8]), single(tailshots[9])],
   },
   {

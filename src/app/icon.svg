@@ -6,11 +6,13 @@
    id="svg1"
    width="2000"
    height="2000"
-   viewBox="357.144 386.871 1268.422 1268.422"
+   viewBox="267.144 296.871 1448.422 1448.422"
    xmlns="http://www.w3.org/2000/svg"
    xmlns:svg="http://www.w3.org/2000/svg">
   <defs
      id="defs1" />
+  <!-- Site base colour behind the white mark, so it stays visible on light tabs and search results. -->
+  <rect x="267.144" y="296.871" width="1448.422" height="1448.422" fill="#050307" />
   <path
      id="rect3"
      style="fill:#ffffff;fill-opacity:1;display:inline;stroke-width:1.03098"

@@ -3,12 +3,13 @@ import Link from "next/link";
 import { StillsSelection } from "@/components/stills/stills-selection";
 import { selection } from "@/data/stills";
 import styles from "@/components/stills/stills-selection.module.css";
+import { openGraph } from "@/data/site";
 
 export const metadata: Metadata = {
   title: "Stills",
   description: "Selected automotive photography by AK: Ferrari F40, SF90XX, Mercedes-Benz CLK GTR, Porsche 993 and more.",
   alternates: { canonical: "/stills" },
-  openGraph: { url: "/stills" },
+  openGraph: { ...openGraph, url: "/stills" },
 };
 
 // Same composition as Visualization (the reference interior page), in Signal Red.

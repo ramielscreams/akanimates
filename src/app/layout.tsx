@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Google_Sans, Google_Sans_Flex, Roboto_Serif } from "next/font/google";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
-import { SITE_URL, siteJsonLd } from "@/data/site";
+import { openGraph, SITE_URL, siteJsonLd } from "@/data/site";
 import "./globals.css";
 
 // Three open-licence families (SIL OFL 1.1, official Google Fonts releases; next/font downloads them at build time and
@@ -20,16 +20,8 @@ export const metadata: Metadata = {
   title: { default: "AKANIMATES — Automotive photography & CGI", template: "%s — AKANIMATES" },
   description: "Automotive and motorsport photography, CGI and animation by AK.",
   alternates: { canonical: "/" },
-  openGraph: {
-    type: "website",
-    siteName: "AKANIMATES",
-    url: "/",
-    images: [{ url: "/photos/film-red/f40laf_mc.jpg", width: 1080, height: 1440, alt: "Ferrari F40 and LaFerrari in red." }],
-  },
-  twitter: {
-    card: "summary_large_image",
-    images: [{ url: "/photos/film-red/f40laf_mc.jpg", alt: "Ferrari F40 and LaFerrari in red." }],
-  },
+  openGraph: { ...openGraph, url: "/" },
+  twitter: { card: "summary_large_image" }, // the image falls back to each page's openGraph image
 };
 
 export const viewport: Viewport = { themeColor: "#050307", colorScheme: "dark" };

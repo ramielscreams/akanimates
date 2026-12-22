@@ -1,7 +1,7 @@
 import { contactLinks } from "@/data/contact";
 
 export const SITE_URL = "https://akanimates.com";
-export const SITE_LAST_MODIFIED = "2026-12-21";
+export const SITE_LAST_MODIFIED = "2026-12-22";
 
 type Section = { href: string; label: string; section?: string };
 
@@ -26,6 +26,13 @@ export const landingDestinations: readonly Section[] = [
   sections.visualization,
   sections.about,
 ];
+
+/** Link-preview defaults. Next replaces a parent's `openGraph` instead of merging it, so every page spreads this. */
+export const openGraph = {
+  type: "website" as const,
+  siteName: "AKANIMATES",
+  images: [{ url: "/photos/film-red/f40laf_mc.jpg", width: 1080, height: 1440, alt: "Ferrari F40 and LaFerrari in red." }],
+};
 
 export const siteJsonLd = {
   "@context": "https://schema.org",

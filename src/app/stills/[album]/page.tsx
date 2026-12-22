@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { AlbumGallery } from "@/components/stills/album-gallery";
+import { openGraph } from "@/data/site";
 import { albumLabel, albumPhotos, albums, getAlbum } from "@/data/stills";
 import styles from "./page.module.css";
 
@@ -21,7 +22,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title: label,
     description: `${label} — ${albumPhotos(album).length} automotive photographs by AK.`,
     alternates: { canonical: `/stills/${album.slug}` },
-    openGraph: { url: `/stills/${album.slug}`, images: [{ url: album.cover.src, width: album.cover.width, height: album.cover.height, alt: album.cover.alt }] },
+    openGraph: { ...openGraph, url: `/stills/${album.slug}`, images: [{ url: album.cover.src, width: album.cover.width, height: album.cover.height, alt: album.cover.alt }] },
   };
 }
 

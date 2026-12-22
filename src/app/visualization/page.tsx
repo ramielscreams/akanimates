@@ -1,13 +1,14 @@
 import type { Metadata } from "next";
 import { VisualizationBrowser } from "@/components/visualization/visualization-browser";
 import { motionProjects } from "@/data/visualization";
+import { openGraph } from "@/data/site";
 import styles from "./page.module.css";
 
 export const metadata: Metadata = {
   title: "Visualization",
   description: "CGI, animation and motion work by AK.",
   alternates: { canonical: "/visualization" },
-  openGraph: { url: "/visualization" },
+  openGraph: { ...openGraph, url: "/visualization" },
 };
 
 export default function VisualizationPage() {

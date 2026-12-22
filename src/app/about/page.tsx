@@ -2,13 +2,14 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { contactMethods, type ContactMethodKey } from "@/data/contact";
 import { archive } from "@/data/stills";
+import { openGraph } from "@/data/site";
 import styles from "./page.module.css";
 
 export const metadata: Metadata = {
   title: "About",
   description: "AK — automotive and motorsport photographer, CGI artist and automotive designer. Contact and biography.",
   alternates: { canonical: "/about" },
-  openGraph: { url: "/about" },
+  openGraph: { ...openGraph, url: "/about" },
 };
 
 const disciplines = ["Automotive photography", "Motorsport photography", "CGI & animation", "Automotive design"];

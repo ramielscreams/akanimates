@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
 import { contactLinks } from "@/data/contact";
+import { openGraph } from "@/data/site";
 import styles from "./page.module.css";
 
 export const metadata: Metadata = {
   title: "Privacy",
   description: "Privacy information for the AKANIMATES portfolio website.",
   alternates: { canonical: "/privacy" },
-  openGraph: { url: "/privacy" },
+  openGraph: { ...openGraph, url: "/privacy" },
 };
 
 // Keep in step with the code: update this notice if analytics, cookies, forms or embeds are ever added.

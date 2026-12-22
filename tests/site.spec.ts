@@ -1,7 +1,7 @@
 import { expect, type Page, test } from "@playwright/test";
 import { readFileSync } from "node:fs";
 import { SITE_LAST_MODIFIED, SITE_URL } from "../src/data/site";
-import { albums } from "../src/data/stills";
+import { albumPhotos, albums } from "../src/data/stills";
 import { motionProjects } from "../src/data/visualization";
 
 const axeSource = readFileSync(require.resolve("axe-core/axe.min.js"), "utf8");
@@ -99,6 +99,16 @@ test.describe("metadata and generated routes", () => {
       await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", new RegExp(`${canonical}$`));
       await expect(page.locator('meta[property="og:url"]')).toHaveAttribute("content", new RegExp(`${canonical}$`));
       await expect(page.locator('meta[name="twitter:image"]')).toHaveAttribute("content", /photos\/film-red\/f40laf_mc\.jpg/);
+    }
+  });
+
+  test("every page has a link-preview image, and albums show their own cover", async ({ page }) => {
+    const pages = ["/", "/stills", "/archive", "/visualization", "/about", "/privacy"].map((path) => [path, "f40laf_mc.jpg"]);
+    for (const [path, image] of [...pages, ...albums.map((a) => [`/stills/${a.slug}`, a.cover.src])]) {
+      await page.goto(path);
+      for (const name of ['property="og:image"', 'name="twitter:image"']) {
+        expect(await page.locator(`meta[${name}]`).getAttribute("content"), path).toContain(image);
+      }
     }
   });
 
@@ -450,6 +460,12 @@ test.describe("album", () => {
     await expect(dialog.getByText("1 / 9")).toBeVisible();
     await swipe(-120, 20);
     await expect(dialog.getByText("2 / 9")).toBeVisible();
+  });
+
+  test("every photograph has its own description", () => {
+    const alts = albums.flatMap(albumPhotos).map((p) => p.alt);
+    expect(alts.every((alt) => alt?.length > 20 && !/photograph \d/.test(alt))).toBe(true);
+    expect(new Set(alts).size).toBe(alts.length);
   });
 
   test("every album photo loads", async ({ page }) => {
