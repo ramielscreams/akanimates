@@ -7,7 +7,8 @@ import { navigation } from "@/data/site";
 import styles from "./site-header.module.css";
 
 export function SiteHeader() {
-  const pathname = usePathname();
+  // /archive?year=2024 is prerendered as /archive/2024; the browser only ever sees /archive.
+  const pathname = usePathname().replace(/^\/archive\/.+/, "/archive");
 
   return (
     <header className={styles.header} data-home={pathname === "/" || undefined}>

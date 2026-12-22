@@ -13,8 +13,9 @@ const subscribe = (onChange: () => void) => {
   };
 };
 
-/** Current location.search on the client; "" during SSR and hydration. */
-export const useLocationSearch = () => useSyncExternalStore(subscribe, () => window.location.search, () => "");
+/** Current location.search on the client; `prerendered` (the query this HTML was built for) during SSR and hydration. */
+export const useLocationSearch = (prerendered = "") =>
+  useSyncExternalStore(subscribe, () => window.location.search, () => prerendered);
 
 /** Change the URL without navigation and notify subscribers. */
 export function setUrl(url: string, mode: "push" | "replace", state: unknown = window.history.state) {

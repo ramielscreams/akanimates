@@ -56,9 +56,39 @@ test.describe("chronological archive", () => {
     await expectYear(page, newest);
   });
 
+  test("a shared ?year= link has the right year in its first HTML, before any script", async ({ browser }) => {
+    const page = await (await browser.newContext({ javaScriptEnabled: false })).newPage();
+    for (const year of archiveYears) {
+      await page.goto(`/archive?year=${year.year}`);
+      await expectYear(page, year);
+    }
+    await page.goto(`/archive/${oldest.year}`); // the internal path is never a second address
+    await expect(page).toHaveURL(new RegExp(`/archive\\?year=${oldest.year}$`));
+    await page.context().close();
+  });
+
+  test("a shared ?year= link hydrates cleanly and never shows another year", async ({ page }) => {
+    const errors: string[] = [];
+    page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
+    page.on("pageerror", (e) => errors.push(e.message));
+    await page.addInitScript(() => {
+      const seen = ((window as unknown as { years: Set<string> }).years = new Set());
+      new MutationObserver(() => {
+        const tab = document.querySelector('#archive [role="tab"][aria-selected="true"]');
+        if (tab?.textContent) seen.add(tab.textContent);
+      }).observe(document, { subtree: true, childList: true, attributes: true, characterData: true });
+    });
+    await page.goto(`/archive?year=${oldest.year}`, { waitUntil: "networkidle" });
+    await expectYear(page, oldest);
+    await page.waitForTimeout(500);
+    expect(await page.evaluate(() => [...(window as unknown as { years: Set<string> }).years])).toEqual([oldest.year]);
+    await expect(page.locator('#primary-menu a[href="/archive"]')).toHaveAttribute("aria-current", "page");
+    expect(errors).toEqual([]);
+  });
+
   test("keyboard: arrows, Home and End move selection and focus", async ({ page }, info) => {
     test.skip(isMobile(info.project.name), "hardware keyboard");
-    await page.goto("/archive");
+    await page.goto("/archive", { waitUntil: "networkidle" }); // input before hydration does nothing
     await selected(page).focus();
     await page.keyboard.press("ArrowRight");
     await expectYear(page, archiveYears[1]);
@@ -70,6 +100,25 @@ test.describe("chronological archive", () => {
     await page.keyboard.press("Home");
     await expectYear(page, newest);
     await expect(selected(page)).toBeFocused();
+  });
+
+  test("choosing a year never pulls later keyboard scrolling back", async ({ page }, info) => {
+    test.skip(isMobile(info.project.name), "hardware keyboard");
+    await page.goto("/archive", { waitUntil: "networkidle" });
+    const scrollY = () => page.evaluate(() => window.scrollY);
+    const settle = async () => {
+      let last = -1;
+      await expect.poll(async () => last === (last = await scrollY()), { intervals: [200] }).toBe(true);
+    };
+    for (let i = 0; i < 2; i++) {
+      await tabs(page).first().click(); // the second press is already in place: nothing scrolls
+      await settle();
+    }
+    const from = await scrollY();
+    await page.keyboard.press("PageDown");
+    await expect.poll(scrollY).toBeGreaterThan(from + 200);
+    await settle();
+    expect(await scrollY()).toBeGreaterThan(from + 200);
   });
 
   test("previous/next controls clamp and survive rapid input", async ({ page }) => {
@@ -85,7 +134,7 @@ test.describe("chronological archive", () => {
   });
 
   test("horizontal swipe turns the drum; vertical scrolling is never captured", async ({ page }, info) => {
-    await page.goto("/archive");
+    await page.goto("/archive", { waitUntil: "networkidle" });
     const stage = archive(page).locator("div[data-active]").locator(".."); // the drum (lists use ul[data-active])
     await stage.scrollIntoViewIfNeeded();
     const box = (await stage.boundingBox())!;
@@ -131,6 +180,28 @@ test.describe("chronological archive", () => {
     await expect(stage.locator("[data-active]")).toHaveCSS("transform", "none");
     await tabs(page).filter({ hasText: oldest.year }).click();
     await expectYear(page, oldest);
+  });
+
+  test("laptop windows keep the pinned archive, and it never cuts off its collections", async ({ page }, info) => {
+    test.skip(isMobile(info.project.name), "resizes the desktop window through every size");
+    await page.goto("/archive", { waitUntil: "networkidle" });
+    const section = archive(page);
+    // Positive when a pinned frame is taller than the screen it is pinned to.
+    const cutOff = () =>
+      section.evaluate((el) => {
+        const frame = el.firstElementChild!;
+        return getComputedStyle(frame).position === "sticky" ? frame.scrollHeight - window.innerHeight : 0;
+      });
+    for (const [width, height] of [[1440, 900], [1366, 650], [1536, 730], [1280, 720], [640, 600], [390, 844]]) {
+      await page.setViewportSize({ width, height });
+      await expect.poll(cutOff, { message: `${width}x${height}` }).toBeLessThanOrEqual(1);
+      if (width >= 1280) await expect(section.locator("> div"), `${width}x${height}`).toHaveCSS("position", "sticky");
+    }
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await section.locator("ul[data-active]").evaluate((list) => {
+      for (let i = 0; i < 12; i++) list.append(list.children[0].cloneNode(true));
+    });
+    await expect.poll(cutOff, { message: "12 more events" }).toBeLessThanOrEqual(1);
   });
 
   test("every year tab is a full-size touch target", async ({ page }) => {

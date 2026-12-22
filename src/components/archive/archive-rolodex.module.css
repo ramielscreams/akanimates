@@ -187,7 +187,7 @@
 
 @media (min-width: 900px) {
   .stage {
-    --w: min(40vw, max(15rem, calc((100svh - 22rem) * 1.5)), 52rem);
+    --w: min(40vw, max(15rem, calc((100svh - 25rem) * 1.5)), 52rem);
     min-height: 14rem;
   }
 }

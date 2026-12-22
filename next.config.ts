@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { archiveYears } from "./src/data/stills";
 
 const nextConfig: NextConfig = {
   reactCompiler: true,
@@ -20,10 +21,18 @@ const nextConfig: NextConfig = {
       { source: "/photography/:event(goodwood|ultrace|formula-one)-:year(\\d{4})", destination: "/archive?year=:year", permanent: true },
       { source: "/photography/:slug", destination: "/stills/:slug", permanent: true },
       { source: "/", has: [{ type: "query", key: "year", value: "(?<year>\\d{4})" }], destination: "/archive?year=:year", permanent: true },
+      { source: "/archive/:year(\\d{4})", destination: "/archive?year=:year", permanent: true },
       { source: "/cgi", destination: "/visualization", permanent: true },
       { source: "/design/:path*", destination: "/", permanent: true },
       { source: "/contact", destination: "/about#contact", permanent: true },
     ];
+  },
+  // Each ?year= gets its own prerendered HTML (archive/[[...year]]), so a shared link never flashes the newest year.
+  async rewrites() {
+    const value = `(?<year>${archiveYears.map((y) => y.year).join("|")})`;
+    return {
+      beforeFiles: [{ source: "/archive", has: [{ type: "query", key: "year", value }], destination: "/archive/:year" }],
+    };
   },
   async headers() {
     return [
@@ -39,7 +48,7 @@ const nextConfig: NextConfig = {
             // development build also needs eval (never used in production).
             value: `default-src 'self'; script-src 'self' 'unsafe-inline'${process.env.NODE_ENV === "development" ? " 'unsafe-eval'" : ""}; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self'; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'none'; object-src 'none'`,
           },
-          { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), interest-cohort=()" },
+          { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
           { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains" },
         ],
       },

@@ -45,13 +45,13 @@ const useViewportKey = () =>
  * scrolling and every control (tabs, arrows, keys, swipe) scrolls to the chosen year's stretch. Otherwise the
  * archive is a normal block and controls change the year directly. Vertical scrolling is never intercepted.
  */
-export function ArchiveRolodex({ years }: { years: ArchiveYear[] }) {
+export function ArchiveRolodex({ years, initialYear }: { years: ArchiveYear[]; initialYear?: string }) {
   const sectionRef = useRef<HTMLElement>(null);
   const frameRef = useRef<HTMLDivElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
   const swipeRef = useRef<{ x: number; y: number } | null>(null);
-  const search = useLocationSearch();
+  const search = useLocationSearch(initialYear && `?year=${initialYear}`);
   const reduceMotion = useReducedMotion();
   const requested = years.findIndex((y) => y.year === new URLSearchParams(search).get("year"));
   const active = requested >= 0 ? requested : 0;
@@ -104,14 +104,15 @@ export function ArchiveRolodex({ years }: { years: ArchiveYear[] }) {
     return top + (travel * (index + 0.5)) / years.length;
   };
 
-
   const select = (index: number, focusTab = false) => {
     const next = Math.min(Math.max(index, 0), years.length - 1);
     if (focusTab) tabRefs.current[next]?.focus({ preventScroll: true });
     if (sticky) {
-      targetRef.current = next;
+      const top = stretchTop(next);
+      // Already there: nothing will scroll, so nothing may stay pending (it would pull a later scroll back).
+      targetRef.current = Math.abs(top - window.scrollY) > 1 ? next : null;
       // The year follows the scroll position, so moving the page there turns the drum (through any years between).
-      window.scrollTo({ top: stretchTop(next), behavior: "smooth" });
+      window.scrollTo({ top, behavior: "smooth" });
       return;
     }
     if (next !== active) writeYear(next);
@@ -144,19 +145,33 @@ export function ArchiveRolodex({ years }: { years: ArchiveYear[] }) {
     };
     // Scrolling by hand cancels any pending control destination.
     const onManual = () => (targetRef.current = null);
+    const onKey = (event: globalThis.KeyboardEvent) => {
+      if (!event.defaultPrevented && /^(Page|ArrowUp|ArrowDown|Home|End)/.test(event.key)) onManual();
+    };
+    // Firefox can drop a smooth scroll requested while another is finishing. If scrolling stops short of the pending
+    // destination, ask again, once, so a quick press or swipe back is never lost.
+    const onScrollEnd = () => {
+      const target = targetRef.current;
+      targetRef.current = null;
+      if (target !== null) window.scrollTo({ top: stretchTop(target), behavior: "smooth" });
+    };
     // A shared ?year= link (or a resize that moved the stretches) keeps the selected year: move to its stretch once,
     // before following the scroll.
     if (activeRef.current > 0 && Math.abs(window.scrollY - stretchTop(activeRef.current)) > window.innerHeight * 0.3) {
       window.scrollTo({ top: stretchTop(activeRef.current), behavior: "instant" });
     }
     window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("scrollend", onScrollEnd);
     window.addEventListener("wheel", onManual, { passive: true });
     window.addEventListener("touchstart", onManual, { passive: true });
+    window.addEventListener("keydown", onKey);
     return () => {
       cancelAnimationFrame(frame);
       window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("scrollend", onScrollEnd);
       window.removeEventListener("wheel", onManual);
       window.removeEventListener("touchstart", onManual);
+      window.removeEventListener("keydown", onKey);
     };
     // stretchTop only reads refs and layout; `viewport` re-runs this after resizes so the year is preserved.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -295,7 +310,7 @@ export function ArchiveRolodex({ years }: { years: ArchiveYear[] }) {
                     alt=""
                     fill
                     draggable={false}
-                    preload={i === 0}
+                    preload={y.year === (initialYear ?? years[0].year)}
                     quality={50}
                     sizes="(min-width: 900px) 45vw, 80vw"
                     className={styles.cover}
